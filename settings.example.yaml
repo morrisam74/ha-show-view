@@ -1,0 +1,45 @@
+# Echo Show View - your settings
+# Copy this file to my_settings.yaml, fill it in, then run:  python3 tools/configure.py
+# Entity ids are under Settings -> Devices & services -> Entities in Home Assistant.
+
+# The VACA (View Assist Companion App) device name, as used in its entity ids.
+# Example: if your satellite is assist_satellite.vaca_amzn_echo_show_8_1234,
+# enter vaca_amzn_echo_show_8_1234
+vaca_device: vaca_amzn_echo_show_8_1234
+
+# The View Assist entity for this display (from the View Assist integration)
+view_assist_entity: sensor.vaca_echo_show_8
+
+# The Music Assistant player for the Echo's speaker
+music_player: media_player.echo_show_music_assistant
+
+# Weather entity for the Weather face and the clock's weather pill
+weather_entity: weather.home
+
+# Optional camera for the camera face (leave empty to show "No camera configured")
+camera:
+
+# Calendars for the Calendar face. color and icon are optional.
+calendars:
+  - entity: calendar.birthdays
+    color: "#ffb74d"
+    icon: mdi:cake-variant
+  - entity: calendar.holidays_in_united_states
+    color: "#80deea"
+    icon: mdi:flag-variant
+
+# Lights that wake the screensaver when switched on/off (leave empty for none)
+wake_lights: []
+#  - light.kitchen
+
+# Button/remote event entities that wake the screensaver (leave empty for none)
+wake_events: []
+#  - event.kitchen_keypad_button_1
+
+# Motion/presence binary_sensors next to the display that wake the screensaver
+wake_motion_sensors: []
+
+# Dashboard URL path (must contain a dash)
+dashboard_path: echo-show-view
+
+# webhook_id for phone sharing is generated for you on the first run.

@@ -1,0 +1,1881 @@
+# Echo Show View dashboard - paste the build/ copy into the dashboard raw configuration editor
+views:
+- cards:
+  - type: custom:layout-card
+    layout_type: custom:grid-layout
+    layout:
+      grid-template-columns: 100%
+      grid-template-rows: 100vh
+      grid-template-areas: '"a"'
+      margin: '0'
+      padding: '0'
+      grid-gap: 0px
+    cards:
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - input_text.echo_show_view_background
+      - input_text.echo_show_view_daily_version
+      styles:
+        card:
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''/local/echo-show-view/wallpapers/'' + encodeURIComponent(sel); } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''/local/echo-show-view/daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-size: cover
+        - background-position: center
+        - background-color: '#000'
+        - position: fixed
+        - inset: '0'
+        - height: 100vh
+        - width: 100vw
+        - border: none
+        - border-radius: '0'
+        - box-shadow: none
+        - z-index: '0'
+      view_layout:
+        grid-area: a
+    - type: custom:swipe-card
+      parameters:
+        speed: 450
+        spaceBetween: 0
+        pagination:
+          type: bullets
+          clickable: true
+        resistanceRatio: 0.6
+        initialSlide: 1
+        noSwipingSelector: input, .no-swipe
+      cards:
+      - type: custom:button-card
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+        triggers_update:
+        - sensor.echo_show_view_wallpapers
+        - input_text.echo_show_view_background
+        - input_text.echo_show_view_daily_version
+        styles:
+          card:
+          - background: none
+          - border: none
+          - box-shadow: none
+          - height: 100vh
+          - padding: '0'
+          - border-radius: '0'
+          - overflow: hidden
+          - position: relative
+          custom_fields:
+            g:
+            - position: absolute
+            - top: 5vh
+            - left: 4%
+            - right: 4%
+            - bottom: 11vh
+            - pointer-events: auto
+            - white-space: normal
+        custom_fields:
+          g: |-
+            [[[
+            const self = this; window.__echoGalEl = self;
+            const st = states['sensor.echo_show_view_wallpapers'] || {attributes: {}};
+            const files = (st.attributes && st.attributes.files) || [];
+            const sel = (states['input_text.echo_show_view_background'] || {}).state || 'AUTO';
+            const ver = (states['input_text.echo_show_view_daily_version'] || {}).state || '0';
+            const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            window.__echoPickBg = (name) => { if (window.__echoMoved) return; document.querySelector('home-assistant').hass.callService('input_text', 'set_value', {entity_id: 'input_text.echo_show_view_background', value: name}); };
+            const tile = (name, src, label) => { const on = sel === name; return '<div onpointerup="window.__echoPickBg(\'' + esc(name).replace(/\\/g, '\\\\') + '\')" style="position:relative;height:17vh;border-radius:18px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.08);border:' + (on ? '3px solid #4fc3f7' : '2px solid rgba(255,255,255,.35)') + '"><img src="' + esc(src) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">' + (label ? '<div style="position:absolute;left:0;right:0;bottom:0;padding:.4vh 0;background:rgba(0,0,0,.6);color:white;font-size:2vh;text-align:center">' + esc(label) + '</div>' : '') + '</div>'; };
+            const tiles = [tile('AUTO', '/local/echo-show-view/daily.jpg?v=' + ver, 'Auto (daily)')].concat(files.map(f => tile(f, '/local/echo-show-view/wallpapers/thumbs/' + encodeURIComponent(f) + '.jpg', ''))).join('');
+            return '<div style="position:absolute;inset:0;border-radius:32px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);color:white;padding:2.2vh 1.6vw;box-sizing:border-box;display:flex;flex-direction:column;font-family:-apple-system,\'SF Pro Display\',\'Helvetica Neue\',Roboto,sans-serif">'
+              + '<div style="font-size:3.6vh;font-weight:600;margin:0 .6vw 1.4vh">Wallpapers <span style="font-size:2.2vh;font-weight:400;opacity:.7">· ' + (files.length + 1) + '</span></div>'
+              + '<div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vh;align-content:start" ontouchstart="event.stopPropagation()">' + tiles + '</div></div>';
+            ]]]
+      - type: custom:button-card
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+        triggers_update:
+        - sensor.time
+        - __WEATHER__
+        - sensor.echo_show_view_now_playing
+        - number.__VACA___music_volume
+        styles:
+          card:
+          - background: none
+          - border: none
+          - box-shadow: none
+          - height: 100vh
+          - padding: '0'
+          - border-radius: '0'
+          - overflow: hidden
+          - position: relative
+          - color: white
+          - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+          - background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.25) 100%)
+          custom_fields:
+            c:
+            - position: absolute
+            - top: 2.5vh
+            - left: '0'
+            - right: '0'
+            - text-align: center
+        custom_fields:
+          c: '[[[ const st = (states[''sensor.time''] || {}).state || ''''; const d = new Date(); if (/^\d{1,2}:\d{2}$/.test(st)) { const a = st.split('':''); d.setHours(+a[0], +a[1], 0, 0); } const hh = d.getHours() % 12 || 12; const mm = String(d.getMinutes()).padStart(2,''0''); const ap = d.getHours() < 12 ? ''AM'' : ''PM''; const wi = {''clear-night'':''mdi:weather-night'',''cloudy'':''mdi:weather-cloudy'',''fog'':''mdi:weather-fog'',''hail'':''mdi:weather-hail'',''lightning'':''mdi:weather-lightning'',''lightning-rainy'':''mdi:weather-lightning-rainy'',''partlycloudy'':''mdi:weather-partly-cloudy'',''pouring'':''mdi:weather-pouring'',''rainy'':''mdi:weather-rainy'',''snowy'':''mdi:weather-snowy'',''snowy-rainy'':''mdi:weather-snowy-rainy'',''sunny'':''mdi:weather-sunny'',''windy'':''mdi:weather-windy'',''windy-variant'':''mdi:weather-windy-variant'',''exceptional'':''mdi:alert-circle-outline''}; const wn = {''clear-night'':''Clear'',''partlycloudy'':''Partly cloudy'',''lightning-rainy'':''Thunderstorms'',''snowy-rainy'':''Sleet'',''windy-variant'':''Windy'',''exceptional'':''Alert''}; const w = states[''__WEATHER__''] || {state:'''',attributes:{}}; const day = d.toLocaleDateString(''en-US'',{weekday:''long''}).toUpperCase(); const md = d.toLocaleDateString(''en-US'',{month:''long'', day:''numeric''}).toUpperCase(); const cond = wn[w.state] || (w.state||'''').replace(/-/g,'' '').replace(/^./, c=>c.toUpperCase()); const t = w.attributes.temperature; return `<div style="font-size:3.8vh;font-weight:600;letter-spacing:.45vh;opacity:.92;text-shadow:0 2px 10px rgba(0,0,0,.4)">${day} · ${md}</div><div style="font-size:60vh;font-weight:300;line-height:.82;letter-spacing:-2.2vh;text-shadow:0 6px 30px rgba(0,0,0,.35)">${hh}:${mm}</div><div onpointerup="window.__echoGoFace && window.__echoGoFace(5)" style="pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:1.2vh;margin-top:2vh;padding:1.6vh 3vh;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);font-size:3.8vh;font-weight:500"><ha-icon icon="${wi[w.state]||''mdi:weather-cloudy''}" style="--mdc-icon-size:3.6vh"></ha-icon>${t != null ? Math.round(t) + ''°'' : ''''} <span style="opacity:.85;font-weight:400">${cond}</span></div>`; ]]]'
+      - type: vertical-stack
+        cards:
+        - type: custom:button-card
+          show_name: false
+          show_icon: false
+          show_state: false
+          tap_action:
+            action: none
+          hold_action:
+            action: none
+          triggers_update:
+          - timer.echo_show_view_timer_1
+          - timer.echo_show_view_timer_2
+          - timer.echo_show_view_timer_3
+          - input_text.echo_show_view_timer_1_name
+          - input_text.echo_show_view_timer_2_name
+          - input_text.echo_show_view_timer_3_name
+          - input_boolean.echo_show_view_timer_ringing
+          styles:
+            card:
+            - background: rgba(12,12,16,.5)
+            - backdrop-filter: blur(12px) saturate(150%)
+            - -webkit-backdrop-filter: blur(12px) saturate(150%)
+            - border: none
+            - box-shadow: none
+            - padding: '0'
+            - width: 100vw
+            - height: 100vh
+            - border-radius: '0'
+            custom_fields:
+              t:
+              - position: absolute
+              - inset: '0'
+              - pointer-events: auto
+              - white-space: normal
+          custom_fields:
+            t: |-
+              [[[
+              const self = this; window.__echoTmrEl = self;
+              const ts = v => { if (!v) return 0; const p = String(v).split(':').map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : +p[0] || 0; };
+              const list = ['1','2','3'].map(i => ({i, s: states['timer.echo_show_view_timer_' + i], n: (states['input_text.echo_show_view_timer_' + i + '_name'] || {}).state})).filter(x => x.s && ['active','paused'].includes(x.s.state));
+              const N = list.length;
+              if (!N) return '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);font-size:4vh">No timers running</div>';
+              const __bw = (self.getBoundingClientRect && self.getBoundingClientRect().width) || 0; const W = __bw > 200 ? __bw : innerWidth, H = innerHeight; const gap = N > 1 ? W * 0.018 : 0; const padX = W * 0.035, padY = H * 0.06;
+              const bw = (W - 2 * padX - gap * (N - 1)) / N, bh = H - 2 * padY - H * 0.04;
+              const total = dur => { const s = ts(dur); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60; return h ? (h + ' HR' + (m ? ' ' + m + ' MIN' : '')) : m ? (m + ' MIN' + (sec ? ' ' + sec + ' SEC' : '')) : (sec + ' SEC'); };
+              const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+              // tick marks along a rounded rectangle
+              const ticks = (w, hgt) => { const r = Math.min(w, hgt) * 0.17, inset = Math.min(w, hgt) * 0.04; const x0 = inset, y0 = inset, x1 = w - inset, y1 = hgt - inset; const sw = x1 - x0 - 2 * r, sh = y1 - y0 - 2 * r, arc = Math.PI * r / 2;
+                const segs = [ ['l', sw / 2, x0 + r + sw / 2, y0, 1, 0], ['a', arc, x1 - r, y0 + r, -Math.PI / 2], ['l', sh, x1, y0 + r, 0, 1], ['a', arc, x1 - r, y1 - r, 0], ['l', sw, x1 - r, y1, -1, 0], ['a', arc, x0 + r, y1 - r, Math.PI / 2], ['l', sh, x0, y1 - r, 0, -1], ['a', arc, x0 + r, y0 + r, Math.PI], ['l', sw / 2, x0 + r, y0, 1, 0] ];
+                const L = segs.reduce((a, s) => a + s[1], 0); const n = 60; const out = [];
+                for (let k = 0; k < n; k++) { let d = k * L / n; for (const s of segs) { if (d <= s[1] + 1e-6) { let px, py, nx, ny; if (s[0] === 'l') { px = s[2] + s[4] * d; py = s[3] + s[5] * d; nx = -s[5]; ny = s[4]; } else { const a = s[4] + d / r; px = s[2] + r * Math.cos(a); py = s[3] + r * Math.sin(a); nx = -Math.cos(a); ny = -Math.sin(a); } out.push([px, py, nx, ny]); break; } d -= s[1]; } }
+                return out; };
+              const tl = Math.min(bw, bh) * (N === 1 ? 0.075 : 0.07), tw = Math.max(3, Math.min(bw, bh) * (N === 1 ? 0.016 : 0.014));
+              const fsT = N === 1 ? 24 : N === 2 ? 15 : 10.5, fsL = N === 1 ? 4 : N === 2 ? 3.2 : 2.6;
+              const boxes = list.map(x => { const s = x.s; const dur = ts(s.attributes.duration) || 1; const fin = s.state === 'active' && s.attributes.finishes_at ? new Date(s.attributes.finishes_at).getTime() : 0; const rem = s.state === 'paused' ? ts(s.attributes.remaining) : 0;
+                const name = (x.n && x.n !== 'Timer' && x.n !== 'unknown') ? x.n : 'Timer';
+                const lines = ticks(bw, bh).map((p, k) => '<line data-k="' + k + '" x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + (p[0] + p[2] * tl).toFixed(1) + '" y2="' + (p[1] + p[3] * tl).toFixed(1) + '" stroke-width="' + tw.toFixed(1) + '" stroke-linecap="round" stroke="#ff9f0a"/>').join('');
+                return '<div data-tmr="' + x.i + '" data-fin="' + fin + '" data-rem="' + rem + '" data-dur="' + dur + '" onpointerup="window.__echoTmrTap && window.__echoTmrTap(\'' + x.i + '\')" style="position:relative;width:' + bw + 'px;height:' + bh + 'px;flex:none;cursor:pointer">'
+                  + '<svg width="' + bw + '" height="' + bh + '" style="position:absolute;inset:0;overflow:visible">' + lines + '</svg>'
+                  + '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">'
+                  + '<div class="tt" style="font-size:' + fsT + 'vh;font-weight:500;line-height:1;letter-spacing:-.1vh;font-variant-numeric:tabular-nums;color:white' + (s.state === 'paused' ? ';opacity:.55' : '') + '">--:--</div>'
+                  + '<div style="margin-top:' + (N === 1 ? 1.4 : 1) + 'vh;font-size:' + fsL + 'vh;font-weight:600;letter-spacing:.25vh;color:#ff9f0a;max-width:' + (bw * 0.8) + 'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name.toUpperCase()) + ' · ' + total(s.attributes.duration) + (s.state === 'paused' ? ' · PAUSED' : '') + '</div>'
+                  + '<div class="ctl" style="display:none;gap:' + (N === 1 ? 2.4 : 1.4) + 'vh;margin-top:' + (N === 1 ? 3 : 2) + 'vh">'
+                  + [['act', s.state === 'active' ? 'mdi:pause' : 'mdi:play'], ['add', 'mdi:plus-circle-outline'], ['cancel', 'mdi:close']].map(b => '<div onpointerup="event.stopPropagation(); window.__echoTmrCmd && window.__echoTmrCmd(\'' + x.i + '\',\'' + b[0] + '\')" style="width:' + (N === 3 ? 7 : 8.5) + 'vh;height:' + (N === 3 ? 7 : 8.5) + 'vh;border-radius:50%;display:flex;align-items:center;justify-content:center;background:' + (b[0] === 'cancel' ? 'rgba(255,90,80,.6)' : 'rgba(255,255,255,.18)') + ';border:1px solid rgba(255,255,255,.25)"><ha-icon icon="' + b[1] + '" style="--mdc-icon-size:' + (N === 3 ? 3.6 : 4.4) + 'vh;color:white;display:flex"></ha-icon></div>').join('')
+                  + '</div></div></div>'; }).join('');
+              if (!window.__echoTmrTick) { window.__echoTmrTick = 1;
+                const fmt = sec => { sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') : m + ':' + String(s).padStart(2, '0'); };
+                const upd = () => { try { const el = window.__echoTmrEl; const root = el && el.shadowRoot; if (!root) return; root.querySelectorAll('[data-tmr]').forEach(b => { const fin = +b.dataset.fin, dur = +b.dataset.dur || 1; const left = fin ? (fin - Date.now()) / 1000 : +b.dataset.rem; const tt = b.querySelector('.tt'); if (tt) tt.textContent = fmt(left); const frac = Math.max(0, Math.min(1, left / dur)); const lines = b.querySelectorAll('line'); const n = lines.length; const gone = Math.round((1 - frac) * n);
+                    lines.forEach((ln, k) => { const o = k < gone ? 0.13 : (k < gone + 6 ? 0.35 + 0.65 * (k - gone + 1) / 7 : 1); ln.setAttribute('stroke-opacity', o.toFixed(2)); ln.setAttribute('stroke', k < gone ? '#ffffff' : '#ff9f0a'); }); }); } catch (e) {} };
+                window.__echoTmrUpd = upd; setInterval(upd, 1000);
+                window.__echoTmrTap = (i) => { if (window.__echoMoved) return; const root = window.__echoTmrEl && window.__echoTmrEl.shadowRoot; if (!root) return; const b = root.querySelector('[data-tmr="' + i + '"] .ctl'); if (!b) return; const open = b.style.display !== 'flex'; b.style.display = open ? 'flex' : 'none'; clearTimeout(window.__echoTmrCtlT); if (open) window.__echoTmrCtlT = setTimeout(() => { b.style.display = 'none'; }, 6000); window.__echoLast = Date.now(); };
+                window.__echoTmrCmd = (i, c) => { if (window.__echoMoved) return; const hs = document.querySelector('home-assistant').hass; const e = 'timer.echo_show_view_timer_' + i; const st = (hs.states[e] || {}).state;
+                  if (c === 'act') hs.callService('timer', st === 'active' ? 'pause' : 'start', {entity_id: e}); else if (c === 'add') hs.callService('timer', 'change', {entity_id: e, duration: '00:01:00'}); else if (c === 'cancel') hs.callService('timer', 'cancel', {entity_id: e}); window.__echoLast = Date.now(); };
+              }
+              setTimeout(() => window.__echoTmrUpd && window.__echoTmrUpd(), 0);
+              return '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:' + gap + 'px;padding-bottom:' + (H * 0.04) + 'px;box-sizing:border-box;font-family:-apple-system,\'SF Pro Display\',\'Helvetica Neue\',Roboto,sans-serif">' + boxes + '</div>';
+              ]]]
+        card_mod:
+          style: '#root { height:100vh; }'
+      - type: custom:button-card
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+        styles:
+          card:
+          - background: none
+          - border: none
+          - box-shadow: none
+          - height: 100vh
+          - padding: '0'
+          - border-radius: '0'
+          - overflow: hidden
+          - position: relative
+          - color: white
+          - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+          custom_fields:
+            lbl:
+            - position: absolute
+            - inset: '0'
+            - pointer-events: none
+            cam:
+            - position: absolute
+            - top: 9vh
+            - left: 7%
+            - right: 7%
+            - bottom: 12vh
+            - border-radius: 36px
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - padding: 1.4vh
+            - box-sizing: border-box
+            - overflow: hidden
+        custom_fields:
+          lbl: <div style="position:absolute;top:3.2vh;left:3%;font-size:1.9vh;font-weight:700;letter-spacing:.35vh;opacity:.85;text-shadow:0 1px 8px rgba(0,0,0,.45)">BIRD BOX</div>
+          cam:
+            card:
+              type: picture-entity
+              entity: __CAMERA__
+              camera_view: live
+              fit_mode: cover
+              show_name: false
+              show_state: false
+              tap_action:
+                action: none
+              hold_action:
+                action: none
+              card_mod:
+                style: 'ha-card { border-radius: 26px !important; overflow:hidden; border:none !important; box-shadow:none !important; height: calc(79vh - 2.8vh); } hui-image, ha-camera-stream, video, img { height:100% !important; object-fit: cover; border-radius: 26px; }'
+      - type: custom:button-card
+        show_name: false
+        show_icon: false
+        show_state: false
+        triggers_update:
+        - sensor.echo_show_view_now_playing
+        - number.__VACA___music_volume
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+        styles:
+          card:
+          - background: none
+          - border: none
+          - box-shadow: none
+          - height: 100vh
+          - padding: '0'
+          - border-radius: '0'
+          - overflow: hidden
+          - position: relative
+          custom_fields:
+            np:
+            - position: absolute
+            - inset: '0'
+            - pointer-events: auto
+        custom_fields:
+          np: |-
+            [[[
+            if (!window.__echoTapInit) { window.__echoTapInit = 1; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+
+            const P = '__MA_PLAYER__', VOL = 'number.__VACA___music_volume';
+            window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
+            window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
+            window.__echoVolStep = (d) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const s = h.states['number.__VACA___music_volume']; const mx = Number(s.attributes.max || 15); h.callService('number','set_value',{entity_id:'number.__VACA___music_volume', value: Math.max(0, Math.min(mx, (Number(s.state)||0) + d))}); };
+            window.__echoGo = (p) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const rep = m => h.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: String(m).slice(0,250)}).catch(()=>{}); try { history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', {detail:{replace:false}, bubbles:true, composed:true})); rep('GO frontend ' + p + ' now=' + location.pathname); } catch (e) { rep('GO fe err ' + e); } setTimeout(() => { if (location.pathname !== p || !document.querySelector('home-assistant')) {} ; h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:p, revert_timeout:0}).then(() => rep('GO va ok ' + p)).catch(e => rep('GO va err ' + (e && (e.message || e.code)))); }, 600); };
+            const s = states[P] || {state:'off', attributes:{}}; const a = s.attributes; const on = ['playing','paused'].includes(s.state);
+            const v = states[VOL] || {state:'0', attributes:{max:15, min:0}}; const vmax = Number(v.attributes.max || 15), vmin = Number(v.attributes.min || 0), vv = Number(v.state) || 0;
+            const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const cl = n => 'display:-webkit-box;-webkit-line-clamp:' + n + ';-webkit-box-orient:vertical;overflow:hidden';
+            const btn = (icon, onclick, big) => '<div onpointerup="' + onclick + '" style="width:' + (big ? '10vh' : '8vh') + ';height:' + (big ? '10vh' : '8vh') + ';border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;background:' + (big ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.16)') + ';border:1px solid rgba(255,255,255,' + (big ? '0' : '.2') + ')"><ha-icon icon="' + icon + '" style="--mdc-icon-size:' + (big ? '5.4vh' : '4vh') + ';color:' + (big ? '#111' : 'white') + '"></ha-icon></div>';
+            const art = on && a.entity_picture ? '<img src="' + esc(a.entity_picture) + '" style="width:40vh;height:40vh;object-fit:cover;border-radius:24px;box-shadow:0 12px 34px rgba(0,0,0,.45);display:block;flex:none">'
+              : '<div style="width:40vh;height:40vh;border-radius:24px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none"><ha-icon icon="mdi:music-note" style="--mdc-icon-size:12vh;color:rgba(255,255,255,.6)"></ha-icon></div>';
+            const info = on ? '<div style="font-size:1.9vh;letter-spacing:.3vh;opacity:.7;font-weight:700">NOW PLAYING</div><div style="font-size:4.4vh;font-weight:700;line-height:1.1;margin-top:.8vh;' + cl(2) + '">' + esc(a.media_title) + '</div><div style="font-size:2.9vh;opacity:.85;margin-top:.5vh;' + cl(1) + '">' + esc(a.media_artist) + '</div>'
+              : '<div style="font-size:4.2vh;font-weight:700">Nothing playing</div><div style="font-size:2.6vh;opacity:.75;margin-top:.8vh">Say "play some music" or open the Library</div>';
+            const controls = '<div style="display:flex;align-items:center;gap:2.4vh;margin-top:3vh">' + btn('mdi:skip-previous', "window.__echoNp('media_previous_track')") + btn(s.state === 'playing' ? 'mdi:pause' : 'mdi:play', "window.__echoNp('media_play_pause')", true) + btn('mdi:skip-next', "window.__echoNp('media_next_track')") + '<div style="flex:1"></div>' + btn('mdi:music-box-multiple-outline', "window.__echoGo('/__DASH__/library')") + '</div>';
+            window.__echoVolBar = (e, el) => { if (window.__echoMoved) return; const r = el.getBoundingClientRect(); const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); window.__echoVol(Math.round(vmin + f * (vmax - vmin))); };
+            const pct = vmax > vmin ? Math.round((vv - vmin) / (vmax - vmin) * 100) : 0;
+            const vol = '<div style="display:flex;align-items:center;gap:1.6vh;margin-top:3.2vh">' + btn('mdi:volume-minus', 'window.__echoVolStep(-1)') + '<div onpointerup="window.__echoVolBar(event, this)" style="flex:1;height:6vh;border-radius:999px;background:rgba(255,255,255,.18);position:relative;overflow:hidden;cursor:pointer"><div style="position:absolute;left:0;top:0;bottom:0;width:' + pct + '%;background:rgba(255,255,255,.92);border-radius:999px"></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4vh;font-weight:700;color:' + (pct > 55 ? '#111' : 'white') + '">' + vv + '</div></div>' + btn('mdi:volume-plus', 'window.__echoVolStep(1)') + '</div>';
+            return '<div style="position:absolute;top:6vh;bottom:9vh;left:4%;right:4%;' + 'background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);' + 'border-radius:34px;padding:0 4%;box-sizing:border-box;display:flex;align-items:center;gap:4%;font-family:-apple-system, Helvetica Neue, Roboto, sans-serif;color:white;text-align:left">' + art + '<div style="flex:1;min-width:0">' + info + controls + vol + '</div></div>';
+            ]]]
+      - type: custom:button-card
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+        entity: __WEATHER__
+        triggers_update:
+        - __WEATHER__
+        styles:
+          card:
+          - background: none
+          - border: none
+          - box-shadow: none
+          - height: 100vh
+          - padding: '0'
+          - border-radius: '0'
+          - overflow: hidden
+          - position: relative
+          - color: white
+          - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+          custom_fields:
+            now:
+            - position: absolute
+            - top: 5vh
+            - left: 3%
+            - width: 37%
+            - bottom: 10vh
+            - border-radius: 34px
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - padding: 3.5vh 2.6%
+            - box-sizing: border-box
+            - text-align: left
+            fc:
+            - position: absolute
+            - top: 5vh
+            - right: 3%
+            - width: 56%
+            - bottom: 10vh
+            - border-radius: 34px
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - padding: 2vh 1%
+            - box-sizing: border-box
+            - overflow: hidden
+            - display: flex
+            - align-items: center
+        custom_fields:
+          now: '[[[ const wi = {''clear-night'':''mdi:weather-night'',''cloudy'':''mdi:weather-cloudy'',''fog'':''mdi:weather-fog'',''hail'':''mdi:weather-hail'',''lightning'':''mdi:weather-lightning'',''lightning-rainy'':''mdi:weather-lightning-rainy'',''partlycloudy'':''mdi:weather-partly-cloudy'',''pouring'':''mdi:weather-pouring'',''rainy'':''mdi:weather-rainy'',''snowy'':''mdi:weather-snowy'',''snowy-rainy'':''mdi:weather-snowy-rainy'',''sunny'':''mdi:weather-sunny'',''windy'':''mdi:weather-windy'',''windy-variant'':''mdi:weather-windy-variant'',''exceptional'':''mdi:alert-circle-outline''}; const wn = {''clear-night'':''Clear'',''partlycloudy'':''Partly cloudy'',''lightning-rainy'':''Thunderstorms'',''snowy-rainy'':''Sleet'',''windy-variant'':''Windy'',''exceptional'':''Alert''}; const a = entity.attributes; const cond = wn[entity.state] || (entity.state||'''').replace(/-/g,'' '').replace(/^./, c=>c.toUpperCase()); const u = a.temperature_unit || ''°''; return `<div style="font-size:2.6vh;letter-spacing:.35vh;opacity:.8;font-weight:700">RIGHT NOW</div><div style="display:flex;align-items:center;gap:2vh;margin-top:1.5vh"><ha-icon icon="${wi[entity.state]||''mdi:weather-cloudy''}" style="--mdc-icon-size:15vh"></ha-icon><div style="font-size:24vh;font-weight:200;line-height:1">${Math.round(a.temperature)}°</div></div><div style="font-size:5.2vh;font-weight:600;margin-top:.6vh">${cond}</div><div style="font-size:3.4vh;opacity:.9;margin-top:2.4vh;line-height:1.65">${a.apparent_temperature!=null?''Feels like ''+Math.round(a.apparent_temperature)+''°<br>'':''''}${a.humidity!=null?''Humidity ''+Math.round(a.humidity)+''%<br>'':''''}${a.wind_speed!=null?''Wind ''+Math.round(a.wind_speed)+'' ''+(a.wind_speed_unit||''''):''''}</div>`; ]]]'
+          fc:
+            card:
+              type: weather-forecast
+              entity: __WEATHER__
+              show_current: false
+              show_forecast: true
+              forecast_type: daily
+              forecast_slots: 7
+              card_mod:
+                style: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --primary-text-color:white; --secondary-text-color:rgba(255,255,255,.8); color:white; zoom: 1.55; width: 100%; } .forecast { padding: 0 4px; }'
+      - type: custom:button-card
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+        styles:
+          card:
+          - background: none
+          - border: none
+          - box-shadow: none
+          - height: 100vh
+          - padding: '0'
+          - border-radius: '0'
+          - overflow: hidden
+          - position: relative
+          - color: white
+          - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+          custom_fields:
+            cal:
+            - position: absolute
+            - top: 5vh
+            - left: 8%
+            - right: 8%
+            - bottom: 10vh
+            - border-radius: 34px
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - padding: 3vh 3%
+            - box-sizing: border-box
+            - overflow: hidden
+            - text-align: left
+        custom_fields:
+          cal: |-
+            [[[
+            const st = window.__echoCal = window.__echoCal || {ev:null, loading:false, at:0};
+            const self = this; window.__echoCalEl = self;
+            const rer = () => { const el = window.__echoCalEl; if (el && el.requestUpdate) el.requestUpdate('_config'); };
+            const cals = __CALENDARS__;
+            if ((!st.ev || Date.now() - st.at > 3600e3) && !st.loading) { st.loading = true;
+              const s = new Date(); s.setHours(0,0,0,0); const e = new Date(s.getTime() + 120*86400e3);
+              Promise.all(cals.map(([id,col,ic]) => hass.callApi('GET', 'calendars/' + id + '?start=' + s.toISOString() + '&end=' + e.toISOString()).then(r => r.map(x => ({...x, col, ic}))).catch(() => [])))
+                .then(all => { st.ev = all.flat().sort((a,b) => String(a.start.date || a.start.dateTime).localeCompare(String(b.start.date || b.start.dateTime))); st.at = Date.now(); st.loading = false; rer(); }); }
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            let body;
+            if (!st.ev) body = '<div style="opacity:.7;font-size:3vh">Loading…</div>';
+            else if (!st.ev.length) body = '<div style="opacity:.8;font-size:3vh">Nothing coming up</div>';
+            else { const today = new Date(); today.setHours(0,0,0,0);
+              body = st.ev.slice(0, 6).map(x => { const ds = x.start.date || x.start.dateTime; const d = x.start.date ? new Date(x.start.date + 'T00:00:00') : new Date(ds); const days = Math.round((d - today)/86400e3);
+                const rel = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
+                return `<div style="display:flex;align-items:center;gap:2.2vh;padding:1.5vh 0;border-bottom:1px solid rgba(255,255,255,.14)"><div style="width:9vh;text-align:center;flex:none"><div style="font-size:2vh;font-weight:700;letter-spacing:.2vh;opacity:.75">${d.toLocaleDateString('en-US',{month:'short'}).toUpperCase()}</div><div style="font-size:5vh;font-weight:300;line-height:1">${d.getDate()}</div></div><ha-icon icon="${x.ic}" style="--mdc-icon-size:4.2vh;color:${x.col};flex:none"></ha-icon><div style="min-width:0;flex:1"><div style="font-size:3.4vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.summary)}</div><div style="font-size:2.3vh;opacity:.75">${d.toLocaleDateString('en-US',{weekday:'long'})} · ${rel}</div></div></div>`; }).join(''); }
+            return `<div style="font-size:2.6vh;letter-spacing:.35vh;opacity:.8;font-weight:700;margin-bottom:1.2vh">COMING UP</div>${body}`;
+            ]]]
+      card_mod:
+        style: ':host { display:block; height:100vh; position:relative; z-index:1; } .swiper-pagination { bottom: 2.4vh !important; } .swiper-pagination-bullet { background: white !important; opacity: .45 !important; width: 9px; height: 9px; } .swiper-pagination-bullet-active { opacity: 1 !important; }'
+      view_layout:
+        grid-area: a
+    - type: horizontal-stack
+      cards:
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: timer.echo_show_view_timer_1
+          state_not: idle
+        card:
+          type: custom:button-card
+          entity: timer.echo_show_view_timer_1
+          show_name: false
+          show_icon: false
+          show_state: false
+          triggers_update:
+          - timer.echo_show_view_timer_1
+          - input_text.echo_show_view_timer_1_name
+          hold_action:
+            action: none
+          tap_action:
+            action: perform-action
+            perform_action: input_button.press
+            target:
+              entity_id: input_button.echo_show_view_show_timers
+          styles:
+            card:
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - background: rgba(20,20,24,.45)
+            - border-radius: 999px
+            - padding: .9vh 2.2vh .9vh 1vh
+            - width: max-content
+            - overflow: hidden
+            - clip-path: inset(0 round 999px)
+            grid:
+            - grid-template-areas: '"ring nm time"'
+            - grid-template-columns: 5.4vh max-content max-content
+            - column-gap: 1.4vh
+            - align-items: center
+            custom_fields:
+              nm:
+              - font-size: 2.6vh
+              - font-weight: '600'
+              - opacity: '.95'
+              - white-space: nowrap
+              - overflow: visible
+              time:
+              - min-width: 10vh
+          custom_fields:
+            ring: '[[[ const ts = v => { if (!v) return 0; const p = String(v).split('':'').map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : +p[0] || 0; }; const s = entity; const dur = ts(s.attributes.duration) || 1; let rem = s.state === ''active'' && s.attributes.finishes_at ? Math.max(0,(new Date(s.attributes.finishes_at) - Date.now())/1000) : ts(s.attributes.remaining); const fr = Math.min(1, rem/dur); const R = 44, C = 2*Math.PI*R; const from = C*(1-fr); const id = ''r'' + Math.random().toString(36).slice(2,8); const run = s.state === ''active'' ? ''running'' : ''paused''; const ringSvg = `<svg viewBox="0 0 100 100" style="width:5.4vh;height:5.4vh;transform:rotate(-90deg);display:block"><style>@keyframes ${id}{from{stroke-dashoffset:${from}}to{stroke-dashoffset:${C}}}</style><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ffb74d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${from};animation:${id} ${rem}s linear forwards;animation-play-state:${run}"/></svg>`; return ringSvg; ]]]'
+            nm: '[[[ const n = (states[''input_text.echo_show_view_timer_1_name'']||{}).state; return (n && n !== ''Timer'' && n !== ''unknown'') ? n : ''Timer''; ]]]'
+            time:
+              card:
+                type: tile
+                entity: timer.echo_show_view_timer_1
+                state_content:
+                - remaining_time
+                vertical: false
+                hide_state: false
+                tap_action:
+                  action: none
+                icon_tap_action:
+                  action: none
+                card_mod:
+                  style:
+                    .: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --tile-color: white; } ha-tile-icon, ha-tile-badge { display:none !important; } .content { padding: 0 !important; justify-content:center; }'
+                    ha-tile-info$: '.primary { display:none !important; } .secondary { font-size:3vh !important; color:white !important; font-weight:600 !important; font-variant-numeric: tabular-nums; line-height:1.1 !important; }'
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: timer.echo_show_view_timer_2
+          state_not: idle
+        card:
+          type: custom:button-card
+          entity: timer.echo_show_view_timer_2
+          show_name: false
+          show_icon: false
+          show_state: false
+          triggers_update:
+          - timer.echo_show_view_timer_2
+          - input_text.echo_show_view_timer_2_name
+          hold_action:
+            action: none
+          tap_action:
+            action: perform-action
+            perform_action: input_button.press
+            target:
+              entity_id: input_button.echo_show_view_show_timers
+          styles:
+            card:
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - background: rgba(20,20,24,.45)
+            - border-radius: 999px
+            - padding: .9vh 2.2vh .9vh 1vh
+            - width: max-content
+            - overflow: hidden
+            - clip-path: inset(0 round 999px)
+            grid:
+            - grid-template-areas: '"ring nm time"'
+            - grid-template-columns: 5.4vh max-content max-content
+            - column-gap: 1.4vh
+            - align-items: center
+            custom_fields:
+              nm:
+              - font-size: 2.6vh
+              - font-weight: '600'
+              - opacity: '.95'
+              - white-space: nowrap
+              - overflow: visible
+              time:
+              - min-width: 10vh
+          custom_fields:
+            ring: '[[[ const ts = v => { if (!v) return 0; const p = String(v).split('':'').map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : +p[0] || 0; }; const s = entity; const dur = ts(s.attributes.duration) || 1; let rem = s.state === ''active'' && s.attributes.finishes_at ? Math.max(0,(new Date(s.attributes.finishes_at) - Date.now())/1000) : ts(s.attributes.remaining); const fr = Math.min(1, rem/dur); const R = 44, C = 2*Math.PI*R; const from = C*(1-fr); const id = ''r'' + Math.random().toString(36).slice(2,8); const run = s.state === ''active'' ? ''running'' : ''paused''; const ringSvg = `<svg viewBox="0 0 100 100" style="width:5.4vh;height:5.4vh;transform:rotate(-90deg);display:block"><style>@keyframes ${id}{from{stroke-dashoffset:${from}}to{stroke-dashoffset:${C}}}</style><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ffb74d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${from};animation:${id} ${rem}s linear forwards;animation-play-state:${run}"/></svg>`; return ringSvg; ]]]'
+            nm: '[[[ const n = (states[''input_text.echo_show_view_timer_2_name'']||{}).state; return (n && n !== ''Timer'' && n !== ''unknown'') ? n : ''Timer''; ]]]'
+            time:
+              card:
+                type: tile
+                entity: timer.echo_show_view_timer_2
+                state_content:
+                - remaining_time
+                vertical: false
+                hide_state: false
+                tap_action:
+                  action: none
+                icon_tap_action:
+                  action: none
+                card_mod:
+                  style:
+                    .: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --tile-color: white; } ha-tile-icon, ha-tile-badge { display:none !important; } .content { padding: 0 !important; justify-content:center; }'
+                    ha-tile-info$: '.primary { display:none !important; } .secondary { font-size:3vh !important; color:white !important; font-weight:600 !important; font-variant-numeric: tabular-nums; line-height:1.1 !important; }'
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: timer.echo_show_view_timer_3
+          state_not: idle
+        card:
+          type: custom:button-card
+          entity: timer.echo_show_view_timer_3
+          show_name: false
+          show_icon: false
+          show_state: false
+          triggers_update:
+          - timer.echo_show_view_timer_3
+          - input_text.echo_show_view_timer_3_name
+          hold_action:
+            action: none
+          tap_action:
+            action: perform-action
+            perform_action: input_button.press
+            target:
+              entity_id: input_button.echo_show_view_show_timers
+          styles:
+            card:
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - background: rgba(20,20,24,.45)
+            - border-radius: 999px
+            - padding: .9vh 2.2vh .9vh 1vh
+            - width: max-content
+            - overflow: hidden
+            - clip-path: inset(0 round 999px)
+            grid:
+            - grid-template-areas: '"ring nm time"'
+            - grid-template-columns: 5.4vh max-content max-content
+            - column-gap: 1.4vh
+            - align-items: center
+            custom_fields:
+              nm:
+              - font-size: 2.6vh
+              - font-weight: '600'
+              - opacity: '.95'
+              - white-space: nowrap
+              - overflow: visible
+              time:
+              - min-width: 10vh
+          custom_fields:
+            ring: '[[[ const ts = v => { if (!v) return 0; const p = String(v).split('':'').map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : +p[0] || 0; }; const s = entity; const dur = ts(s.attributes.duration) || 1; let rem = s.state === ''active'' && s.attributes.finishes_at ? Math.max(0,(new Date(s.attributes.finishes_at) - Date.now())/1000) : ts(s.attributes.remaining); const fr = Math.min(1, rem/dur); const R = 44, C = 2*Math.PI*R; const from = C*(1-fr); const id = ''r'' + Math.random().toString(36).slice(2,8); const run = s.state === ''active'' ? ''running'' : ''paused''; const ringSvg = `<svg viewBox="0 0 100 100" style="width:5.4vh;height:5.4vh;transform:rotate(-90deg);display:block"><style>@keyframes ${id}{from{stroke-dashoffset:${from}}to{stroke-dashoffset:${C}}}</style><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ffb74d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${from};animation:${id} ${rem}s linear forwards;animation-play-state:${run}"/></svg>`; return ringSvg; ]]]'
+            nm: '[[[ const n = (states[''input_text.echo_show_view_timer_3_name'']||{}).state; return (n && n !== ''Timer'' && n !== ''unknown'') ? n : ''Timer''; ]]]'
+            time:
+              card:
+                type: tile
+                entity: timer.echo_show_view_timer_3
+                state_content:
+                - remaining_time
+                vertical: false
+                hide_state: false
+                tap_action:
+                  action: none
+                icon_tap_action:
+                  action: none
+                card_mod:
+                  style:
+                    .: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --tile-color: white; } ha-tile-icon, ha-tile-badge { display:none !important; } .content { padding: 0 !important; justify-content:center; }'
+                    ha-tile-info$: '.primary { display:none !important; } .secondary { font-size:3vh !important; color:white !important; font-weight:600 !important; font-variant-numeric: tabular-nums; line-height:1.1 !important; }'
+      card_mod:
+        style: '#root { gap: 12px; flex-wrap: nowrap; } #root > * { flex: 0 0 auto !important; min-width: max-content; }'
+      view_layout:
+        grid-area: a
+        place-self: start center
+        margin-top: 2.4vh
+        z-index: '990'
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: input_boolean.echo_show_view_timer_ringing
+        state: 'on'
+      card:
+        type: custom:button-card
+        entity: input_boolean.echo_show_view_timer_ringing
+        icon: mdi:bell-off-outline
+        name: '[[[ const n = (states[''input_text.echo_show_view_timer_ringing_name''] || {}).state; return (n && n !== ''unknown'' && n !== '''') ? n + '' timer · Stop'' : ''Stop''; ]]]'
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.echo_show_view_timer_ringing
+        hold_action:
+          action: none
+        styles:
+          card:
+          - background: rgba(255,255,255,.14)
+          - backdrop-filter: blur(12px) saturate(170%)
+          - -webkit-backdrop-filter: blur(12px) saturate(170%)
+          - border: 1px solid rgba(255,255,255,.28)
+          - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+          - color: white
+          - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+          - background: rgba(20,20,24,.55)
+          - border-radius: 999px
+          - padding: 2.6vh 4vw
+          - position: fixed
+          - top: 50%
+          - left: 50%
+          - transform: translate(-50%,-50%)
+          - width: auto
+          - min-width: 34vw
+          - z-index: '1000'
+          icon:
+          - color: white
+          - width: 64px
+          name:
+          - color: white
+          - font-size: 2.1em
+          - font-weight: '600'
+          - letter-spacing: 1px
+          - white-space: nowrap
+          grid:
+          - grid-template-areas: '"i n"'
+          - grid-template-columns: auto 1fr
+          - column-gap: 18px
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      entity: input_boolean.echo_show_view_timer_ringing
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - input_boolean.echo_show_view_timer_ringing
+      - input_text.echo_show_view_background
+      - input_text.echo_show_view_daily_version
+      extra_styles: |2-
+
+        @keyframes echoTimerGlow { 0%, 100% { opacity: .30; } 50% { opacity: 1; } }
+        .echo-timer-glow { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+        .echo-timer-glow-img { position:absolute; inset:-80px; background-size:cover; background-position:center; filter: blur(26px) saturate(3.2) brightness(1.75) contrast(1.15);
+          -webkit-mask-image: radial-gradient(ellipse 62% 60% at center, transparent 58%, #000 88%); mask-image: radial-gradient(ellipse 62% 60% at center, transparent 58%, #000 88%);
+          animation: echoTimerGlow 1.6s ease-in-out infinite; }
+      styles:
+        card:
+        - position: fixed
+        - inset: '0'
+        - width: 100vw
+        - height: 100vh
+        - background: none
+        - border: none
+        - box-shadow: none
+        - pointer-events: none
+        - z-index: '995'
+        - padding: '0'
+        - border-radius: '0'
+        custom_fields:
+          g:
+          - position: absolute
+          - inset: '0'
+      custom_fields:
+        g: '[[[ if (!(states[''input_boolean.echo_show_view_timer_ringing''] && states[''input_boolean.echo_show_view_timer_ringing''].state === ''on'')) return ''''; const bg = (() => { const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''/local/echo-show-view/wallpapers/'' + encodeURIComponent(sel); } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''/local/echo-show-view/daily.jpg?v='' + v; } return "url(''" + url + "'')"; })(); const layer = (bg && bg !== ''none'') ? bg : ''radial-gradient(circle, rgba(255,236,210,1), rgba(255,236,210,1))''; return `<div class=''echo-timer-glow''><div class=''echo-timer-glow-img'' style="background-image: ${layer}"></div></div>`; ]]]'
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      custom_fields:
+        x: |-
+          [[[ if (!window.__vpSent && /Echo Show/.test(navigator.userAgent)) { window.__vpSent = 1; setTimeout(() => { try {
+            const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
+            const sc = find(document,'swipe-card'); const s = sc && sc.swiper; let np = '';
+            if (s) { const slide = s.slides[4]; const bc = slide && slide.querySelector('button-card'); const host = bc || (slide && slide.firstElementChild);
+              const root = host && host.shadowRoot; const cont = root && (root.querySelector('#container') || root.querySelector('ha-card'));
+              const r = cont ? cont.getBoundingClientRect() : null; const sr = slide ? slide.getBoundingClientRect() : null;
+              np = ' sw' + s.width + ' slide' + (sr ? Math.round(sr.width) + 'x' + Math.round(sr.height) : '?') + ' np' + (r ? [r.left,r.top,r.width,r.height].map(Math.round).join(',') : '?') + ' sh' + (cont ? cont.scrollHeight : '?'); }
+            document.querySelector('home-assistant').hass.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: (innerWidth + 'x' + innerHeight + np).slice(0,250)});
+          } catch (e) { document.querySelector('home-assistant').hass.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: 'ERR ' + String(e).slice(0,200)}); } }, 6000); } return ''; ]]]
+        idle: |-
+          [[[ if (!window.__echoIdleOn && /Echo Show/.test(navigator.userAgent)) { window.__echoIdleOn = 1; window.__echoLast = Date.now();
+            ['pointerdown','touchstart','touchmove','wheel','keydown','mousedown'].forEach(ev => window.addEventListener(ev, () => { window.__echoLast = Date.now(); }, {capture:true, passive:true}));
+            const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
+            setInterval(() => { try { if (Date.now() - window.__echoLast < 60000) return; const h = document.querySelector('home-assistant').hass; const st = h.states;
+              const busyTimer = ['1','2','3'].some(i => ['active','paused'].includes((st['timer.echo_show_view_timer_' + i]||{}).state)) || (st['input_boolean.echo_show_view_timer_ringing']||{}).state === 'on';
+              const p = location.pathname;
+              if (p === '/__DASH__/recipe') return; if (p !== '/__DASH__/echo-show') { if (p === '/__DASH__/timer' && busyTimer) return; h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:'/__DASH__/echo-show', revert_timeout: 0}); window.__echoLast = Date.now(); return; }
+              const sc = find(document,'swipe-card'); const s = sc && sc.swiper; if (s) { const li = (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex); if (li !== 1 && li !== 3 && !(li === 2 && busyTimer)) s.slideTo(1, 600); } window.__echoLast = Date.now(); } catch (e) {} }, 5000); }
+            return ''; ]]]
+        startclock: |-
+          [[[ if (!window.__echoStartClock && /Echo Show/.test(navigator.userAgent)) { window.__echoStartClock = 1;
+            const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
+            const toClock = (tries) => { if (location.pathname !== '/__DASH__/echo-show') return; const sc = find(document,'swipe-card'); const s = sc && sc.swiper;
+              if (s && s.slides && s.slides.length > 1) { if (s.activeIndex !== 1) s.slideTo(1, 0); } else if (tries > 0) setTimeout(() => toClock(tries - 1), 400); };
+            [300, 1200, 3000].forEach(t => setTimeout(() => toClock(10), t));
+            window.addEventListener('location-changed', () => setTimeout(() => toClock(10), 300));
+            window.addEventListener('popstate', () => setTimeout(() => toClock(10), 300));
+          } return ''; ]]]
+        minihide: |-
+          [[[ if (!window.__echoMiniHide && /Echo Show/.test(navigator.userAgent)) { window.__echoMiniHide = 1;
+            const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
+            const apply = () => { try { const sc = find(document,'swipe-card'); const s = sc && sc.swiper; const mini = find(document,'[data-echo-mini]'); if (!mini) return; const host = mini.getRootNode().host;
+                const hide = location.pathname === '/__DASH__/echo-show' && s && (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex) === 4; if (host) host.style.visibility = hide ? 'hidden' : ''; } catch (e) {} };
+            const hook = (tries) => { const sc = find(document,'swipe-card'); const s = sc && sc.swiper; if (s && !s.__echoMiniHook) { s.__echoMiniHook = 1; s.on('slideChange', apply); s.on('transitionEnd', apply); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 500); };
+            hook(20); setInterval(() => { hook(0); apply(); }, 2000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 400));
+          } return ''; ]]]
+        timerface: |-
+          [[[ if (!window.__echoTimerFace7 && /Echo Show/.test(navigator.userAgent)) { window.__echoTimerFace7 = 1;
+            const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
+            const findAll = (r,s,acc=[],d=0)=>{if(!r||d>16)return acc; if(r.querySelectorAll){ r.querySelectorAll(s).forEach(e=>acc.push(e)); r.querySelectorAll('*').forEach(e=>{ if(e.shadowRoot) findAll(e.shadowRoot,s,acc,d+1); }); } return acc;};
+            const busy = () => { const st = document.querySelector('home-assistant').hass.states; return ['1','2','3'].some(i => ['active','paused'].includes((st['timer.echo_show_view_timer_' + i]||{}).state)) || (st['input_boolean.echo_show_view_timer_ringing']||{}).state === 'on'; };
+            const isTimerSlide = el => !!(el && (/vertical-stack/i.test(el.tagName) || (el.querySelector && el.querySelector('hui-vertical-stack-card'))));
+            window.__echoLogical = (s) => { const t = window.__echoTimerSlide; const removed = !(t && t.isConnected); return (removed && s.activeIndex >= 2) ? s.activeIndex + 1 : s.activeIndex; };
+            const sync = (s) => { try {
+                if (!window.__echoTimerSlide || (!window.__echoTimerSlide.isConnected && s.slides.length === 7)) { const el = s.slides[2]; if (isTimerSlide(el)) window.__echoTimerSlide = el; }
+                const t = window.__echoTimerSlide; if (!t) return; const b = busy();
+                const refresh = () => { s.update(); if (s.pagination) { try { s.pagination.render(); s.pagination.update(); } catch (e) {} } };
+                if (!b && t.isConnected) { const onIt = s.slides[s.activeIndex] === t; t.remove(); refresh(); if (onIt) s.slideTo(1, 0); }
+                else if (b && !t.isConnected) { const cur = s.activeIndex; const clock = s.slides[1]; if (clock) { clock.after(t); refresh(); if (cur >= 2) s.slideTo(cur + 1, 0); } }
+              } catch (e) {} };
+            const caps = () => findAll(document,'hui-horizontal-stack-card').find(e => { const r = e.getRootNode(); return r && r.host && !r.host.closest('swipe-card') && /layout/i.test(r.host.tagName); });
+            const apply = () => { try { if (location.pathname !== '/__DASH__/echo-show') return; const sc = find(document,'swipe-card'); const s = sc && sc.swiper; if (!s) return; sync(s);
+                const cap = caps(); if (cap) { const idx = window.__echoLogical(s); cap.style.zIndex = '995'; cap.style.pointerEvents = 'auto';
+                  cap.style.visibility = idx === 1 ? '' : 'hidden';
+                  if (idx === 1) { const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;
+                    Object.assign(cap.style, {position:'fixed', top:'auto', left:'50%', transform:'translateX(-50%)', height:'auto', width:'max-content', maxWidth:'96vw', marginTop:'0', bottom: mh > 4 ? 'calc(' + Math.round(mh) + 'px + 4.5vh)' : '5vh'}); }
+                  else { Object.assign(cap.style, {position:'', top:'', left:'', transform:'', height:'', width:'', maxWidth:'', bottom:'', marginTop:''}); }
+                  if (!cap.__echoTap) { cap.__echoTap = 1; let sx = 0, sy = 0, down = 0;
+                    cap.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; down = 1; }, {capture:true, passive:true});
+                    cap.addEventListener('pointerup', e => { if (!down) return; down = 0; if (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12) return; if (cap.style.visibility === 'hidden') return; window.__echoLast = Date.now(); apply(); (window.__echoGoTimer || (()=>{}))(12); }, {capture:true, passive:true}); } }
+              } catch (e) {} };
+            var goTimer = window.__echoGoTimer = (tries) => { const sc = find(document,'swipe-card'); const s = sc && sc.swiper; const t = window.__echoTimerSlide; if (s && t && t.isConnected) { const i = Array.prototype.indexOf.call(s.slides, t); if (i >= 0) { s.slideTo(i, 450); window.__echoLast = Date.now(); return; } } if (tries > 0) setTimeout(() => goTimer(tries - 1), 400); };
+            setInterval(() => { try { const st = document.querySelector('home-assistant').hass.states['input_button.echo_show_view_show_timers']; const val = st ? st.state : ''; if (window.__echoBtnSeen === undefined) { window.__echoBtnSeen = val; return; } if (val !== window.__echoBtnSeen) { window.__echoBtnSeen = val; if (location.pathname === '/__DASH__/echo-show') { setTimeout(() => { apply(); goTimer(12); }, 700); } } if (location.pathname === '/__DASH__/timer') { history.replaceState(null, '', '/__DASH__/echo-show'); window.dispatchEvent(new CustomEvent('location-changed', {detail:{replace:true}})); setTimeout(() => { apply(); goTimer(12); }, 900); } } catch (e) {} }, 400);
+            const hook = (tries) => { const sc = find(document,'swipe-card'); const s = sc && sc.swiper; if (s && !s.__echoTimerHook2) { s.__echoTimerHook2 = 1; s.on('slideChange', apply); s.on('transitionEnd', apply); apply(); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 300); };
+            hook(30); setInterval(() => { hook(0); apply(); }, 1000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 300));
+          } return ''; ]]]
+        saver: |-
+          [[[ if (!window.__echoSaver1 && /Echo Show/.test(navigator.userAgent)) { window.__echoSaver1 = 1;
+          const IDLE_MS = 5 * 60 * 1000;
+          const COLORS = ['#3f9b5e','#2e8b8b','#2f6fb5','#4b4fb0','#7a4cc2','#c2508f','#d24b4b','#e07a2e','#e8b931','#c9b48a','#8e9aa6','#1c1c1e'];
+          const WAKERS = __WAKE_MOTION__; // motion sensors (binary_sensor ids) that wake the screensaver
+          const hass = () => document.querySelector('home-assistant').hass;
+          const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
+          window.__saverLast = Date.now();
+          ['pointerdown','touchstart','wheel','keydown'].forEach(ev => window.addEventListener(ev, () => { if (!window.__saverOn) window.__saverLast = Date.now(); }, {capture:true, passive:true}));
+          const lum = (hex) => { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; return (0.2126*r + 0.7152*g + 0.0722*b) / 255; };
+          const ov = document.createElement('div'); ov.id = 'echo-saver';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none;opacity:0;transition:opacity .6s ease, background-color .35s ease;touch-action:none;user-select:none;-webkit-user-select:none;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Roboto,sans-serif;overflow:hidden';
+          ov.innerHTML = '<div id="sv-photo" style="position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .5s ease"></div><div id="sv-shade" style="position:absolute;inset:0;background:rgba(0,0,0,.24);opacity:0;transition:opacity .5s ease"></div>' + '<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">'
+           + '<g id="sv-num" font-weight="300" text-anchor="middle" font-family="-apple-system, \'SF Pro Display\', \'Helvetica Neue\', Roboto, sans-serif" style="letter-spacing:-24px">'
+           + '<text x="800" y="478" font-size="610">12</text><text x="1290" y="722" font-size="610">3</text><text x="800" y="968" font-size="610">6</text><text x="310" y="722" font-size="610">9</text></g>'
+           + '<text id="sv-date" x="64" y="952" font-size="46" font-weight="700" style="letter-spacing:3px"></text>'
+           + '</svg>' + '<div id="sv-h" style="position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;pointer-events:none"><div style="position:absolute;left:calc(50% - 0.7vh);top:calc(50% - 6vh);width:1.4vh;height:6vh;border-radius:0.7vh;background:white;box-shadow:0 0 0 .3vh rgba(0,0,0,.55), 0 .5vh 1.4vh rgba(0,0,0,.5)"></div><div style="position:absolute;left:calc(50% - 1.9vh);top:calc(50% - 25vh);width:3.8vh;height:19.5vh;border-radius:1.9vh;background:white;box-shadow:0 0 0 .3vh rgba(0,0,0,.55), 0 .5vh 1.4vh rgba(0,0,0,.5)"></div></div><div id="sv-m" style="position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;pointer-events:none"><div style="position:absolute;left:calc(50% - 0.7vh);top:calc(50% - 6vh);width:1.4vh;height:6vh;border-radius:0.7vh;background:white;box-shadow:0 0 0 .3vh rgba(0,0,0,.55), 0 .5vh 1.4vh rgba(0,0,0,.5)"></div><div style="position:absolute;left:calc(50% - 1.7vh);top:calc(50% - 38vh);width:3.4vh;height:32.5vh;border-radius:1.7vh;background:white;box-shadow:0 0 0 .3vh rgba(0,0,0,.55), 0 .5vh 1.4vh rgba(0,0,0,.5)"></div></div><div id="sv-s" style="position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;pointer-events:none"><div style="position:absolute;left:calc(50% - 0.45vh);top:calc(50% - 43vh);width:0.9vh;height:49vh;border-radius:0.45vh;background:#ff9f0a;box-shadow:0 0 0 .2vh rgba(0,0,0,.5), 0 .3vh 1vh rgba(0,0,0,.45)"></div></div><div style="position:absolute;left:calc(50% - 1.9vh);top:calc(50% - 1.9vh);width:3.8vh;height:3.8vh;border-radius:50%;background:white;box-shadow:0 0 0 .3vh rgba(0,0,0,.55)"></div><div id="sv-dot" style="position:absolute;left:calc(50% - .6vh);top:calc(50% - .6vh);width:1.2vh;height:1.2vh;border-radius:50%;background:#3f9b5e"></div>' + '<div id="sv-strip" style="position:absolute;top:0;bottom:0;right:0;width:22vw;opacity:0;transition:opacity .25s ease;pointer-events:none"></div>'
+           + '<div id="sv-hint" style="position:absolute;top:50%;right:1vw;transform:translateY(-50%);width:.8vh;height:16vh;border-radius:9px;background:rgba(255,255,255,.45)"></div>';
+          document.body.appendChild(ov);
+          const strip = ov.querySelector('#sv-strip');
+          const SZ = 6.2; const SZP = SZ * innerHeight / 100; const TOP0 = innerHeight * 0.02 + SZP / 2; const SP = (innerHeight - 2 * TOP0) / (COLORS.length - 1);
+           COLORS.forEach((c, i) => { const s = document.createElement('div'); s.dataset.i = i; s.style.cssText = 'position:absolute;right:3vw;width:' + SZ + 'vh;height:' + SZ + 'vh;margin-top:-' + (SZ/2) + 'vh;border-radius:50%;background:' + c + ';border:3px solid rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.4);transition:top .18s ease, transform .15s ease, opacity .18s ease, border-width .15s ease'; strip.appendChild(s); });
+           let anchorJ = 0, anchorC = 0, hideT = null; const slotOf = (y) => Math.max(0, Math.min(COLORS.length - 1, Math.round((y - TOP0) / SP)));
+           const layout = (y, c) => { const N = COLORS.length; anchorJ = slotOf(y); anchorC = c; strip.querySelectorAll('div').forEach(el => { const i = +el.dataset.i; const j = ((i - c + anchorJ) % N + N) % N; el.style.top = (TOP0 + j * SP) + 'px'; el.style.opacity = '1'; }); };
+           const ring = () => strip.querySelectorAll('div').forEach(el => { const on = +el.dataset.i === cur; el.style.transform = on ? 'scale(1.32)' : 'scale(1)'; el.style.borderWidth = on ? '5px' : '3px'; });
+           const showStrip = (ms) => { strip.style.opacity = '1'; clearTimeout(hideT); if (ms) hideT = setTimeout(() => { strip.style.opacity = '0'; }, ms); };
+           const pickAt = (y) => { const N = COLORS.length; return ((anchorC + slotOf(y) - anchorJ) % N + N) % N; };
+           const save = () => { try { const v = (hass().states['input_text.echo_show_view_saver_color'] || {}).state; if (v !== COLORS[cur]) hass().callService('input_text','set_value',{entity_id:'input_text.echo_show_view_saver_color', value: COLORS[cur]}); } catch (x) {} };
+          let cur = 0; let photo = false;
+          const photoUrl = () => { try { return (hass().states['__VA_SENSOR__'] || {attributes:{}}).attributes.background || ''; } catch (x) { return ''; } };
+          const applyMode = () => { const ph = ov.querySelector('#sv-photo'), sh = ov.querySelector('#sv-shade'), hint = ov.querySelector('#sv-hint'); if (photo) { const u = photoUrl(); if (u) ph.style.backgroundImage = 'url("' + u + '")'; ph.style.opacity = '1'; sh.style.opacity = '1'; ov.querySelector('#sv-num').setAttribute('fill', 'rgba(255,255,255,.92)'); ov.querySelector('#sv-date').setAttribute('fill', 'rgba(255,255,255,.95)'); ov.querySelector('#sv-dot').style.background = '#ffb74d'; hint.style.opacity = '0'; strip.style.opacity = '0'; } else { ph.style.opacity = '0'; sh.style.opacity = '0'; hint.style.opacity = '1'; } };
+          const setPhoto = (on) => { photo = on; paint(cur); try { hass().callService('input_boolean', on ? 'turn_on' : 'turn_off', {entity_id:'input_boolean.echo_show_view_saver_photo_mode'}); } catch (x) {} };
+          const savedColor = () => { const v = (hass().states['input_text.echo_show_view_saver_color'] || {}).state || ''; const i = COLORS.indexOf(v.toLowerCase()); return i >= 0 ? i : 0; };
+          const paint = (i) => { cur = (i + COLORS.length) % COLORS.length; const c = COLORS[cur]; const dark = lum(c) < 0.33; ov.style.backgroundColor = c;
+            ov.querySelector('#sv-num').setAttribute('fill', dark ? 'rgba(255,255,255,.88)' : '#0b0b0c'); ov.querySelector('#sv-date').setAttribute('fill', dark ? 'rgba(255,255,255,.9)' : '#0b0b0c'); ov.querySelector('#sv-dot').style.background = '#ff9f0a';
+            if (typeof ring === 'function') ring(); if (typeof applyMode === 'function') applyMode(); };
+          const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+          const tick = () => { if (!window.__saverOn) return; const n = new Date(); const s = n.getSeconds(), m = n.getMinutes() + s / 60, hh = (n.getHours() % 12) + m / 60;
+            ov.querySelector('#sv-h').style.transform = 'rotate(' + (hh * 30) + 'deg) translateZ(0)'; ov.querySelector('#sv-m').style.transform = 'rotate(' + (m * 6) + 'deg) translateZ(0)'; ov.querySelector('#sv-s').style.transform = 'rotate(' + (s * 6) + 'deg) translateZ(0)';
+            ov.querySelector('#sv-date').textContent = DAYS[n.getDay()] + ' ' + n.getDate(); };
+          setInterval(tick, 1000);
+          const goClock = () => { try { const h = hass(); if (location.pathname !== '/__DASH__/echo-show') h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:'/__DASH__/echo-show', revert_timeout:0}); else { const sc = find(document,'swipe-card'); const s = sc && sc.swiper; if (s && s.activeIndex !== 1) s.slideTo(1, 0); } } catch (e) {} };
+          const show = () => { if (window.__saverOn) return; window.__saverOn = 1; photo = (hass().states['input_boolean.echo_show_view_saver_photo_mode'] || {}).state === 'on'; paint(savedColor()); tick(); ov.style.display = 'block'; requestAnimationFrame(() => { ov.style.opacity = '1'; }); };
+          const wake = () => { if (!window.__saverOn) return; window.__saverOn = 0; window.__echoLast = Date.now(); window.__saverLast = Date.now(); goClock(); ov.style.opacity = '0'; setTimeout(() => { if (!window.__saverOn) ov.style.display = 'none'; }, 650); };
+          window.__echoSaverShow = show; window.__echoSaverWake = wake;
+          // go to a home face by its logical number (0 gallery, 1 clock, 2 timers, 3 bird box, 4 now playing, 5 weather, 6 calendar)
+          window.__echoGoFace = (n) => { try { if (window.__echoMoved) return; const sc = find(document,'swipe-card'); const sw = sc && sc.swiper; if (!sw) return; const t = window.__echoTimerSlide; const removed = !(t && t.isConnected); sw.slideTo((removed && n >= 2) ? n - 1 : n, 450); window.__echoLast = Date.now(); } catch (x) {} };
+          // hidden hold zone: hold the top-left corner of the clock face for 3 seconds to start the screensaver
+          let holdT = null, holdXY = null;
+          const cancelHold = () => { clearTimeout(holdT); holdT = null; holdXY = null; };
+          const holdStart = (x, y) => { try { if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') return; if (x > innerWidth * 0.2 || y > innerHeight * 0.25) return;
+              const sc = find(document,'swipe-card'); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1; if (li !== 1) return;
+              holdXY = [x, y]; clearTimeout(holdT); holdT = setTimeout(() => { holdT = null; holdXY = null; show(); }, 3000); } catch (q) {} };
+          const holdMove = (x, y) => { if (holdXY && Math.hypot(x - holdXY[0], y - holdXY[1]) > 22) cancelHold(); };
+          window.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && e.touches.length === 1) holdStart(t.clientX, t.clientY); else cancelHold(); }, {capture:true, passive:true});
+          window.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) holdMove(t.clientX, t.clientY); }, {capture:true, passive:true});
+          window.addEventListener('touchend', cancelHold, {capture:true, passive:true});
+          window.addEventListener('mousedown', e => holdStart(e.clientX, e.clientY), {capture:true, passive:true});
+          window.addEventListener('mouseup', cancelHold, {capture:true, passive:true});
+          window.addEventListener('contextmenu', e => { if (holdXY) e.preventDefault(); }, {capture:true});
+          // software mic mute: hold the top-right corner of the clock face for 3 seconds
+          const MUTE = 'switch.__VACA___mute';
+          const badge = document.createElement('div'); badge.id = 'echo-mic-badge';
+          badge.style.cssText = 'position:fixed;top:2.2vh;right:2.2vw;z-index:2147482000;display:none;align-items:center;gap:1vh;padding:1vh 2vh;border-radius:999px;background:rgba(200,40,40,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);color:white;font:600 2.6vh -apple-system,Roboto,sans-serif;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+          badge.innerHTML = '<ha-icon icon="mdi:microphone-off" style="--mdc-icon-size:3.2vh;display:flex"></ha-icon>Mic off';
+          document.body.appendChild(badge);
+          const toast = (txt) => { let t = document.getElementById('echo-toast'); if (!t) { t = document.createElement('div'); t.id = 'echo-toast'; t.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147482500;padding:2.4vh 4.4vh;border-radius:999px;background:rgba(20,20,24,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.3);color:white;font:600 3.6vh -apple-system,Roboto,sans-serif;pointer-events:none;transition:opacity .4s ease;opacity:0'; document.body.appendChild(t); } t.textContent = txt; t.style.opacity = '1'; clearTimeout(window.__echoToastT); window.__echoToastT = setTimeout(() => { t.style.opacity = '0'; }, 1800); };
+          setInterval(() => { try { const on = (hass().states[MUTE] || {}).state === 'on'; badge.style.display = on ? 'flex' : 'none'; } catch (x) {} }, 1000);
+          let muteT = null, muteXY = null;
+          const cancelMute = () => { clearTimeout(muteT); muteT = null; muteXY = null; };
+          const muteStart = (x, y) => { try { if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') return; if (x < innerWidth * 0.8 || y > innerHeight * 0.25) return;
+              const sc = find(document,'swipe-card'); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1; if (li !== 1) return;
+              muteXY = [x, y]; clearTimeout(muteT); muteT = setTimeout(() => { muteT = null; muteXY = null; const hs = hass(); const on = (hs.states[MUTE] || {}).state === 'on'; hs.callService('switch', on ? 'turn_off' : 'turn_on', {entity_id: MUTE}); toast(on ? 'Microphone on' : 'Microphone off'); }, 3000); } catch (q) {} };
+          window.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && e.touches.length === 1) muteStart(t.clientX, t.clientY); else cancelMute(); }, {capture:true, passive:true});
+          window.addEventListener('touchmove', e => { const t = e.touches[0]; if (t && muteXY && Math.hypot(t.clientX - muteXY[0], t.clientY - muteXY[1]) > 22) cancelMute(); }, {capture:true, passive:true});
+          window.addEventListener('touchend', cancelMute, {capture:true, passive:true});
+          window.addEventListener('mousedown', e => muteStart(e.clientX, e.clientY), {capture:true, passive:true});
+          window.addEventListener('mouseup', cancelMute, {capture:true, passive:true});
+          // frosted home button, bottom-left, on every home face except the clock
+          const homeBtn = document.createElement('div'); homeBtn.id = 'echo-home-btn';
+          homeBtn.style.cssText = 'position:fixed;left:2.4vw;bottom:3vh;z-index:2147481000;width:9vh;height:9vh;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.16);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 26px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);color:white;transition:opacity .25s ease, bottom .25s ease';
+          homeBtn.innerHTML = '<ha-icon icon="mdi:home" style="--mdc-icon-size:4.6vh;display:flex"></ha-icon>';
+          document.body.appendChild(homeBtn);
+          let hbXY = null;
+          homeBtn.addEventListener('pointerdown', e => { hbXY = [e.clientX, e.clientY]; e.stopPropagation(); }, true);
+          homeBtn.addEventListener('pointerup', e => { e.stopPropagation(); if (!hbXY || Math.hypot(e.clientX - hbXY[0], e.clientY - hbXY[1]) > 18) { hbXY = null; return; } hbXY = null; window.__echoLast = Date.now(); window.__saverLast = Date.now(); const sc = find(document,'swipe-card'); const sw = sc && sc.swiper; if (sw) sw.slideTo(1, 450); }, true);
+          ['click','touchstart','touchend','mousedown','mouseup'].forEach(ev => homeBtn.addEventListener(ev, e => e.stopPropagation(), true));
+          const placeHome = () => { try { if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') { homeBtn.style.display = 'none'; return; }
+              const sc = find(document,'swipe-card'); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1;
+              if (li === 1) { homeBtn.style.display = 'none'; return; }
+              const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;
+              homeBtn.style.bottom = (mh > 4 && li !== 4) ? 'calc(' + Math.round(mh) + 'px + 4.4vh)' : '3vh';
+              homeBtn.style.display = 'flex'; } catch (x) {} };
+          setInterval(placeHome, 500); window.addEventListener('location-changed', () => setTimeout(placeHome, 300));
+          let drag = null;
+           ov.addEventListener('pointerdown', e => { e.stopPropagation(); const visible = strip.style.opacity === '1'; const right = !photo && e.clientX > innerWidth * (visible ? 0.74 : 0.8); drag = {x: e.clientX, y: e.clientY, right, visible, moved: false};
+             if (right) { if (!visible) layout(e.clientY, cur); ring(); showStrip(0); } }, true);
+           ov.addEventListener('pointermove', e => { if (!drag) return; e.stopPropagation(); if (Math.abs(e.clientY - drag.y) > 10 || Math.abs(e.clientX - drag.x) > 10) drag.moved = true; if (drag.right && drag.moved) paint(pickAt(e.clientY)); }, true);
+           const end = (e) => { if (!drag) return; e.stopPropagation(); e.preventDefault(); const dd = drag; drag = null;
+             if (dd.right) { if (!dd.moved && dd.visible) paint(pickAt(e.clientY)); save(); showStrip(2600); return; }
+             const dx = e.clientX - dd.x, dy = e.clientY - dd.y;
+             if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.3) { setPhoto(!photo); return; }
+             if (dd.moved) return;
+             if (strip.style.opacity === '1') { strip.style.opacity = '0'; return; }
+             wake(); };
+           ov.addEventListener('pointerup', end, true); ov.addEventListener('pointercancel', (e) => { drag = null; showStrip(1500); }, true);
+          ['click','touchstart','touchend','mousedown','mouseup'].forEach(ev => ov.addEventListener(ev, e => e.stopPropagation(), true));
+          let lastLight = null; const prevW = {}; let lastSat = null; let lastBtn;
+          setInterval(() => { try { const st = hass().states;
+              const sat = (st['assist_satellite.__VACA__'] || {}).state; if (sat && sat !== 'idle') { window.__saverLast = Date.now(); if (window.__saverOn) wake(); }
+              const ringing = (st['input_boolean.echo_show_view_timer_ringing'] || {}).state === 'on'; const busyTimer = ['1','2','3'].some(i => ['active','paused'].includes((st['timer.echo_show_view_timer_' + i]||{}).state));
+              if (ringing && window.__saverOn) wake();
+              const wb = (st['input_button.echo_show_view_wake_screen'] || {}).state; if (window.__lastWakeBtn === undefined) window.__lastWakeBtn = wb; else if (wb !== window.__lastWakeBtn) { window.__lastWakeBtn = wb; if (window.__saverOn) wake(); }
+              WAKERS.forEach(w => { const v = (st[w] || {}).state; if (prevW[w] === 'off' && v === 'on' && window.__saverOn) wake(); prevW[w] = v; });
+              const lux = parseFloat((st['sensor.__VACA___light_level'] || {}).state); if (isFinite(lux)) { if (window.__saverOn) { if (window.__luxBase == null) window.__luxBase = lux; const b = window.__luxBase, diff = Math.abs(lux - b); if (diff > 40 && (lux > b * 1.8 || lux < b * 0.5)) { window.__luxBase = null; wake(); } } else window.__luxBase = null; lastLight = lux; }
+              const btn = (st['input_button.echo_show_view_start_screensaver'] || {}).state; if (lastBtn === undefined) lastBtn = btn; else if (btn !== lastBtn) { lastBtn = btn; if (!window.__saverOn) { show(); return; } }
+              if (window.__saverOn) return;
+              const p = location.pathname; const sc = find(document,'swipe-card'); const s = sc && sc.swiper; const li = s ? (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex) : 1;
+              const blocked = p === '/__DASH__/recipe' || ringing || busyTimer || (p === '/__DASH__/echo-show' && li === 3);
+              if (blocked) window.__saverLast = Math.max(window.__saverLast, Date.now() - IDLE_MS + 60000); else if (Date.now() - window.__saverLast > IDLE_MS) show();
+            } catch (e) {} }, 2000);
+          } return ''; ]]]
+      styles:
+        card:
+        - position: fixed
+        - width: 1px
+        - height: 1px
+        - opacity: '0'
+        - pointer-events: none
+        - top: '0'
+        - left: '0'
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - sensor.echo_show_view_now_playing
+      - number.__VACA___music_volume
+      styles:
+        card:
+        - position: fixed
+        - left: 50%
+        - transform: translateX(-50%)
+        - bottom: 2.2vh
+        - width: min(86vw, 880px)
+        - background: none
+        - border: none
+        - box-shadow: none
+        - padding: '0'
+        - z-index: '985'
+        - display: '[[[ return [''playing'',''paused''].includes((states[''__MA_PLAYER__'']||{}).state) ? ''block'' : ''none''; ]]]'
+        custom_fields:
+          mini:
+          - pointer-events: auto
+          - width: 100%
+      custom_fields:
+        mini: |-
+          [[[
+          if (!window.__echoTapInit) { window.__echoTapInit = 1; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+
+          window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
+          window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
+          window.__echoVolStep = (d) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const s = h.states['number.__VACA___music_volume']; const mx = Number(s.attributes.max || 15); h.callService('number','set_value',{entity_id:'number.__VACA___music_volume', value: Math.max(0, Math.min(mx, (Number(s.state)||0) + d))}); };
+          window.__echoGo = (p) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const rep = m => h.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: String(m).slice(0,250)}).catch(()=>{}); try { history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', {detail:{replace:false}, bubbles:true, composed:true})); rep('GO frontend ' + p + ' now=' + location.pathname); } catch (e) { rep('GO fe err ' + e); } setTimeout(() => { if (location.pathname !== p || !document.querySelector('home-assistant')) {} ; h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:p, revert_timeout:0}).then(() => rep('GO va ok ' + p)).catch(e => rep('GO va err ' + (e && (e.message || e.code)))); }, 600); };
+          const s = states['__MA_PLAYER__'] || {state:'off', attributes:{}}; const a = s.attributes; const on = ['playing','paused'].includes(s.state);
+          const v = Number((states['number.__VACA___music_volume']||{}).state) || 0;
+          const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const b = (icon, onclick, big) => '<div ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onpointerup="' + onclick + '" style="width:' + (big ? '7.4vh' : '6.2vh') + ';height:' + (big ? '7.4vh' : '6.2vh') + ';border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:' + (big ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.16)') + '"><ha-icon icon="' + icon + '" style="--mdc-icon-size:' + (big ? '4.2vh' : '3.3vh') + ';color:' + (big ? '#111' : 'white') + '"></ha-icon></div>';
+          const art = on && a.entity_picture ? '<img src="' + esc(a.entity_picture) + '" style="width:7.6vh;height:7.6vh;border-radius:50%;object-fit:cover;flex:none">' : '<div style="width:7.6vh;height:7.6vh;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none"><ha-icon icon="mdi:music-note" style="--mdc-icon-size:3.6vh"></ha-icon></div>';
+          const txt = on ? '<div style="font-size:2.3vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.media_title) + '</div><div style="font-size:1.9vh;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.media_artist) + '</div>' : '<div style="font-size:2.3vh;font-weight:600">Music</div><div style="font-size:1.9vh;opacity:.8">Tap ▶ to resume or open the Library</div>';
+          return '<div data-echo-mini style="display:flex;align-items:center;gap:1.4vh;padding:1.1vh 1.6vh 1.1vh 1.1vh;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);color:white;text-align:left;box-sizing:border-box;width:100%">' + art + '<div style="flex:1;min-width:0">' + txt + '</div>'
+            + b('mdi:skip-previous', "window.__echoNp('media_previous_track')") + b(s.state === 'playing' ? 'mdi:pause' : 'mdi:play', "window.__echoNp('media_play_pause')", true) + b('mdi:skip-next', "window.__echoNp('media_next_track')")
+            + '<div style="width:1px;height:5vh;background:rgba(255,255,255,.25);margin:0 .4vh"></div>' + b('mdi:volume-minus', 'window.__echoVolStep(-1)') + '<div style="font-size:2.2vh;font-weight:600;width:3vh;text-align:center">' + v + '</div>' + b('mdi:volume-plus', 'window.__echoVolStep(1)') + b('mdi:music-box-multiple-outline', "window.__echoGo('/__DASH__/library')") + '</div>';
+          ]]]
+      view_layout:
+        grid-area: a
+  kiosk_mode:
+    hide_header: true
+    hide_sidebar: true
+  path: echo-show
+  title: Echo Show
+  type: panel
+  visible:
+  - user: 04b0532f30094a76bdf9cd168a9226bb
+  - user: b51b7c4426334fd2a72ca8049aee2d78
+  - user: c26b03d127e3494db97e67b0bfb5f91a
+  background: '#000000'
+- path: music
+  title: Now Playing
+  type: panel
+  background: '#000000'
+  kiosk_mode:
+    hide_header: true
+    hide_sidebar: true
+  visible:
+  - user: 04b0532f30094a76bdf9cd168a9226bb
+  - user: b51b7c4426334fd2a72ca8049aee2d78
+  - user: c26b03d127e3494db97e67b0bfb5f91a
+  cards:
+  - type: custom:layout-card
+    layout_type: custom:grid-layout
+    layout:
+      grid-template-columns: 100%
+      grid-template-rows: 100vh
+      grid-template-areas: '"a"'
+      margin: '0'
+      padding: '0'
+      grid-gap: 0px
+    cards:
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - input_text.echo_show_view_background
+      - input_text.echo_show_view_daily_version
+      styles:
+        card:
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''/local/echo-show-view/wallpapers/'' + encodeURIComponent(sel); } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''/local/echo-show-view/daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-size: cover
+        - background-position: center
+        - background-color: '#000'
+        - position: fixed
+        - inset: '0'
+        - height: 100vh
+        - width: 100vw
+        - border: none
+        - border-radius: '0'
+        - box-shadow: none
+        - z-index: '0'
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      triggers_update:
+      - sensor.echo_show_view_now_playing
+      - number.__VACA___music_volume
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      styles:
+        card:
+        - background: none
+        - border: none
+        - box-shadow: none
+        - padding: '0'
+        - border-radius: '0'
+        - overflow: hidden
+        - position: fixed
+        - inset: '0'
+        - height: 100vh
+        - width: 100vw
+        - z-index: '5'
+        custom_fields:
+          np:
+          - position: absolute
+          - inset: '0'
+          - pointer-events: auto
+      custom_fields:
+        np: |-
+          [[[
+          if (!window.__echoTapInit) { window.__echoTapInit = 1; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+
+          const P = '__MA_PLAYER__', VOL = 'number.__VACA___music_volume';
+          window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
+          window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
+          window.__echoVolStep = (d) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const s = h.states['number.__VACA___music_volume']; const mx = Number(s.attributes.max || 15); h.callService('number','set_value',{entity_id:'number.__VACA___music_volume', value: Math.max(0, Math.min(mx, (Number(s.state)||0) + d))}); };
+          window.__echoGo = (p) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const rep = m => h.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: String(m).slice(0,250)}).catch(()=>{}); try { history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', {detail:{replace:false}, bubbles:true, composed:true})); rep('GO frontend ' + p + ' now=' + location.pathname); } catch (e) { rep('GO fe err ' + e); } setTimeout(() => { if (location.pathname !== p || !document.querySelector('home-assistant')) {} ; h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:p, revert_timeout:0}).then(() => rep('GO va ok ' + p)).catch(e => rep('GO va err ' + (e && (e.message || e.code)))); }, 600); };
+          const s = states[P] || {state:'off', attributes:{}}; const a = s.attributes; const on = ['playing','paused'].includes(s.state);
+          const v = states[VOL] || {state:'0', attributes:{max:15, min:0}}; const vmax = Number(v.attributes.max || 15), vmin = Number(v.attributes.min || 0), vv = Number(v.state) || 0;
+          const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const cl = n => 'display:-webkit-box;-webkit-line-clamp:' + n + ';-webkit-box-orient:vertical;overflow:hidden';
+          const btn = (icon, onclick, big) => '<div onpointerup="' + onclick + '" style="width:' + (big ? '10vh' : '8vh') + ';height:' + (big ? '10vh' : '8vh') + ';border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;background:' + (big ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.16)') + ';border:1px solid rgba(255,255,255,' + (big ? '0' : '.2') + ')"><ha-icon icon="' + icon + '" style="--mdc-icon-size:' + (big ? '5.4vh' : '4vh') + ';color:' + (big ? '#111' : 'white') + '"></ha-icon></div>';
+          const art = on && a.entity_picture ? '<img src="' + esc(a.entity_picture) + '" style="width:40vh;height:40vh;object-fit:cover;border-radius:24px;box-shadow:0 12px 34px rgba(0,0,0,.45);display:block;flex:none">'
+            : '<div style="width:40vh;height:40vh;border-radius:24px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none"><ha-icon icon="mdi:music-note" style="--mdc-icon-size:12vh;color:rgba(255,255,255,.6)"></ha-icon></div>';
+          const info = on ? '<div style="font-size:1.9vh;letter-spacing:.3vh;opacity:.7;font-weight:700">NOW PLAYING</div><div style="font-size:4.4vh;font-weight:700;line-height:1.1;margin-top:.8vh;' + cl(2) + '">' + esc(a.media_title) + '</div><div style="font-size:2.9vh;opacity:.85;margin-top:.5vh;' + cl(1) + '">' + esc(a.media_artist) + '</div>'
+            : '<div style="font-size:4.2vh;font-weight:700">Nothing playing</div><div style="font-size:2.6vh;opacity:.75;margin-top:.8vh">Say "play some music" or open the Library</div>';
+          const controls = '<div style="display:flex;align-items:center;gap:2.4vh;margin-top:3vh">' + btn('mdi:skip-previous', "window.__echoNp('media_previous_track')") + btn(s.state === 'playing' ? 'mdi:pause' : 'mdi:play', "window.__echoNp('media_play_pause')", true) + btn('mdi:skip-next', "window.__echoNp('media_next_track')") + '<div style="flex:1"></div>' + btn('mdi:music-box-multiple-outline', "window.__echoGo('/__DASH__/library')") + '</div>';
+          window.__echoVolBar = (e, el) => { if (window.__echoMoved) return; const r = el.getBoundingClientRect(); const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); window.__echoVol(Math.round(vmin + f * (vmax - vmin))); };
+          const pct = vmax > vmin ? Math.round((vv - vmin) / (vmax - vmin) * 100) : 0;
+          const vol = '<div style="display:flex;align-items:center;gap:1.6vh;margin-top:3.2vh">' + btn('mdi:volume-minus', 'window.__echoVolStep(-1)') + '<div onpointerup="window.__echoVolBar(event, this)" style="flex:1;height:6vh;border-radius:999px;background:rgba(255,255,255,.18);position:relative;overflow:hidden;cursor:pointer"><div style="position:absolute;left:0;top:0;bottom:0;width:' + pct + '%;background:rgba(255,255,255,.92);border-radius:999px"></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4vh;font-weight:700;color:' + (pct > 55 ? '#111' : 'white') + '">' + vv + '</div></div>' + btn('mdi:volume-plus', 'window.__echoVolStep(1)') + '</div>';
+          return '<div style="position:absolute;top:6vh;bottom:9vh;left:calc(3vw + 10vh);right:3%;' + 'background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);' + 'border-radius:34px;padding:0 4%;box-sizing:border-box;display:flex;align-items:center;gap:4%;font-family:-apple-system, Helvetica Neue, Roboto, sans-serif;color:white;text-align:left">' + art + '<div style="flex:1;min-width:0">' + info + controls + vol + '</div></div>';
+          ]]]
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      icon: mdi:home
+      show_name: false
+      tap_action:
+        action: navigate
+        navigation_path: /__DASH__/echo-show
+      hold_action:
+        action: none
+      styles:
+        card:
+        - background: rgba(255,255,255,.14)
+        - backdrop-filter: blur(12px) saturate(170%)
+        - -webkit-backdrop-filter: blur(12px) saturate(170%)
+        - border: 1px solid rgba(255,255,255,.28)
+        - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+        - color: white
+        - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+        - border-radius: 50%
+        - width: 8vh
+        - height: 8vh
+        - padding: '0'
+        - position: fixed
+        - top: 4vh
+        - left: 2.4vw
+        - z-index: '20'
+        icon:
+        - color: white
+        - width: 50%
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      icon: mdi:music-box-multiple-outline
+      show_name: false
+      tap_action:
+        action: navigate
+        navigation_path: /__DASH__/library
+      hold_action:
+        action: none
+      styles:
+        card:
+        - background: rgba(255,255,255,.14)
+        - backdrop-filter: blur(12px) saturate(170%)
+        - -webkit-backdrop-filter: blur(12px) saturate(170%)
+        - border: 1px solid rgba(255,255,255,.28)
+        - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+        - color: white
+        - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+        - border-radius: 50%
+        - width: 8vh
+        - height: 8vh
+        - padding: '0'
+        - position: fixed
+        - top: 14vh
+        - left: 2.4vw
+        - z-index: '20'
+        icon:
+        - color: white
+        - width: 50%
+      view_layout:
+        grid-area: a
+- path: library
+  title: Music Library
+  type: panel
+  background: '#000000'
+  kiosk_mode:
+    hide_header: true
+    hide_sidebar: true
+  visible:
+  - user: 04b0532f30094a76bdf9cd168a9226bb
+  - user: b51b7c4426334fd2a72ca8049aee2d78
+  - user: c26b03d127e3494db97e67b0bfb5f91a
+  cards:
+  - type: custom:layout-card
+    layout_type: custom:grid-layout
+    layout:
+      grid-template-columns: 100%
+      grid-template-rows: 100vh
+      grid-template-areas: '"a"'
+      margin: '0'
+      padding: '0'
+      grid-gap: 0px
+    cards:
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - input_text.echo_show_view_background
+      - input_text.echo_show_view_daily_version
+      styles:
+        card:
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''/local/echo-show-view/wallpapers/'' + encodeURIComponent(sel); } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''/local/echo-show-view/daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-size: cover
+        - background-position: center
+        - background-color: '#000'
+        - position: fixed
+        - inset: '0'
+        - height: 100vh
+        - width: 100vw
+        - border: none
+        - border-radius: '0'
+        - box-shadow: none
+        - z-index: '0'
+        - filter: brightness(.5) saturate(1.35)
+        - transform: scale(1.15)
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      icon: mdi:home
+      show_name: false
+      tap_action:
+        action: navigate
+        navigation_path: /__DASH__/echo-show
+      hold_action:
+        action: none
+      styles:
+        card:
+        - background: rgba(255,255,255,.14)
+        - backdrop-filter: blur(12px) saturate(170%)
+        - -webkit-backdrop-filter: blur(12px) saturate(170%)
+        - border: 1px solid rgba(255,255,255,.28)
+        - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+        - color: white
+        - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+        - border-radius: 50%
+        - width: 8vh
+        - height: 8vh
+        - padding: '0'
+        - position: fixed
+        - top: 4vh
+        - left: 2.4vw
+        - z-index: '20'
+        icon:
+        - color: white
+        - width: 50%
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      icon: mdi:play-circle-outline
+      show_name: false
+      tap_action:
+        action: navigate
+        navigation_path: /__DASH__/music
+      hold_action:
+        action: none
+      styles:
+        card:
+        - background: rgba(255,255,255,.14)
+        - backdrop-filter: blur(12px) saturate(170%)
+        - -webkit-backdrop-filter: blur(12px) saturate(170%)
+        - border: 1px solid rgba(255,255,255,.28)
+        - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+        - color: white
+        - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+        - border-radius: 50%
+        - width: 8vh
+        - height: 8vh
+        - padding: '0'
+        - position: fixed
+        - top: 14vh
+        - left: 2.4vw
+        - z-index: '20'
+        icon:
+        - color: white
+        - width: 50%
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      styles:
+        card:
+        - background: rgba(255,255,255,.14)
+        - backdrop-filter: blur(12px) saturate(170%)
+        - -webkit-backdrop-filter: blur(12px) saturate(170%)
+        - border: 1px solid rgba(255,255,255,.28)
+        - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+        - color: white
+        - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+        - border-radius: 36px
+        - position: fixed
+        - overflow: hidden
+        - z-index: '10'
+        - text-align: left
+        - top: 3vh
+        - left: calc(3vw + 9vh)
+        - width: calc(100vw - 6vw - 9vh)
+        - height: 94vh
+        - max-width: none
+        - padding: '0'
+        - box-sizing: border-box
+        grid:
+        - display: block
+        - position: absolute
+        - inset: 2.6vh 2.4%
+        custom_fields:
+          lib:
+          - position: absolute
+          - inset: '0'
+          - pointer-events: auto
+      custom_fields:
+        lib: |-
+          [[[
+          if (!window.__echoTapInit) { window.__echoTapInit = 1; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+
+          const P = '__MA_PLAYER__';
+          const st = window.__echoLib = window.__echoLib || {tab:'radio', data:{}, loading:{}, toast:''};
+          const self = this; window.__echoLibEl = self;
+          const rer = () => { const el = window.__echoLibEl; if (el && el.requestUpdate) el.requestUpdate('_config'); };
+          const tabs = [['radio','Pandora Stations','mdi:radio'],['playlists','Playlists','mdi:playlist-music'],['artists','Artists','mdi:account-music'],['albums','Albums','mdi:album'],['tracks','Songs','mdi:music-note']];
+          if (!st.data[st.tab] && !st.loading[st.tab]) { st.loading[st.tab] = true; const t = st.tab;
+            hass.callWS({type:'media_player/browse_media', entity_id:P, media_content_id:t, media_content_type:'music_assistant'})
+              .then(r => { st.data[t] = r.children || []; st.loading[t] = false; rer(); })
+              .catch(e => { st.data[t] = []; st.loading[t] = false; rer(); }); }
+          window.__echoLibTab = t => { if (window.__echoMoved) return; st.tab = t; rer(); };
+          window.__echoLibRefresh = () => { if (window.__echoMoved) return; st.data = {}; rer(); };
+          window.__echoLibPlay = el => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; h.callService('media_player','media_stop',{entity_id:P}).catch(()=>{}).then(() => new Promise(r => setTimeout(r, 1500))).then(() => h.callService('music_assistant','play_media',{entity_id:P, media_id:el.dataset.id, media_type:(['radio','playlist','album','artist','track','podcast','audiobook'].includes(el.dataset.type) ? el.dataset.type : undefined), enqueue:'replace'})).catch(err => { st.toast = 'Could not play: ' + ((err && (err.message || err.code)) || 'error'); rer(); }); st.toast = 'Playing ' + el.dataset.name; rer(); setTimeout(() => { st.toast = ''; rer(); }, 3500); };
+          const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const tabHtml = tabs.map(([k,n,ic]) => `<div onpointerup="window.__echoLibTab('${k}')" style="display:inline-flex;align-items:center;gap:1vh;padding:1.1vh 2vh;border-radius:999px;cursor:pointer;flex:none;white-space:nowrap;font-size:2.1vh;font-weight:600;${st.tab === k ? 'background:rgba(255,255,255,.92);color:#111' : 'background:rgba(255,255,255,.12);color:white'}"><ha-icon icon="${ic}" style="--mdc-icon-size:2.8vh"></ha-icon>${n}</div>`).join('');
+          const items = st.data[st.tab];
+          let body;
+          if (!items) body = '<div style="opacity:.7;font-size:2.6vh;padding:4vh">Loading…</div>';
+          else if (!items.length) body = `<div style="opacity:.8;font-size:2.6vh;padding:4vh;line-height:1.6">Nothing here yet.${st.tab === 'radio' ? '' : '<br>Add Spotify or a music folder in Music Assistant → Settings → Providers and it will show up here.'}</div>`;
+          else body = '<div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:2vh">' + items.map(c => { const img = c.thumbnail ? `<img src="${esc(c.thumbnail)}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;display:block;box-shadow:0 6px 18px rgba(0,0,0,.35)">` : '<div style="width:100%;aspect-ratio:1/1;border-radius:18px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center"><ha-icon icon="mdi:music" style="--mdc-icon-size:6vh;color:rgba(255,255,255,.6)"></ha-icon></div>';
+            return `<div onpointerup="window.__echoLibPlay(this)" data-id="${esc(c.media_content_id)}" data-type="${esc(c.media_content_type)}" data-name="${esc(c.title)}" style="cursor:pointer;text-align:left">${img}<div style="font-size:2.1vh;font-weight:600;margin-top:1vh;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(c.title)}</div></div>`; }).join('') + '</div>';
+          const toast = st.toast ? `<div style="position:fixed;bottom:5vh;left:50%;transform:translateX(-50%);padding:1.6vh 3.2vh;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);background:rgba(20,20,24,.6);font-size:2.4vh;font-weight:600;z-index:5">${esc(st.toast)}</div>` : '';
+          return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;min-width:0;min-height:0"><div style="display:flex;align-items:center;gap:1.2vh;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:2.2vh;flex:none" ontouchstart="event.stopPropagation()"><div style="font-size:3.8vh;font-weight:700;margin-right:1vh;flex:none">Music</div>${tabHtml}<div onpointerup="window.__echoLibRefresh()" style="margin-left:auto;padding:1.1vh;border-radius:50%;background:rgba(255,255,255,.12);cursor:pointer;display:flex;flex:none"><ha-icon icon="mdi:refresh" style="--mdc-icon-size:3vh"></ha-icon></div></div><div style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:2vh;-webkit-overflow-scrolling:touch">${body}</div></div>${toast}`;
+          ]]]
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - sensor.echo_show_view_now_playing
+      - number.__VACA___music_volume
+      styles:
+        card:
+        - position: fixed
+        - left: 50%
+        - transform: translateX(-50%)
+        - bottom: 2.2vh
+        - width: min(86vw, 880px)
+        - background: none
+        - border: none
+        - box-shadow: none
+        - padding: '0'
+        - z-index: '985'
+        - display: '[[[ return [''playing'',''paused''].includes((states[''__MA_PLAYER__'']||{}).state) ? ''block'' : ''none''; ]]]'
+        custom_fields:
+          mini:
+          - pointer-events: auto
+          - width: 100%
+      custom_fields:
+        mini: |-
+          [[[
+          if (!window.__echoTapInit) { window.__echoTapInit = 1; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+
+          window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
+          window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
+          window.__echoVolStep = (d) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const s = h.states['number.__VACA___music_volume']; const mx = Number(s.attributes.max || 15); h.callService('number','set_value',{entity_id:'number.__VACA___music_volume', value: Math.max(0, Math.min(mx, (Number(s.state)||0) + d))}); };
+          window.__echoGo = (p) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const rep = m => h.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: String(m).slice(0,250)}).catch(()=>{}); try { history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', {detail:{replace:false}, bubbles:true, composed:true})); rep('GO frontend ' + p + ' now=' + location.pathname); } catch (e) { rep('GO fe err ' + e); } setTimeout(() => { if (location.pathname !== p || !document.querySelector('home-assistant')) {} ; h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:p, revert_timeout:0}).then(() => rep('GO va ok ' + p)).catch(e => rep('GO va err ' + (e && (e.message || e.code)))); }, 600); };
+          const s = states['__MA_PLAYER__'] || {state:'off', attributes:{}}; const a = s.attributes; const on = ['playing','paused'].includes(s.state);
+          const v = Number((states['number.__VACA___music_volume']||{}).state) || 0;
+          const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const b = (icon, onclick, big) => '<div ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onpointerup="' + onclick + '" style="width:' + (big ? '7.4vh' : '6.2vh') + ';height:' + (big ? '7.4vh' : '6.2vh') + ';border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:' + (big ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.16)') + '"><ha-icon icon="' + icon + '" style="--mdc-icon-size:' + (big ? '4.2vh' : '3.3vh') + ';color:' + (big ? '#111' : 'white') + '"></ha-icon></div>';
+          const art = on && a.entity_picture ? '<img src="' + esc(a.entity_picture) + '" style="width:7.6vh;height:7.6vh;border-radius:50%;object-fit:cover;flex:none">' : '<div style="width:7.6vh;height:7.6vh;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none"><ha-icon icon="mdi:music-note" style="--mdc-icon-size:3.6vh"></ha-icon></div>';
+          const txt = on ? '<div style="font-size:2.3vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.media_title) + '</div><div style="font-size:1.9vh;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.media_artist) + '</div>' : '<div style="font-size:2.3vh;font-weight:600">Music</div><div style="font-size:1.9vh;opacity:.8">Tap ▶ to resume or open the Library</div>';
+          return '<div data-echo-mini style="display:flex;align-items:center;gap:1.4vh;padding:1.1vh 1.6vh 1.1vh 1.1vh;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);color:white;text-align:left;box-sizing:border-box;width:100%">' + art + '<div style="flex:1;min-width:0">' + txt + '</div>'
+            + b('mdi:skip-previous', "window.__echoNp('media_previous_track')") + b(s.state === 'playing' ? 'mdi:pause' : 'mdi:play', "window.__echoNp('media_play_pause')", true) + b('mdi:skip-next', "window.__echoNp('media_next_track')")
+            + '<div style="width:1px;height:5vh;background:rgba(255,255,255,.25);margin:0 .4vh"></div>' + b('mdi:volume-minus', 'window.__echoVolStep(-1)') + '<div style="font-size:2.2vh;font-weight:600;width:3vh;text-align:center">' + v + '</div>' + b('mdi:volume-plus', 'window.__echoVolStep(1)') + b('mdi:music-box-multiple-outline', "window.__echoGo('/__DASH__/library')") + '</div>';
+          ]]]
+      view_layout:
+        grid-area: a
+- path: recipe
+  title: Recipe
+  type: panel
+  background: '#000000'
+  kiosk_mode:
+    hide_header: true
+    hide_sidebar: true
+  visible:
+  - user: 04b0532f30094a76bdf9cd168a9226bb
+  - user: b51b7c4426334fd2a72ca8049aee2d78
+  - user: c26b03d127e3494db97e67b0bfb5f91a
+  cards:
+  - type: custom:layout-card
+    layout_type: custom:grid-layout
+    layout:
+      grid-template-columns: 100%
+      grid-template-rows: 100vh
+      grid-template-areas: '"a"'
+      margin: '0'
+      padding: '0'
+      grid-gap: 0px
+    cards:
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - input_text.echo_show_view_background
+      - input_text.echo_show_view_daily_version
+      styles:
+        card:
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''/local/echo-show-view/wallpapers/'' + encodeURIComponent(sel); } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''/local/echo-show-view/daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-size: cover
+        - background-position: center
+        - background-color: '#000'
+        - position: fixed
+        - inset: '0'
+        - height: 100vh
+        - width: 100vw
+        - border: none
+        - border-radius: '0'
+        - box-shadow: none
+        - z-index: '0'
+        - filter: brightness(.55) saturate(1.35)
+        - transform: scale(1.15)
+      view_layout:
+        grid-area: a
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - input_text.echo_show_view_recipe_url
+      - sensor.echo_show_view_recipe
+      styles:
+        card:
+        - position: fixed
+        - background: none
+        - border: none
+        - box-shadow: none
+        - z-index: '10'
+        - top: 2.5vh
+        - left: 2vw
+        - width: calc(100vw - 4vw)
+        - height: 95vh
+        - max-width: none
+        - padding: '0'
+        - box-sizing: border-box
+        custom_fields:
+          r:
+          - position: absolute
+          - inset: '0'
+          - pointer-events: auto
+          - white-space: normal
+      custom_fields:
+        r: |-
+          [[[
+          if (!window.__echoTapInit) { window.__echoTapInit = 1; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+
+          const self = this; window.__echoRecipeEl = self;
+          const rer = () => { const el = window.__echoRecipeEl; if (el && el.requestUpdate) el.requestUpdate('_config'); };
+          const url = (states['input_text.echo_show_view_recipe_url'] || {}).state || '';
+          const okUrl = /^https?:\/\//.test(url);
+          const rs = states['sensor.echo_show_view_recipe'] || {state:'none', attributes:{}};
+          const ra = rs.attributes || {};
+          const st = window.__echoRecipeUI = window.__echoRecipeUI || {};
+          if (st.url !== url) { st.url = url; st.mode = 'auto'; st.checked = {}; st.step = -1; st.scroll = null; st.view = 'cover'; st.si = 0; }
+          const __scList = (root) => root ? Array.from(root.querySelectorAll('div')).filter(x => x.style && x.style.overflowY === 'auto') : [];
+          { const __cur = __scList(self.shadowRoot); if (__cur.length && !st.__restoring) st.scroll = __cur.map(x => x.scrollTop); }
+          const __restore = () => { if (!st.scroll) return; const sc = __scList(self.shadowRoot); sc.forEach((x, i) => { if (st.scroll[i] != null && Math.abs(x.scrollTop - st.scroll[i]) > 1) x.scrollTop = st.scroll[i]; }); };
+          st.__restoring = 1; [0, 30, 120, 300].forEach(t => setTimeout(() => { __restore(); if (t === 300) st.__restoring = 0; }, t)); requestAnimationFrame(() => requestAnimationFrame(__restore));
+          if (!st.__scrollHook) { st.__scrollHook = 1; }
+          const haveRecipe = rs.state === 'ok' && ra.url === url;
+          const loading = rs.state === 'loading' && ra.url === url;
+          const showRecipe = haveRecipe && st.mode !== 'web';
+          const failed = ['error','not_found'].includes(rs.state) && ra.url === url;
+          window.__echoRecipe = {
+            close: () => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; h.callService('input_boolean','turn_off',{entity_id:'input_boolean.echo_show_view_recipe_open'}); h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:'/__DASH__/echo-show', revert_timeout:0}); },
+            toggle: () => { if (window.__echoMoved) return; st.mode = (st.mode === 'web') ? 'auto' : 'web'; rer(); },
+            reload: (el) => { if (window.__echoMoved) return; const f = el.getRootNode().querySelector('iframe[data-echo-recipe]'); if (f && st.mode === 'web') { const s = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = s; }, 100); } else { document.querySelector('home-assistant').hass.callService('pyscript','echo_fetch_recipe',{url}); } },
+            ing: (i, el) => { if (window.__echoMoved) return; st.checked[i] = !st.checked[i]; if (!el) { rer(); return; } const on = !!st.checked[i]; el.style.opacity = on ? '.45' : ''; const ic = el.querySelector('ha-icon'); if (ic) ic.setAttribute('icon', on ? 'mdi:check-circle' : 'mdi:circle-outline'); const tx = el.children[1]; if (tx) tx.style.textDecoration = on ? 'line-through' : ''; },
+            step: (i, el) => { if (window.__echoMoved) return; st.step = (st.step === i) ? -1 : i; if (!el || !el.parentElement) { rer(); return; } el.parentElement.querySelectorAll('[data-step]').forEach(x => { const cur = +x.dataset.step === st.step; x.style.background = cur ? 'rgba(255,183,77,.28)' : 'rgba(255,255,255,.06)'; x.style.border = '1px solid ' + (cur ? 'rgba(255,183,77,.8)' : 'transparent'); const b = x.firstElementChild; if (b) { b.style.background = cur ? '#ffb74d' : 'rgba(255,255,255,.16)'; b.style.color = cur ? '#111' : 'inherit'; } }); }
+          };
+          const frac = s => String(s).replace(/(\d+)?\.(\d+)/g, (m) => { const v = parseFloat(m); if (!isFinite(v)) return m; const w = Math.floor(v); const f = v - w; const table = [[0,''],[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[7/8,'⅞'],[1,'']]; let best = table[0]; for (const e of table) if (Math.abs(f - e[0]) < Math.abs(f - best[0])) best = e; if (Math.abs(f - best[0]) > 0.04) return String(Math.round(v * 100) / 100); const whole = best[0] === 1 ? w + 1 : w; return (whole ? whole + (best[1] ? ' ' : '') : '') + (best[1] || (whole ? '' : '0')); });
+          const __dec = (s) => { s = String(s == null ? '' : s); if (s.indexOf('&') < 0) return s; const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+          const esc = x => __dec(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+          const b = (icon, label, fn, solid) => '<div onpointerup="' + fn + '" style="display:flex;align-items:center;gap:1vh;padding:1.1vh 2vh;border-radius:999px;cursor:pointer;flex:none;font-size:3vh;font-weight:600;background:' + (solid ? 'rgba(255,255,255,.92);color:#111' : 'rgba(255,255,255,.16);color:white') + '"><ha-icon icon="' + icon + '" style="--mdc-icon-size:3.6vh"></ha-icon>' + label + '</div>';
+          const chip = t => t ? '<span style="display:inline-flex;align-items:center;padding:.5vh 1.4vh;border-radius:999px;background:rgba(255,255,255,.14);font-size:2.5vh;font-weight:600;margin-right:.8vh">' + esc(t) + '</span>' : '';
+          const title = showRecipe ? (ra.title || 'Recipe') : (host || 'Recipe');
+          const sub = showRecipe ? (chip(ra.yield ? 'Makes ' + frac(ra.yield) : '') + chip(ra.prep ? 'Prep ' + ra.prep : '') + chip(ra.cook ? 'Cook ' + ra.cook : '') + chip(ra.total ? 'Total ' + ra.total : '') + '<span style="font-size:2.3vh;opacity:.65">' + esc(ra.source || host) + '</span>')
+            : (loading ? '<span style="font-size:2.5vh;opacity:.8">Finding the recipe…</span>' : '<span style="font-size:2.3vh;opacity:.7">' + (failed ? (rs.state === 'not_found' ? 'No recipe data on this page' : 'Site blocked the recipe reader') : 'Page blank? This site blocks embedding') + '</span>');
+          const thumb = showRecipe && ra.image ? '<img src="' + esc(ra.image) + '" referrerpolicy="no-referrer" style="width:7vh;height:7vh;border-radius:14px;object-fit:cover;flex:none">' : '<ha-icon icon="mdi:chef-hat" style="--mdc-icon-size:4.8vh;flex:none"></ha-icon>';
+          const btns = ((haveRecipe || failed) ? b(st.mode === 'web' ? 'mdi:format-list-checks' : 'mdi:web', st.mode === 'web' ? (haveRecipe ? 'Recipe' : 'Back') : 'Web page', 'window.__echoRecipe.toggle()') : '') + b('mdi:refresh', 'Reload', 'window.__echoRecipe.reload(this)') + b('mdi:close', 'Close', 'window.__echoRecipe.close()', true);
+          const header = '<div style="display:flex;align-items:center;gap:1.2vh;padding:1.6vh 1.6vh 1.6vh 2vh;flex:none;min-width:0">' + thumb + '<div style="flex:1;min-width:0"><div style="font-size:3.9vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(title) + '</div><div style="margin-top:.5vh;white-space:nowrap;overflow:hidden">' + sub + '</div></div>' + btns + '</div>';
+
+          st.view = st.view || 'cover'; st.si = st.si || 0;
+          Object.assign(window.__echoRecipe, {
+            go: (v) => { if (window.__echoMoved) return; st.view = v; if (v === 'cook' && !(st.si >= 0)) st.si = 0; rer(); },
+            nx: (dlt) => { if (window.__echoMoved) return; const n = (ra.steps || []).filter(t => !String(t).startsWith('§ ')).length; const ni = st.si + dlt; if (ni >= n) { st.view = 'cover'; st.si = 0; } else st.si = Math.max(0, ni); rer(); },
+            su: (e) => { const p = window.__pdp; if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.3) return; const n = (ra.steps || []).filter(t => !String(t).startsWith('§ ')).length; st.si = Math.min(n - 1, Math.max(0, st.si + (dx < 0 ? 1 : -1))); rer(); }
+          });
+          if (showRecipe) {
+            const glass = 'background:rgba(255,255,255,.16);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 28px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.3);';
+            const rb = (icon, fn, extra) => '<div onpointerup="' + fn + '" style="width:8vh;height:8vh;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;' + glass + (extra || '') + '"><ha-icon icon="' + icon + '" style="--mdc-icon-size:4.2vh;width:4.2vh;height:4.2vh;display:flex;flex:none"></ha-icon></div>';
+            const pill = (icon, label, fn, solid, extra) => '<div onpointerup="' + fn + '" style="display:flex;align-items:center;justify-content:center;gap:1.4vh;height:9vh;padding:0 4vh;border-radius:999px;cursor:pointer;font-size:3.3vh;font-weight:600;' + (solid ? 'background:rgba(255,255,255,.94);color:#111;' : glass + 'color:white;') + (extra || '') + '"><span style="display:inline-flex;align-items:center;gap:1.2vh;margin:0 auto">' + (/chevron-right/.test(icon) ? '<span style="flex:none;white-space:nowrap">' + label + '</span>' + '<ha-icon icon="' + icon + '" style="--mdc-icon-size:4vh;width:4vh;height:4vh;display:flex;flex:none;margin:0"></ha-icon>' : '<ha-icon icon="' + icon + '" style="--mdc-icon-size:4vh;width:4vh;height:4vh;display:flex;flex:none;margin:0"></ha-icon>' + '<span style="flex:none;white-space:nowrap">' + label + '</span>') + '</span></div>';
+            const photo = ra.image ? '<div style="position:absolute;inset:0;background:center/cover no-repeat url(&quot;' + esc(ra.image) + '&quot;);' + (st.view === 'cover' ? '' : 'filter:brightness(.42) saturate(1.2);') + 'z-index:0"></div>' : '<div style="position:absolute;inset:0;background:linear-gradient(135deg,#3a2a1a,#1a1a1f);z-index:0"></div>';
+            const steps = []; let sec = ''; (ra.steps || []).forEach(t => { t = String(t); if (t.startsWith('§ ')) sec = t.slice(2); else { steps.push({t, sec}); sec = ''; } });
+            const nIng = (ra.ingredients || []).length;
+            let srcName = ra.source || host; if (/^(share\.google|goo\.gl|g\.co|bit\.ly|t\.co|tinyurl\.com|a\.co|pin\.it)$/i.test(srcName) && ra.image) { try { srcName = new URL(ra.image).hostname.replace(/^(www|cdn|images?|static|assets|media)\./i, ''); } catch (e) {} }
+            const meta = [srcName, ra.total || ra.cook || '', ra.yield ? 'Serves ' + frac(ra.yield) : ''].filter(Boolean).map(esc).join(' · ');
+            const topBar = (left, mid, right) => '<div style="position:absolute;top:2.4vh;left:2.4vh;right:2.4vh;display:flex;align-items:center;gap:1.6vh;z-index:3">' + left + '<div style="flex:1;min-width:0">' + (mid || '') + '</div>' + (right || '') + '</div>';
+            let inner = '';
+            if (st.view === 'ings') {
+              const rows = (ra.ingredients || []).map((t, i) => '<div onpointerup="window.__echoRecipe.ing(' + i + ', this)" style="display:grid;grid-template-columns:4.4vh 1fr;column-gap:1.6vh;align-items:center;padding:1.3vh .4vh;border-bottom:1px solid rgba(255,255,255,.12);cursor:pointer;break-inside:avoid;' + (st.checked[i] ? 'opacity:.45;' : '') + '"><div style="width:4.4vh;height:4.4vh;display:flex;align-items:center;justify-content:center"><ha-icon icon="' + (st.checked[i] ? 'mdi:check-circle' : 'mdi:circle-outline') + '" style="--mdc-icon-size:4.2vh;display:block"></ha-icon></div><div style="font-size:3.4vh;line-height:1.35;min-width:0;overflow-wrap:anywhere;' + (st.checked[i] ? 'text-decoration:line-through' : '') + '">' + esc(frac(t)) + '</div></div>').join('');
+              inner = topBar(rb('mdi:chevron-left', "window.__echoRecipe.go('cover')"), '<div style="font-size:4.6vh;font-weight:700;line-height:1.1">Ingredients</div><div style="font-size:2.6vh;opacity:.75;margin-top:.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + nIng + ' items · ' + esc(ra.title || '') + '</div>', rb('mdi:close', 'window.__echoRecipe.close()'))
+                + '<div style="position:absolute;top:13.5vh;bottom:14vh;left:2.4vh;right:2.4vh;border-radius:28px;padding:1vh 3vh;overflow-y:auto;scrollbar-width:none;z-index:2;' + glass + '" ontouchstart="event.stopPropagation()"><div style="columns:' + (nIng > 7 ? 2 : 1) + ';column-gap:5vh">' + rows + '</div></div>'
+                + '<div style="position:absolute;left:0;right:0;bottom:2.6vh;display:flex;justify-content:center;z-index:3">' + pill('mdi:chef-hat', 'Start Cooking', "window.__echoRecipe.go('cook')", true, 'min-width:40%') + '</div>';
+            } else if (st.view === 'cook' && steps.length) {
+              const i = Math.min(st.si, steps.length - 1); const s = steps[i]; const L = s.t.length;
+              const fs = L > 420 ? 3.4 : L > 260 ? 4 : L > 140 ? 4.6 : 5.2;
+              const bars = steps.map((x, k) => '<div style="flex:1;height:.7vh;border-radius:9px;background:' + (k <= i ? '#ffb74d' : 'rgba(255,255,255,.25)') + '"></div>').join('');
+              inner = topBar(rb('mdi:chevron-left', "window.__echoRecipe.go('cover')"), '<div style="font-size:3vh;font-weight:700">Step ' + (i + 1) + ' of ' + steps.length + (s.sec ? '<span style="font-weight:500;opacity:.75"> · ' + esc(s.sec) + '</span>' : '') + '</div><div style="display:flex;gap:.6vh;margin-top:1vh">' + bars + '</div>', rb('mdi:close', 'window.__echoRecipe.close()'))
+                + '<div onpointerup="window.__echoRecipe.su(event)" style="position:absolute;top:14vh;bottom:15vh;left:6vh;right:6vh;display:flex;align-items:center;z-index:2;overflow-y:auto;scrollbar-width:none" ontouchstart="event.stopPropagation()"><div style="font-size:' + fs + 'vh;font-weight:600;line-height:1.38;text-shadow:0 2px 14px rgba(0,0,0,.45);overflow-wrap:anywhere;margin:auto 0">' + esc(frac(s.t)) + '</div></div>'
+                + '<div style="position:absolute;left:2.4vh;right:2.4vh;bottom:2.6vh;display:flex;align-items:center;gap:1.6vh;z-index:3">' + pill('mdi:format-list-bulleted', 'Ingredients', "window.__echoRecipe.go('ings')") + '<div style="flex:1"></div>' + (i > 0 ? rb('mdi:chevron-left', 'window.__echoRecipe.nx(-1)', 'width:9vh;height:9vh') : '') + pill(i === steps.length - 1 ? 'mdi:check' : 'mdi:chevron-right', i === steps.length - 1 ? 'Done' : 'Next', 'window.__echoRecipe.nx(1)', true, 'min-width:22%') + '</div>';
+            } else {
+              const ts = (ra.title || 'Recipe').length; const tfs = ts > 60 ? 5 : ts > 36 ? 5.8 : 6.8;
+              inner = '<div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 42%, rgba(0,0,0,.72) 100%);z-index:1"></div>'
+                + topBar(rb('mdi:close', 'window.__echoRecipe.close()'), '', rb('mdi:refresh', 'window.__echoRecipe.reload(this)') + rb('mdi:web', 'window.__echoRecipe.toggle()'))
+                + '<div style="position:absolute;left:4vh;right:4vh;bottom:3vh;z-index:3">'
+                + '<div style="font-size:' + tfs + 'vh;font-weight:800;line-height:1.08;letter-spacing:-.1vh;text-shadow:0 2px 18px rgba(0,0,0,.5);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(ra.title || 'Recipe') + '</div>'
+                + '<div style="font-size:2.9vh;opacity:.88;margin-top:1vh;text-shadow:0 1px 10px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + meta + '</div>'
+                + '<div style="display:flex;gap:2vh;margin-top:2.6vh">' + pill('mdi:format-list-bulleted', 'Ingredients', "window.__echoRecipe.go('ings')", false, 'flex:1') + pill('mdi:chef-hat', 'Start Cooking', "window.__echoRecipe.go('cook')", false, 'flex:1') + '</div></div>';
+            }
+            return '<div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;white-space:normal;color:white;text-align:left;font-family:-apple-system, \'SF Pro Display\', \'Helvetica Neue\', Roboto, sans-serif;box-shadow:0 10px 36px rgba(0,0,0,.35)">' + photo + inner + '</div>';
+          }
+          let body;
+          if (showRecipe) {
+            const ings = (ra.ingredients || []).map((t, i) => '<div onpointerup="window.__echoRecipe.ing(' + i + ', this)" style="display:grid;grid-template-columns:4vh 1fr;column-gap:1.4vh;align-items:center;padding:1.1vh .4vh;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer;' + (st.checked[i] ? 'opacity:.45;' : '') + '"><div style="width:4vh;height:4vh;display:flex;align-items:center;justify-content:center"><ha-icon icon="' + (st.checked[i] ? 'mdi:check-circle' : 'mdi:circle-outline') + '" style="--mdc-icon-size:3.8vh;display:block"></ha-icon></div><div style="font-size:3.4vh;line-height:1.35;min-width:0;overflow-wrap:anywhere;' + (st.checked[i] ? 'text-decoration:line-through' : '') + '">' + esc(frac(t)) + '</div></div>').join('');
+            let n = 0;
+            const steps = (ra.steps || []).map((t, i) => { if (String(t).startsWith('§ ')) return '<div style="font-size:2.9vh;font-weight:700;letter-spacing:.25vh;opacity:.75;margin:2vh 0 .6vh">' + esc(String(t).slice(2)).toUpperCase() + '</div>'; n++; const cur = st.step === i;
+              return '<div data-step="' + i + '" onpointerup="window.__echoRecipe.step(' + i + ', this)" style="display:flex;gap:1.8vh;align-items:flex-start;padding:1.4vh 1.4vh;margin:.6vh 0;border-radius:18px;cursor:pointer;background:' + (cur ? 'rgba(255,183,77,.28)' : 'rgba(255,255,255,.06)') + ';border:1px solid ' + (cur ? 'rgba(255,183,77,.8)' : 'transparent') + '"><div style="flex:none;width:4.6vh;height:4.6vh;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3.1vh;font-weight:700;background:' + (cur ? '#ffb74d;color:#111' : 'rgba(255,255,255,.16)') + '">' + n + '</div><div style="font-size:3.4vh;line-height:1.4;flex:1;min-width:0;overflow-wrap:anywhere">' + esc(t) + '</div></div>'; }).join('');
+            body = '<div style="flex:1;min-height:0;min-width:0;display:flex;gap:2.4vh;padding:0 2vh 2vh 2vh">'
+              + '<div style="width:36%;min-width:0;flex:none;display:flex;flex-direction:column;min-height:0"><div style="font-size:2.9vh;font-weight:700;letter-spacing:.3vh;opacity:.75;margin-bottom:.8vh;flex:none">INGREDIENTS</div><div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none" ontouchstart="event.stopPropagation()">' + ings + '</div></div>'
+              + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0"><div style="font-size:2.9vh;font-weight:700;letter-spacing:.3vh;opacity:.75;margin-bottom:.8vh;flex:none">STEPS <span style="font-weight:500;letter-spacing:0;opacity:.8">· tap a step to highlight it</span></div><div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none" ontouchstart="event.stopPropagation()">' + steps + '</div></div></div>';
+          } else if (failed && st.mode !== 'web') {
+            const msgTitle = rs.state === 'not_found' ? 'No recipe found on this page' : esc(host) + ' blocked the recipe';
+            const msgBody = rs.state === 'not_found' ? 'This page does not include recipe details. You can still try the web page.' : 'This site only lets regular browsers read it. Try again, or keep the recipe open on your phone.';
+            body = '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;padding:4vh;text-align:center"><ha-icon icon="mdi:shield-lock-outline" style="--mdc-icon-size:10.8vh;opacity:.85"></ha-icon><div style="font-size:4.7vh;font-weight:700">' + msgTitle + '</div><div style="font-size:3.1vh;opacity:.8;max-width:70%;line-height:1.5">' + msgBody + '</div><div style="display:flex;gap:1.6vh;margin-top:1vh">' + b('mdi:refresh', 'Try again', 'window.__echoRecipe.reload(this)', true) + b('mdi:web', 'Web page', 'window.__echoRecipe.toggle()') + '</div></div>';
+          } else if (okUrl && !loading) {
+            body = '<div style="flex:1;min-height:0;position:relative"><iframe data-echo-recipe src="' + esc(url) + '" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0 0 26px 26px;background:white" referrerpolicy="no-referrer" allow="fullscreen"></iframe>' + ((haveRecipe || failed) ? '<div onpointerup="window.__echoRecipe.toggle()" style="position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);display:flex;align-items:center;gap:1.2vh;padding:1.6vh 3.2vh;border-radius:999px;cursor:pointer;font-size:3.6vh;font-weight:700;color:white;background:rgba(20,20,24,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);"><ha-icon icon="mdi:arrow-left" style="--mdc-icon-size:4.1vh"></ha-icon>' + (haveRecipe ? 'Back to recipe' : 'Back') + '</div>' : '') + '</div>';
+          } else if (loading) {
+            body = '<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:2vh;font-size:3.9vh;opacity:.85"><ha-icon icon="mdi:chef-hat" style="--mdc-icon-size:6vh"></ha-icon>Finding the recipe…</div>';
+          } else {
+            body = '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:3.9vh;opacity:.8;text-align:center;padding:4vh">No page yet.<br>On your phone, tap Share → Home Assistant (Android) or Show on Echo (iPhone).</div>';
+          }
+          const photoBg = (showRecipe && ra.image) ? '<div style="position:absolute;inset:-8%;background:center/cover no-repeat url(&quot;' + esc(ra.image) + '&quot;);filter:brightness(.5) saturate(1.3);z-index:0"></div><div style="position:absolute;inset:0;background:rgba(0,0,0,.18);z-index:0"></div>' : '';
+          return '<div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;white-space:normal">' + photoBg + '<div style="position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);color:white;text-align:left">' + header + body + '</div></div>';
+          ]]]
+      view_layout:
+        grid-area: a
+    - type: horizontal-stack
+      cards:
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: timer.echo_show_view_timer_1
+          state_not: idle
+        card:
+          type: custom:button-card
+          entity: timer.echo_show_view_timer_1
+          show_name: false
+          show_icon: false
+          show_state: false
+          triggers_update:
+          - timer.echo_show_view_timer_1
+          - input_text.echo_show_view_timer_1_name
+          hold_action:
+            action: none
+          tap_action:
+            action: perform-action
+            perform_action: input_button.press
+            target:
+              entity_id: input_button.echo_show_view_show_timers
+          styles:
+            card:
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - background: rgba(20,20,24,.45)
+            - border-radius: 999px
+            - padding: .9vh 2.2vh .9vh 1vh
+            - width: auto
+            - overflow: hidden
+            - clip-path: inset(0 round 999px)
+            grid:
+            - grid-template-areas: '"ring nm time"'
+            - grid-template-columns: 5.4vh auto auto
+            - column-gap: 1.4vh
+            - align-items: center
+            custom_fields:
+              nm:
+              - font-size: 2.4vh
+              - font-weight: '500'
+              - opacity: '.85'
+              - white-space: nowrap
+              time:
+              - min-width: 9vh
+          custom_fields:
+            ring: '[[[ const ts = v => { if (!v) return 0; const p = String(v).split('':'').map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : +p[0] || 0; }; const s = entity; const dur = ts(s.attributes.duration) || 1; let rem = s.state === ''active'' && s.attributes.finishes_at ? Math.max(0,(new Date(s.attributes.finishes_at) - Date.now())/1000) : ts(s.attributes.remaining); const fr = Math.min(1, rem/dur); const R = 44, C = 2*Math.PI*R; const from = C*(1-fr); const id = ''r'' + Math.random().toString(36).slice(2,8); const run = s.state === ''active'' ? ''running'' : ''paused''; const ringSvg = `<svg viewBox="0 0 100 100" style="width:5.4vh;height:5.4vh;transform:rotate(-90deg);display:block"><style>@keyframes ${id}{from{stroke-dashoffset:${from}}to{stroke-dashoffset:${C}}}</style><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ffb74d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${from};animation:${id} ${rem}s linear forwards;animation-play-state:${run}"/></svg>`; return ringSvg; ]]]'
+            nm: '[[[ const n = (states[''input_text.echo_show_view_timer_1_name'']||{}).state; return (n && n !== ''Timer'' && n !== ''unknown'') ? n : ''Timer''; ]]]'
+            time:
+              card:
+                type: tile
+                entity: timer.echo_show_view_timer_1
+                state_content:
+                - remaining_time
+                vertical: false
+                hide_state: false
+                tap_action:
+                  action: none
+                icon_tap_action:
+                  action: none
+                card_mod:
+                  style:
+                    .: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --tile-color: white; } ha-tile-icon, ha-tile-badge { display:none !important; } .content { padding: 0 !important; justify-content:center; }'
+                    ha-tile-info$: '.primary { display:none !important; } .secondary { font-size:3vh !important; color:white !important; font-weight:600 !important; font-variant-numeric: tabular-nums; line-height:1.1 !important; }'
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: timer.echo_show_view_timer_2
+          state_not: idle
+        card:
+          type: custom:button-card
+          entity: timer.echo_show_view_timer_2
+          show_name: false
+          show_icon: false
+          show_state: false
+          triggers_update:
+          - timer.echo_show_view_timer_2
+          - input_text.echo_show_view_timer_2_name
+          hold_action:
+            action: none
+          tap_action:
+            action: perform-action
+            perform_action: input_button.press
+            target:
+              entity_id: input_button.echo_show_view_show_timers
+          styles:
+            card:
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - background: rgba(20,20,24,.45)
+            - border-radius: 999px
+            - padding: .9vh 2.2vh .9vh 1vh
+            - width: auto
+            - overflow: hidden
+            - clip-path: inset(0 round 999px)
+            grid:
+            - grid-template-areas: '"ring nm time"'
+            - grid-template-columns: 5.4vh auto auto
+            - column-gap: 1.4vh
+            - align-items: center
+            custom_fields:
+              nm:
+              - font-size: 2.4vh
+              - font-weight: '500'
+              - opacity: '.85'
+              - white-space: nowrap
+              time:
+              - min-width: 9vh
+          custom_fields:
+            ring: '[[[ const ts = v => { if (!v) return 0; const p = String(v).split('':'').map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : +p[0] || 0; }; const s = entity; const dur = ts(s.attributes.duration) || 1; let rem = s.state === ''active'' && s.attributes.finishes_at ? Math.max(0,(new Date(s.attributes.finishes_at) - Date.now())/1000) : ts(s.attributes.remaining); const fr = Math.min(1, rem/dur); const R = 44, C = 2*Math.PI*R; const from = C*(1-fr); const id = ''r'' + Math.random().toString(36).slice(2,8); const run = s.state === ''active'' ? ''running'' : ''paused''; const ringSvg = `<svg viewBox="0 0 100 100" style="width:5.4vh;height:5.4vh;transform:rotate(-90deg);display:block"><style>@keyframes ${id}{from{stroke-dashoffset:${from}}to{stroke-dashoffset:${C}}}</style><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ffb74d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${from};animation:${id} ${rem}s linear forwards;animation-play-state:${run}"/></svg>`; return ringSvg; ]]]'
+            nm: '[[[ const n = (states[''input_text.echo_show_view_timer_2_name'']||{}).state; return (n && n !== ''Timer'' && n !== ''unknown'') ? n : ''Timer''; ]]]'
+            time:
+              card:
+                type: tile
+                entity: timer.echo_show_view_timer_2
+                state_content:
+                - remaining_time
+                vertical: false
+                hide_state: false
+                tap_action:
+                  action: none
+                icon_tap_action:
+                  action: none
+                card_mod:
+                  style:
+                    .: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --tile-color: white; } ha-tile-icon, ha-tile-badge { display:none !important; } .content { padding: 0 !important; justify-content:center; }'
+                    ha-tile-info$: '.primary { display:none !important; } .secondary { font-size:3vh !important; color:white !important; font-weight:600 !important; font-variant-numeric: tabular-nums; line-height:1.1 !important; }'
+      - type: conditional
+        conditions:
+        - condition: state
+          entity: timer.echo_show_view_timer_3
+          state_not: idle
+        card:
+          type: custom:button-card
+          entity: timer.echo_show_view_timer_3
+          show_name: false
+          show_icon: false
+          show_state: false
+          triggers_update:
+          - timer.echo_show_view_timer_3
+          - input_text.echo_show_view_timer_3_name
+          hold_action:
+            action: none
+          tap_action:
+            action: perform-action
+            perform_action: input_button.press
+            target:
+              entity_id: input_button.echo_show_view_show_timers
+          styles:
+            card:
+            - background: rgba(255,255,255,.14)
+            - backdrop-filter: blur(12px) saturate(170%)
+            - -webkit-backdrop-filter: blur(12px) saturate(170%)
+            - border: 1px solid rgba(255,255,255,.28)
+            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
+            - color: white
+            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
+            - background: rgba(20,20,24,.45)
+            - border-radius: 999px
+            - padding: .9vh 2.2vh .9vh 1vh
+            - width: auto
+            - overflow: hidden
+            - clip-path: inset(0 round 999px)
+            grid:
+            - grid-template-areas: '"ring nm time"'
+            - grid-template-columns: 5.4vh auto auto
+            - column-gap: 1.4vh
+            - align-items: center
+            custom_fields:
+              nm:
+              - font-size: 2.4vh
+              - font-weight: '500'
+              - opacity: '.85'
+              - white-space: nowrap
+              time:
+              - min-width: 9vh
+          custom_fields:
+            ring: '[[[ const ts = v => { if (!v) return 0; const p = String(v).split('':'').map(Number); return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : +p[0] || 0; }; const s = entity; const dur = ts(s.attributes.duration) || 1; let rem = s.state === ''active'' && s.attributes.finishes_at ? Math.max(0,(new Date(s.attributes.finishes_at) - Date.now())/1000) : ts(s.attributes.remaining); const fr = Math.min(1, rem/dur); const R = 44, C = 2*Math.PI*R; const from = C*(1-fr); const id = ''r'' + Math.random().toString(36).slice(2,8); const run = s.state === ''active'' ? ''running'' : ''paused''; const ringSvg = `<svg viewBox="0 0 100 100" style="width:5.4vh;height:5.4vh;transform:rotate(-90deg);display:block"><style>@keyframes ${id}{from{stroke-dashoffset:${from}}to{stroke-dashoffset:${C}}}</style><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ffb74d" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" style="stroke-dashoffset:${from};animation:${id} ${rem}s linear forwards;animation-play-state:${run}"/></svg>`; return ringSvg; ]]]'
+            nm: '[[[ const n = (states[''input_text.echo_show_view_timer_3_name'']||{}).state; return (n && n !== ''Timer'' && n !== ''unknown'') ? n : ''Timer''; ]]]'
+            time:
+              card:
+                type: tile
+                entity: timer.echo_show_view_timer_3
+                state_content:
+                - remaining_time
+                vertical: false
+                hide_state: false
+                tap_action:
+                  action: none
+                icon_tap_action:
+                  action: none
+                card_mod:
+                  style:
+                    .: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --tile-color: white; } ha-tile-icon, ha-tile-badge { display:none !important; } .content { padding: 0 !important; justify-content:center; }'
+                    ha-tile-info$: '.primary { display:none !important; } .secondary { font-size:3vh !important; color:white !important; font-weight:600 !important; font-variant-numeric: tabular-nums; line-height:1.1 !important; }'
+      card_mod:
+        style: '#root { gap: 12px; }'
+      view_layout:
+        grid-area: a
+        place-self: start center
+        margin-top: 2.4vh
+        z-index: '990'
+    - type: custom:button-card
+      show_name: false
+      show_icon: false
+      show_state: false
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      triggers_update:
+      - sensor.echo_show_view_now_playing
+      - number.__VACA___music_volume
+      styles:
+        card:
+        - position: fixed
+        - left: 50%
+        - transform: translateX(-50%)
+        - bottom: 2.2vh
+        - width: min(86vw, 880px)
+        - background: none
+        - border: none
+        - box-shadow: none
+        - padding: '0'
+        - z-index: '985'
+        - display: '[[[ return [''playing'',''paused''].includes((states[''__MA_PLAYER__'']||{}).state) ? ''block'' : ''none''; ]]]'
+        custom_fields:
+          mini:
+          - pointer-events: auto
+          - width: 100%
+      custom_fields:
+        mini: |-
+          [[[
+          if (!window.__echoTapInit) { window.__echoTapInit = 1; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+
+          window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
+          window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
+          window.__echoVolStep = (d) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const s = h.states['number.__VACA___music_volume']; const mx = Number(s.attributes.max || 15); h.callService('number','set_value',{entity_id:'number.__VACA___music_volume', value: Math.max(0, Math.min(mx, (Number(s.state)||0) + d))}); };
+          window.__echoGo = (p) => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; const rep = m => h.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: String(m).slice(0,250)}).catch(()=>{}); try { history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed', {detail:{replace:false}, bubbles:true, composed:true})); rep('GO frontend ' + p + ' now=' + location.pathname); } catch (e) { rep('GO fe err ' + e); } setTimeout(() => { if (location.pathname !== p || !document.querySelector('home-assistant')) {} ; h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:p, revert_timeout:0}).then(() => rep('GO va ok ' + p)).catch(e => rep('GO va err ' + (e && (e.message || e.code)))); }, 600); };
+          const s = states['__MA_PLAYER__'] || {state:'off', attributes:{}}; const a = s.attributes; const on = ['playing','paused'].includes(s.state);
+          const v = Number((states['number.__VACA___music_volume']||{}).state) || 0;
+          const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const b = (icon, onclick, big) => '<div ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onpointerup="' + onclick + '" style="width:' + (big ? '7.4vh' : '6.2vh') + ';height:' + (big ? '7.4vh' : '6.2vh') + ';border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:' + (big ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.16)') + '"><ha-icon icon="' + icon + '" style="--mdc-icon-size:' + (big ? '4.2vh' : '3.3vh') + ';color:' + (big ? '#111' : 'white') + '"></ha-icon></div>';
+          const art = on && a.entity_picture ? '<img src="' + esc(a.entity_picture) + '" style="width:7.6vh;height:7.6vh;border-radius:50%;object-fit:cover;flex:none">' : '<div style="width:7.6vh;height:7.6vh;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none"><ha-icon icon="mdi:music-note" style="--mdc-icon-size:3.6vh"></ha-icon></div>';
+          const txt = on ? '<div style="font-size:2.3vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.media_title) + '</div><div style="font-size:1.9vh;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.media_artist) + '</div>' : '<div style="font-size:2.3vh;font-weight:600">Music</div><div style="font-size:1.9vh;opacity:.8">Tap ▶ to resume or open the Library</div>';
+          return '<div data-echo-mini style="display:flex;align-items:center;gap:1.4vh;padding:1.1vh 1.6vh 1.1vh 1.1vh;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);color:white;text-align:left;box-sizing:border-box;width:100%">' + art + '<div style="flex:1;min-width:0">' + txt + '</div>'
+            + b('mdi:skip-previous', "window.__echoNp('media_previous_track')") + b(s.state === 'playing' ? 'mdi:pause' : 'mdi:play', "window.__echoNp('media_play_pause')", true) + b('mdi:skip-next', "window.__echoNp('media_next_track')")
+            + '<div style="width:1px;height:5vh;background:rgba(255,255,255,.25);margin:0 .4vh"></div>' + b('mdi:volume-minus', 'window.__echoVolStep(-1)') + '<div style="font-size:2.2vh;font-weight:600;width:3vh;text-align:center">' + v + '</div>' + b('mdi:volume-plus', 'window.__echoVolStep(1)') + b('mdi:music-box-multiple-outline', "window.__echoGo('/__DASH__/library')") + '</div>';
+          ]]]
+      view_layout:
+        grid-area: a
+title: Echo Show View

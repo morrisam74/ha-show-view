@@ -1,0 +1,53 @@
+# Using Echo Show View
+
+## Faces
+
+Swipe left or right. The Echo always starts on the **Clock**, and the frosted **home** button (bottom left) brings you back to it.
+
+The order is:
+1. Wallpapers
+2. **Clock**
+3. Timers (only while a timer runs)
+4. Camera
+5. Now Playing
+6. Weather
+7. Calendar
+
+After 1 minute untouched, the Echo returns to the Clock. It stays put on the Camera face, on the Timers face while a timer runs, and on a recipe.
+
+## Voice
+
+| Say | Does |
+|---|---|
+| "Set a timer for 5 minutes" / "Set a pizza timer for 12 minutes" | Starts a timer, up to 3 at once. |
+| "How much time is left" / "Show my timers" | Shows the Timer face. |
+| "Cancel the pizza timer" / "Cancel all timers" | Cancels. |
+| "Stop" (while ringing) | Silences the alert and resumes your music. |
+| "Play *artist / station / playlist / album / song*" | Searches Music Assistant and plays on the Echo. |
+| "Show the music player" | Opens Now Playing. |
+| "Show my last recipe" / "Close the recipe" | Recipe screen. |
+
+## Touch
+
+| Where | Gesture | Does |
+|---|---|---|
+| Clock: weather pill | Tap | Jumps to Weather. |
+| Clock: timer capsule | Tap | Jumps to the Timer face. |
+| Timer face: a timer | Tap | Shows Pause, +1 min and Cancel for 6 seconds. |
+| Clock: top-left corner | Hold 3 seconds | Starts the screensaver. |
+| Clock: top-right corner | Hold 3 seconds | Toggles the software mic mute (a red badge shows while muted). |
+| Screensaver: right edge | Swipe up or down | Color wheel, which follows your finger. Tap a color while the wheel is showing to jump to it. |
+| Screensaver: anywhere | Swipe left or right | Switches between color mode and photo mode. |
+| Screensaver: anywhere | Tap | Wakes to the Clock. |
+
+## Things you can automate
+
+- `input_button.echo_show_view_start_screensaver`: press it to start the screensaver.
+- `input_button.echo_show_view_wake_screen`: press it to wake the screensaver from any automation.
+- `input_button.echo_show_view_show_timers`: press it to jump to the Timer face.
+
+## About the mic button
+
+The Echo's physical mic button cuts power to the microphones. The View Assist Companion App (tested up to v0.14.1) doesn't reconnect afterwards, so the voice assistant stays deaf until the app restarts.
+
+Use the **top-right hold** instead. It mutes through the app, and voice comes back the moment you unmute.

@@ -1,0 +1,57 @@
+{#- Echo Show View - "find my entities" helper.
+    Paste this whole file into Home Assistant: Developer tools -> Template.
+    The right-hand side prints a starting my_settings.yaml built from your system.
+    Check each value, delete the alternatives you don't want, and save it as my_settings.yaml. -#}
+# ---- my_settings.yaml (generated {{ now().strftime('%Y-%m-%d') }}) ----
+{%- set sats = states.assist_satellite | selectattr('entity_id', 'search', '^assist_satellite\.vaca_') | map(attribute='entity_id') | list %}
+{%- if sats %}
+vaca_device: {{ sats[0] | replace('assist_satellite.', '') }}
+{%- for s in sats[1:] %}
+#   other VACA device: {{ s | replace('assist_satellite.', '') }}
+{%- endfor %}
+{%- else %}
+vaca_device: ???   # no VACA satellite found - install the View Assist Companion App + integration first
+{%- endif %}
+{%- set vas = states.sensor | selectattr('attributes.current_path', 'defined') | map(attribute='entity_id') | list %}
+view_assist_entity: {{ vas[0] if vas else '???   # no View Assist display found' }}
+{%- for v in vas[1:] %}
+#   other View Assist display: {{ v }}
+{%- endfor %}
+{%- set ma = states.media_player | selectattr('attributes.mass_player_type', 'defined') | map(attribute='entity_id') | list %}
+{%- set ma_echo = ma | select('search', 'vaca|echo') | list %}
+music_player: {{ (ma_echo or ma or ['???   # no Music Assistant player found'])[0] }}
+{%- for m in ma if m != (ma_echo or ma or [''])[0] %}
+#   other Music Assistant player: {{ m }}
+{%- endfor %}
+{%- set wall = states.weather | map(attribute='entity_id') | list %}
+{%- set w = (wall | select('search', 'open_meteo|met_no|forecast|home|pirate|openweather|accuweather|nws') | list) + (wall | reject('search', 'open_meteo|met_no|forecast|home|pirate|openweather|accuweather|nws') | list) %}
+weather_entity: {{ w[0] if w else '???   # add a weather integration (e.g. Open-Meteo)' }}
+{%- for x in w[1:] %}
+#   other weather: {{ x }}
+{%- endfor %}
+{%- set cams = states.camera | map(attribute='entity_id') | list %}
+camera: {{ cams[0] if cams else '' }}
+{%- for c in cams[1:] %}
+#   other camera: {{ c }}
+{%- endfor %}
+# Calendars: un-comment the ones you want on the Calendar face
+calendars:
+{%- for c in states.calendar | map(attribute='entity_id') | list %}
+#  - entity: {{ c }}
+{%- endfor %}
+{%- set sat = sats[0] if sats else '' %}
+{%- set area = area_name(sat) if sat else none %}
+# The display is in area: {{ area or 'not assigned (assign it to a room to get light suggestions)' }}
+wake_lights:
+{%- set lights = (area_entities(area) | select('match', 'light\.') | list) if area else [] %}
+{%- for l in lights %}
+  - {{ l }}
+{%- endfor %}
+wake_events: []
+wake_motion_sensors:
+{%- set motion = (area_entities(area) | select('match', 'binary_sensor\.') | select('is_state_attr', 'device_class', 'motion') | list
+                 + area_entities(area) | select('match', 'binary_sensor\.') | select('is_state_attr', 'device_class', 'occupancy') | list) if area else [] %}
+{%- for m in motion %}
+  - {{ m }}
+{%- endfor %}
+dashboard_path: echo-show-view
