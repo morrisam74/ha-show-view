@@ -67,7 +67,7 @@ Music plays on your Sonos speakers, in perfect sync, and the Echo is the touch r
 
 ### Song progress
 
-Now Playing shows a progress bar with elapsed and remaining time whenever the player reports the song position (Sonos always does; Music Assistant on the Echo does for most tracks but not radio).
+Now Playing and the mini player show a progress bar with elapsed and remaining time. When the player does not report a position (for example a Pandora station from Music Assistant), the time is worked out from when the song started, using Home Assistant history.
 
 ## Settings you can change anytime
 

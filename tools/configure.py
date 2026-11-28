@@ -77,7 +77,7 @@ def target_fn(ma, son, grp):
 def sonos_target_fn(ma, room):
     return ("((st) => { const E = '%s', R = '%s'; const e = st[E]; if (e && e.state === 'playing') return E; let s = window.__echoSel; "
             "if (!s) { try { s = localStorage.getItem('echoSonosSel'); } catch (x) {} } if (!s || !st[s]) s = R; "
-            "const gm = (st[s] || {attributes:{}}).attributes.group_members; return gm && gm[0] && st[gm[0]] ? gm[0] : s; })") % (ma, room)
+            "const gm = (st[s] || {attributes:{}}).attributes.group_members; const co = gm && gm[0] && st[gm[0]] ? gm[0] : s; const c = st[co]; if (c && String(c.attributes.media_content_id || '').indexOf(':8097/') >= 0 && window.__echoMaFor) { const m = window.__echoMaFor(co); if (m && st[m]) return m; } return co; })") % (ma, room)
 
 
 def sonos_module(room, spk):
