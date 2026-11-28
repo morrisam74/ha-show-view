@@ -53,7 +53,7 @@ You don't need to hunt through entity lists. A template does it for you.
    - `vaca_device`: your Echo's VACA name, like `vaca_amzn_echo_show_8_1234`.
    - `view_assist_entity`: the View Assist display sensor.
    - `music_player`: the Echo's Music Assistant player. Other players are listed as comments.
-   - `sonos_player` / `sonos_group` (optional): a Sonos speaker (Sonos integration entity) and a Music Assistant Universal group of the Echo plus Sonos. See [Using → Music, Pandora and Sonos](USING.md#music-pandora-and-sonos).
+   - `music_mode`: `echo` (music on the Echo) or `sonos` (the Echo is a touch remote for your Sonos speakers, with grouping). For `sonos`, also set `sonos_player` (the Sonos in the Echo's room) and enable the Sonos Favorites sensor. See [Using → Music, Pandora and Sonos](USING.md#music-pandora-and-sonos).
    - `weather_entity`, `camera`: the first match comes first, with the alternatives as comments.
    - `calendars`: every calendar, commented out. Remove the `#` in front of the ones you want.
    - `clock_24h`: `false` for a 12-hour clock (2:05), `true` for 24-hour (14:05). You can change it later too.

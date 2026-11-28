@@ -43,10 +43,31 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 
 ## Music, Pandora and Sonos
 
-- **Pause on Pandora stations restarts the song.** Music Assistant plays a Pandora station as one continuous radio stream, so its pause is really a stop, and play starts the current song again. Skip and previous can't move within a station either, so they're dimmed while a Pandora station plays. Spotify, albums, playlists and songs from your library pause and resume in place and can be skipped.
-- **Artwork stays while paused.** The music screens keep the song and artwork, with a play button, for 30 minutes after a pause.
-- **Sonos (optional, `sonos_player`).** The Library gets a *Sonos* tab with your Sonos Favorites (save Pandora stations to *My Sonos* in the Sonos app). These play through Sonos's own Pandora, so pause resumes mid-song and skip works. While the Sonos is playing, the Echo's music screens show and control it, including its volume.
-- **Echo + Sonos together (optional, `sonos_group`).** Create a *Universal group* in Music Assistant (Settings → Players → add group player) with the Echo and your Sonos speaker(s), and put its entity in `sonos_group`. The Library then shows *Play on: This Echo / your group*. Group playback goes through Music Assistant, so Pandora still restarts the song after a pause, and the rooms may be very slightly out of sync.
+Set `music_mode` in `my_settings.yaml`.
+
+### `music_mode: echo` (default)
+
+Music plays on the Echo's own speaker through Music Assistant.
+
+- **Pause on Pandora stations restarts the song.** Music Assistant plays a Pandora station as one continuous radio stream, so its pause is really a stop and play starts the current song again. Skip and previous can't move within a station, so they're dimmed while one plays. Spotify, albums, playlists and library songs pause and resume in place and can be skipped.
+- **Artwork stays while paused**, with a play button, for 30 minutes.
+- **Optional `sonos_player`** adds a Sonos tab to the Library with your Sonos Favorites, played through Sonos itself.
+- **Optional `sonos_group`** (a Music Assistant *Universal group* of the Echo plus Sonos) adds *Play on: This Echo / your group*. Universal groups aren't sample-synced, so use it for speakers in different rooms.
+
+### `music_mode: sonos` (Echo as a Sonos remote)
+
+Music plays on your Sonos speakers, in perfect sync, and the Echo is the touch remote.
+
+- **Now Playing and the mini player** show and control the Sonos in the Echo's room (`sonos_player`), or whichever room you picked. Volume buttons move the whole group together.
+- **Speakers button** (next to the Library button): every Sonos speaker with its volume. Tap *+ Group* to add a room, *Grouped* to drop it, *Group all* / *Ungroup* for everything, and tap a speaker's name to control that room instead.
+- **Library** opens on *Sonos Favorites*: save Pandora stations, playlists and radio to *My Sonos* in the Sonos app and they appear here. They play through Sonos's own service, so pause resumes mid-song and skip works. The Music Assistant tabs still work and play on the Sonos too.
+- **Voice:** "play *Yacht Rock*" plays the matching Sonos Favorite on the room's Sonos (needs the *Sonos Favorites* sensor enabled, see `sonos_favorites_sensor`); if nothing matches it searches Music Assistant and plays that on the Sonos. A ringing timer pauses the Sonos and resumes it afterwards.
+- **Phone apps:** anything you AirPlay or cast to the Sonos (Libby, Spotify, Apple Music…) shows up on the Echo with its artwork and can be paused.
+- `sonos_speakers` limits the Speakers list (useful if you have Sonos in more than one home).
+
+### Song progress
+
+Now Playing shows a progress bar with elapsed and remaining time whenever the player reports the song position (Sonos always does; Music Assistant on the Echo does for most tracks but not radio).
 
 ## Settings you can change anytime
 

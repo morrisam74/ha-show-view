@@ -65,6 +65,37 @@ def load_settings():
     return s
 
 
+
+# --- music screens: which player they follow (generated JavaScript) ---
+def target_fn(ma, son, grp):
+    return ("((st) => { const E = '%s', S = '%s', G = '%s'; const g = st[G], so = st[S], e = st[E]; "
+            "if (g && g.state === 'playing') return G; if (e && e.state === 'playing') return E; if (so && so.state === 'playing') return S; "
+            "const c = [[G, g, 10000], [E, e, 5000], [S, so, 0]].filter(([k, x]) => x && Date.now() - new Date(x.last_changed).getTime() < 1800000 && (x.state === 'paused' || (x.state === 'idle' && (x.attributes.media_title || x.attributes.entity_picture)))); "
+            "c.sort((p, q) => (new Date(q[1].last_changed).getTime() + q[2]) - (new Date(p[1].last_changed).getTime() + p[2])); return c.length ? c[0][0] : E; })") % (ma, son, grp)
+
+
+def sonos_target_fn(ma, room):
+    return ("((st) => { const E = '%s', R = '%s'; const e = st[E]; if (e && e.state === 'playing') return E; let s = window.__echoSel; "
+            "if (!s) { try { s = localStorage.getItem('echoSonosSel'); } catch (x) {} } if (!s || !st[s]) s = R; "
+            "const gm = (st[s] || {attributes:{}}).attributes.group_members; return gm && gm[0] && st[gm[0]] ? gm[0] : s; })") % (ma, room)
+
+
+def sonos_module(room, spk):
+    js = r"""const __SPK = __SPKLIST__, __ROOM = '__ROOMID__'; const __he = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const __hh = () => document.querySelector('home-assistant').hass; window.__echoSonosSel = (st) => { let s = window.__echoSel; if (!s) { try { s = localStorage.getItem('echoSonosSel'); } catch (x) {} } return s && st[s] ? s : __ROOM; }; window.__echoSonosCo = (st) => { const s = window.__echoSonosSel(st); const gm = (st[s] || {attributes:{}}).attributes.group_members; return gm && gm[0] && st[gm[0]] ? gm[0] : s; }; window.__echoSpkList = (st) => { const h = __hh(); const l = __SPK.length ? __SPK : Object.values(h.entities || {}).filter(x => x.platform === 'sonos' && x.entity_id.startsWith('media_player.')).map(x => x.entity_id); return l.filter(e => st[e] && st[e].state !== 'unavailable'); }; window.__echoMaFor = (eid) => { const h = __hh(); const en = (h.entities || {})[eid]; const d = en && (h.devices || {})[en.device_id]; const id = d && (d.identifiers || []).find(i => i[0] === 'sonos'); if (!id) return null; const m = Object.values(h.entities).find(x => x.platform === 'music_assistant' && x.entity_id.startsWith('media_player.') && (((h.devices || {})[x.device_id] || {}).identifiers || []).some(i => i[1] === id[1])); return m ? m.entity_id : null; }; window.__echoSpkName = (st, e) => (st[e] && st[e].attributes.friendly_name) || e; window.__echoSpkLabel = (st) => { const co = window.__echoSonosCo(st); const gm = (st[co] || {attributes:{}}).attributes.group_members || [co]; return window.__echoSpkName(st, co) + (gm.length > 1 ? ' + ' + (gm.length - 1) : ''); }; window.__echoSpkAct = (act, e) => { if (window.__echoMoved) return; const h = __hh(); const st = h.states; const co = window.__echoSonosCo(st); let p = null; if (act === 'sel') { window.__echoSel = e; try { localStorage.setItem('echoSonosSel', e); } catch (x) {} p = h.callService('homeassistant', 'update_entity', {entity_id: e}); } else if (act === 'join') p = h.callService('media_player', 'join', {entity_id: co, group_members: [e]}); else if (act === 'unjoin') p = h.callService('media_player', 'unjoin', {entity_id: e}); else if (act === 'all') p = h.callService('media_player', 'join', {entity_id: co, group_members: window.__echoSpkList(st).filter(x => x !== co)}); else if (act === 'none') p = Promise.all(((st[co] || {attributes:{}}).attributes.group_members || []).filter(x => x !== co).map(x => h.callService('media_player', 'unjoin', {entity_id: x}))); else if (act === 'vup' || act === 'vdn') { const v = Number((st[e] || {attributes:{}}).attributes.volume_level) || 0; p = h.callService('media_player', 'volume_set', {entity_id: e, volume_level: Math.max(0, Math.min(1, Math.round((v + (act === 'vup' ? 0.05 : -0.05)) * 100) / 100))}); } if (p && p.catch) p.catch(err => { window.__echoSpkMsg = 'Could not do that: ' + ((err && (err.message || err.code)) || 'error'); window.__echoSpkRender(); setTimeout(() => { window.__echoSpkMsg = ''; window.__echoSpkRender(); }, 4000); }); window.__echoSpkRender(); }; window.__echoSpkOpen = () => { if (window.__echoMoved) return; window.__echoSpkIsOpen = true; window.__echoSpkRender(); }; window.__echoSpkClose = () => { if (window.__echoMoved) return; window.__echoSpkIsOpen = false; const d = document.getElementById('echoSpk'); if (d) d.remove(); }; window.__echoSpkRender = () => { if (!window.__echoSpkIsOpen) return; const st = __hh().states; let d = document.getElementById('echoSpk'); if (!d) { d = document.createElement('div'); d.id = 'echoSpk'; d.setAttribute('style', 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-family:-apple-system, Helvetica Neue, Roboto, sans-serif;color:white;text-align:left'); ['touchstart', 'touchmove'].forEach(t => d.addEventListener(t, ev => ev.stopPropagation(), {passive: true})); document.body.appendChild(d); } const co = window.__echoSonosCo(st), gm = (st[co] || {attributes:{}}).attributes.group_members || [co]; const chip = (on, label, act, e) => `<div onpointerup="window.__echoSpkAct('${act}','${e}')" style="padding:1vh 2vh;border-radius:999px;font-size:2vh;font-weight:600;white-space:nowrap;cursor:pointer;${on ? 'background:rgba(255,255,255,.92);color:#111' : 'background:rgba(255,255,255,.14);color:white;border:1px solid rgba(255,255,255,.25)'}">${label}</div>`; const vb = (icon, act, e) => `<div onpointerup="window.__echoSpkAct('${act}','${e}')" style="width:6vh;height:6vh;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><ha-icon icon="${icon}" style="--mdc-icon-size:3.2vh"></ha-icon></div>`; const rows = window.__echoSpkList(st).map(e => { const s = st[e], a = s.attributes, inG = gm.includes(e), isCo = e === co; const sub = s.state === 'playing' || s.state === 'paused' ? (s.state === 'paused' ? 'Paused · ' : '') + __he(a.media_title || '') + (a.media_artist ? ' · ' + __he(a.media_artist) : '') : (s.state === 'idle' ? 'Idle' : __he(s.state)); return `<div style="display:flex;align-items:center;gap:1.6vh;padding:1.4vh 1.8vh;border-radius:20px;${inG ? 'background:rgba(255,255,255,.12)' : ''}"><div onpointerup="window.__echoSpkAct('sel','${e}')" style="flex:1;min-width:0;cursor:pointer"><div style="font-size:2.7vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isCo ? '<ha-icon icon="mdi:speaker" style="--mdc-icon-size:2.6vh;margin-right:.8vh;color:#4fc3f7"></ha-icon>' : ''}${__he(window.__echoSpkName(st, e))}</div><div style="font-size:1.8vh;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div></div>${isCo ? (gm.length > 1 ? '<div style="font-size:1.9vh;opacity:.7;padding:0 1vh">Controls</div>' : '') : chip(inG, inG ? '&#10003; Grouped' : '+ Group', inG ? 'unjoin' : 'join', e)}${vb('mdi:volume-minus', 'vdn', e)}<div style="font-size:2.2vh;font-weight:600;width:5vh;text-align:center">${Math.round((Number(a.volume_level) || 0) * 100)}</div>${vb('mdi:volume-plus', 'vup', e)}</div>`; }).join(''); const msg = window.__echoSpkMsg ? `<div style="margin-top:1.4vh;font-size:2vh;color:#ffb74d">${__he(window.__echoSpkMsg)}</div>` : ''; d.innerHTML = `<div style="width:min(88vw, 1000px);max-height:88vh;display:flex;flex-direction:column;background:rgba(28,28,32,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);border-radius:30px;padding:3vh 3vh 2.4vh;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.5)"><div style="display:flex;align-items:center;gap:1.4vh;margin-bottom:1.6vh;flex:none"><div style="font-size:3.6vh;font-weight:700;flex:1">Speakers</div>${chip(false, 'Group all', 'all', '')}${chip(false, 'Ungroup', 'none', '')}${chip(true, 'Done', 'close', '')}</div><div style="font-size:1.9vh;opacity:.7;margin-bottom:1.2vh;flex:none">Tap a speaker's name to control it. Grouped speakers play in sync.</div><div style="overflow-y:auto;flex:1;min-height:0;scrollbar-width:none">${rows}</div>${msg}</div>`; d.querySelectorAll('[onpointerup*="close"]').forEach(x => x.setAttribute('onpointerup', 'window.__echoSpkClose()')); }; window.__echoSpkRender(); """
+    return js.replace('__SPKLIST__', json.dumps(spk)).replace('__ROOMID__', room)
+
+
+def music_js(s):
+    ma = s["music_player"]
+    son = s.get("sonos_player") or "media_player.none"
+    grp = s.get("sonos_group") or "media_player.none"
+    if (s.get("music_mode") or "echo") == "sonos":
+        if not s.get("sonos_player"):
+            raise SystemExit("music_mode: sonos needs sonos_player (the Sonos speaker in the Echo's room)")
+        return sonos_target_fn(ma, son), sonos_module(son, list(s.get("sonos_speakers") or []))
+    return target_fn(ma, son, grp), ""
+
+
 def fill(text, s):
     cals = []
     for c in s.get("calendars") or []:
@@ -83,10 +114,14 @@ def fill(text, s):
         "__WAKE_MOTION__": json.dumps(list(s.get("wake_motion_sensors") or [])),
         "__SAVER_ENABLED__": "true" if s.get("screensaver", True) else "false",
         "__CLOCK_24H_ACTION__": "turn_on" if s.get("clock_24h", False) else "turn_off",
+        "__MUSIC_MODE__": (s.get("music_mode") or "echo"),
+        "__SONOS_FAVORITES__": s.get("sonos_favorites_sensor") or "sensor.sonos_favorites",
         "__SONOS_PLAYER__": s.get("sonos_player") or "media_player.none",
         "__SONOS_GROUP__": s.get("sonos_group") or "media_player.none",
         "__SETUP_SIG__": "clock_24h=" + ("true" if s.get("clock_24h", False) else "false"),
     }
+    tfn, sjs = music_js(s)
+    rep = {"__TARGET_FN_Q__": tfn.replace("'", "''"), "__TARGET_FN__": tfn, "__SONOS_JS__": sjs, **rep}
     for k, v in rep.items():
         text = text.replace(k, v)
     return text

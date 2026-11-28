@@ -92,9 +92,25 @@ automation:
   conditions: []
   actions:
   - variables:
-      player: __MA_PLAYER__
+      mode: __MUSIC_MODE__
+      co: '{% set r = ''__SONOS_PLAYER__'' %}{% set gm = state_attr(r, ''group_members'') or [] %}{{ gm[0] if gm else r }}'
+      player: '{% if mode == ''sonos'' %}{% set ns = namespace(rid='''', m='''') %}{% for i in device_attr(device_id(co), ''identifiers'') | default([], true) | list %}{% if i[0] == ''sonos'' %}{% set ns.rid = i[1] %}{% endif %}{% endfor %}{% for e in integration_entities(''music_assistant'') if e.startswith(''media_player.'') %}{% for i in device_attr(device_id(e), ''identifiers'') | default([], true) | list %}{% if i[1] == ns.rid and not ns.m %}{% set ns.m = e %}{% endif %}{% endfor %}{% endfor %}{{ ns.m or ''__MA_PLAYER__'' }}{% else %}__MA_PLAYER__{% endif %}'
       raw: '{{ trigger.slots.station | trim | regex_replace(''(?i)\s*radio$'', '''') }}'
       query: '{{ "Today''s Hits" if raw | lower in [''music'',''something'',''anything''] else raw }}'
+  - variables:
+      fav: '{% set ns = namespace(exact='''', part='''') %}{% if mode == ''sonos'' %}{% set q = raw | lower | trim %}{% for k, v in (state_attr(''__SONOS_FAVORITES__'', ''items'') or {}).items() %}{% set n = v | lower | regex_replace(''\\s*\\(my station\\)$'', '''') | regex_replace(''\\s*radio$'', '''') | trim %}{% if n == q and not ns.exact %}{% set ns.exact = k %}{% elif q in n and not ns.part %}{% set ns.part = k %}{% endif %}{% endfor %}{% endif %}{{ ns.exact or ns.part }}'
+  - if:
+    - condition: template
+      value_template: '{{ fav | length > 0 }}'
+    then:
+    - action: media_player.play_media
+      target:
+        entity_id: '{{ co }}'
+      data:
+        media_content_id: '{{ fav }}'
+        media_content_type: favorite_item_id
+    - set_conversation_response: Playing {{ (state_attr('__SONOS_FAVORITES__', 'items') or {}).get(fav, raw) }} on {{ state_attr(co, 'friendly_name') }}
+    - stop: Played a Sonos favorite
   - action: music_assistant.search
     data:
       config_entry_id: '{{ config_entry_id(player) }}'
@@ -155,7 +171,9 @@ automation:
           device: __VA_SENSOR__
           path: /__DASH__/echo-show
           revert_timeout: 120
-      - set_conversation_response: '{% set t = state_attr(''__MA_PLAYER__'',''media_title'') %}{{ (''Now playing '' ~ t ~ '' by '' ~ state_attr(''__MA_PLAYER__'',''media_artist'')) if t else ''Here are your music controls'' }}'
+      - variables:
+          tp: '{% if ''__MUSIC_MODE__'' == ''sonos'' %}{% set r = ''__SONOS_PLAYER__'' %}{% set gm = state_attr(r, ''group_members'') or [] %}{{ gm[0] if gm else r }}{% else %}__MA_PLAYER__{% endif %}'
+      - set_conversation_response: '{% set t = state_attr(tp,''media_title'') %}{{ (''Now playing '' ~ t ~ '' by '' ~ state_attr(tp,''media_artist'')) if t else ''Here are your music controls'' }}'
   mode: queued
 - id: echo_show_view_voice_timers
   alias: Echo Show - Voice timers (on screen)
@@ -316,7 +334,8 @@ automation:
   actions:
   - variables:
       nm: '{% set n = states(''input_text.'' ~ trigger.event.data.entity_id.split(''.'')[1] ~ ''_name'') %}{{ n if n not in ['''',''unknown'',''unavailable'',''Timer''] else '''' }}'
-      was_playing: '{{ is_state(''__MA_PLAYER__'',''playing'') }}'
+      tp: '{% if ''__MUSIC_MODE__'' == ''sonos'' %}{% set r = ''__SONOS_PLAYER__'' %}{% set gm = state_attr(r, ''group_members'') or [] %}{{ gm[0] if gm else r }}{% else %}__MA_PLAYER__{% endif %}'
+      was_playing: '{{ is_state(tp,''playing'') }}'
       old_mode: '{{ state_attr(''__VA_SENSOR__'',''mode'') or ''normal'' }}'
   - if:
     - condition: not
@@ -355,7 +374,7 @@ automation:
     then:
     - action: media_player.media_pause
       target:
-        entity_id: __MA_PLAYER__
+        entity_id: '{{ tp }}'
       continue_on_error: true
     - delay:
         milliseconds: 400
@@ -424,7 +443,7 @@ automation:
         milliseconds: 1200
     - action: media_player.media_play
       target:
-        entity_id: __MA_PLAYER__
+        entity_id: '{{ tp }}'
       continue_on_error: true
   - delay:
       seconds: 7

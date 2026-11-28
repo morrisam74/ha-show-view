@@ -47,14 +47,33 @@ wake_events: []
 # Motion/presence binary_sensors next to the display that wake the screensaver
 wake_motion_sensors: []
 
-# Optional Sonos (leave empty if you don't have Sonos):
-# sonos_player - a Sonos speaker from the Sonos integration (not the Music Assistant copy).
-#   Adds a "<name> Sonos" tab to the Library with your Sonos Favorites (e.g. Pandora
-#   stations), played through Sonos's own service, so pause and skip work normally.
-#   When it's playing, the Echo's music screens control it.
-# sonos_group - a Music Assistant "Universal group" containing the Echo and Sonos speaker(s).
-#   Adds a "Play on: This Echo / <group>" choice to the Library.
+# Music mode:
+#   echo  - music plays on the Echo's own speaker through Music Assistant (default).
+#   sonos - the Echo is a touch remote for your Sonos speakers: music plays on the Sonos
+#           in the Echo's room (sonos_player), the Speakers panel groups/ungroups rooms
+#           in perfect sync, "play X" by voice plays a matching Sonos Favorite (or
+#           Music Assistant content) on that Sonos, and anything you cast or AirPlay to
+#           the Sonos from a phone (Libby, Spotify app...) shows up and can be paused.
+music_mode: echo
+
+# sonos_player - the Sonos speaker in the Echo's room, from the Sonos integration
+#   (not Music Assistant's copy). Required for music_mode: sonos. In echo mode it is
+#   optional and adds a Sonos Favorites tab to the Library.
 sonos_player:
+
+# Sonos speakers shown in the Speakers panel (sonos mode). Leave empty to list every
+# Sonos speaker; list them if you have Sonos in more than one home.
+sonos_speakers: []
+#  - media_player.kitchen
+#  - media_player.living_room
+
+# The Sonos Favorites sensor for that home (Sonos integration; it is disabled by
+# default - enable it under the Sonos device's entities). Used by "play X" in sonos mode.
+sonos_favorites_sensor: sensor.sonos_favorites
+
+# sonos_group (echo mode only) - a Music Assistant "Universal group" of the Echo plus
+#   Sonos speaker(s). Adds "Play on: This Echo / <group>" to the Library. Universal
+#   groups are not sample-synced, so use it for speakers in different rooms.
 sonos_group:
 
 # Dashboard URL path (must contain a dash)
