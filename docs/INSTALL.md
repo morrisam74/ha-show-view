@@ -171,6 +171,8 @@ Finally, press the Echo's **Refresh** button entity (`button.<vaca_device>_refre
 
 Swipe to the far-left face on the Echo and tap a picture to use it.
 
+**12- or 24-hour clock:** the clock starts in 12-hour format. To switch, turn on `input_boolean.echo_show_view_clock_24h`, for example from **Settings → Devices & services → Helpers**.
+
 ---
 
 ## Part 8 – Final checks

@@ -44,6 +44,9 @@ input_boolean:
   echo_show_view_saver_photo_mode:
     name: Echo Show View screensaver photo mode
     icon: mdi:image
+  echo_show_view_clock_24h:
+    name: Echo Show View 24-hour clock
+    icon: mdi:hours-24
 input_button:
   echo_show_view_show_timers:
     name: Echo Show View show timers

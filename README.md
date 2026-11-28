@@ -13,7 +13,7 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 | Face | What it shows |
 |---|---|
 | Wallpapers | A gallery of your images plus an "Auto (daily)" Bing picture of the day. Tap to set the background. |
-| **Clock** | Large time, date, and a weather pill (tap it to jump to Weather). Timer capsules sit along the bottom. |
+| **Clock** | Large time (12- or 24-hour), date, and a weather pill (tap it to jump to Weather). Timer capsules sit along the bottom. |
 | Timers | Appears only while a timer runs. A tick-ring countdown per timer, laid out for 1, 2 or 3 timers. |
 | Camera | Any Home Assistant camera, live (optional). |
 | Now Playing | Music Assistant artwork, track, volume and a library button. |

@@ -40,6 +40,10 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 | Screensaver: anywhere | Swipe left or right | Switches between color mode and photo mode. |
 | Screensaver: anywhere | Tap | Wakes to the Clock. |
 
+## Settings you can change anytime
+
+- **24-hour clock:** turn on `input_boolean.echo_show_view_clock_24h`. The Clock face switches straight away (for example 14:05 instead of 2:05). Turn it off for 12-hour.
+
 ## Things you can automate
 
 - `input_button.echo_show_view_start_screensaver`: press it to start the screensaver.
