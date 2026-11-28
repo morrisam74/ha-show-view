@@ -68,3 +68,25 @@ The reader understands:
 - plain blog posts with "Ingredients" and "Instructions" headings
 
 If a page has none of these, the Echo offers **Web page**. Some sites block being shown inside another app; in that case keep the recipe on your phone.
+
+## Any phone browser: the "Echo recipe" bookmarklet
+
+For sites the Echo can't read on its own (Kroger, for example), a bookmarklet reads the recipe from the page you have open and sends it to the Echo. It works in Chrome, Edge and Samsung Internet on Android, and in Safari or Chrome on iPhone. The phone must be on your home Wi-Fi.
+
+**Make it (on a computer):**
+```bash
+python3 tools/make_bookmarklet.py http://homeassistant.local:8123
+```
+This writes `build/bookmarklet.txt`, plus `build/bookmarklet_qr.png` if `qrcode[pil]` is installed.
+
+**Put it on your phone:**
+1. Scan the QR code with the phone's camera or Google Lens, and tap **Copy text**. Or send yourself `bookmarklet.txt`.
+2. In Chrome, open any page, tap **⋮ → ☆** to bookmark it, then tap **Edit**.
+3. Set the **Name** to `Echo recipe`. Replace the **URL** with the copied text, which starts with `javascript:`. Save.
+
+**Use it:**
+1. Open a recipe page. Tap the address bar and type `Echo recipe`.
+2. Tap the bookmark when it appears in the suggestions. Chrome only runs bookmarklets from the address bar, not from the bookmarks list.
+3. The recipe opens on the Echo. Your phone shows a blank page; tap **back**.
+
+If nothing happens, your phone may not recognise `homeassistant.local`. Rebuild the bookmarklet with Home Assistant's IP address instead, for example `http://192.168.1.50:8123`.

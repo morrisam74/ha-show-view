@@ -499,7 +499,7 @@ automation:
         - action: pyscript.echo_fetch_recipe
           data:
             url: '{{ u }}'
-            payload: '{{ trigger.json.payload if (trigger.platform == ''webhook'' and trigger.json is mapping and trigger.json.payload is defined) else '''' }}'
+            payload: '{% if trigger.platform == ''webhook'' %}{% set j = trigger.json if trigger.json is mapping else {} %}{% set q = trigger.query if trigger.query is mapping else {} %}{{ j.get(''payload'') or q.get(''payload'') or '''' }}{% endif %}'
           continue_on_error: true
         else:
         - action: persistent_notification.create
