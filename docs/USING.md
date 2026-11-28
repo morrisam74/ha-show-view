@@ -59,7 +59,7 @@ Music plays on the Echo's own speaker through Music Assistant.
 Music plays on your Sonos speakers, in perfect sync, and the Echo is the touch remote.
 
 - **Now Playing and the mini player** show and control the Sonos in the Echo's room (`sonos_player`), or whichever room you picked. Volume buttons move the whole group together.
-- **Speakers button** (next to the Library button): every Sonos speaker with its volume. Tap *+ Group* to add a room, *Grouped* to drop it, *Group all* / *Ungroup* for everything, and tap a speaker's name to control that room instead.
+- **Speakers button** (on Now Playing, next to Library): every Sonos speaker with its volume. Tap *+ Group* to add a room, *Grouped* to drop it, *Group all* / *Ungroup* for everything, and tap a speaker's name to control that room instead.
 - **Library** opens on *Sonos Favorites*: save Pandora stations, playlists and radio to *My Sonos* in the Sonos app and they appear here. They play through Sonos's own service, so pause resumes mid-song and skip works. The Music Assistant tabs still work and play on the Sonos too.
 - **Voice:** "play *Yacht Rock*" plays the matching Sonos Favorite on the room's Sonos (needs the *Sonos Favorites* sensor enabled, see `sonos_favorites_sensor`); if nothing matches it searches Music Assistant and plays that on the Sonos. A ringing timer pauses the Sonos and resumes it afterwards.
 - **Phone apps:** anything you AirPlay or cast to the Sonos (Libby, Spotify, Apple Music…) shows up on the Echo with its artwork and can be paused.
