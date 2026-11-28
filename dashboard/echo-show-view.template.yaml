@@ -1344,6 +1344,8 @@ views:
         - display: block
         - position: absolute
         - inset: 2.6vh 2.4%
+        - width: auto
+        - height: auto
         custom_fields:
           lib:
           - position: absolute
