@@ -40,6 +40,7 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 | Screensaver: anywhere | Swipe left or right | Switches between color mode and photo mode. |
 | Screensaver: anywhere | Tap | Wakes to the Clock. |
 | Mini player: artwork or song name | Tap | Opens Now Playing. |
+| Mini player | Swipe left or right | Hides it until you press play again (it also hides by itself after 30 minutes paused). |
 | Wallpapers face: title area (top of the screen) | Pull down, with the list scrolled to the top | Rescans the wallpaper folder so newly added images appear. Scrolling the images never triggers it. |
 
 ## Music, Pandora and Sonos
