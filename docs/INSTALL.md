@@ -55,6 +55,7 @@ You don't need to hunt through entity lists. A template does it for you.
    - `music_player`: the Echo's Music Assistant player. Other players are listed as comments.
    - `weather_entity`, `camera`: the first match comes first, with the alternatives as comments.
    - `calendars`: every calendar, commented out. Remove the `#` in front of the ones you want.
+   - `clock_24h`: `false` for a 12-hour clock (2:05), `true` for 24-hour (14:05). You can change it later too.
    - `screensaver`: `true` for the analog-clock screensaver, `false` to leave it out.
    - `wake_lights` and `wake_motion_sensors`: suggested from the room the Echo is assigned to. These only matter when the screensaver is on.
 4. Copy the output into a new file named **`my_settings.yaml`** in the root of this repository, next to `settings.example.yaml`.
@@ -171,7 +172,7 @@ Finally, press the Echo's **Refresh** button entity (`button.<vaca_device>_refre
 
 Swipe to the far-left face on the Echo and tap a picture to use it.
 
-**12- or 24-hour clock:** the clock starts in 12-hour format. To switch, turn on `input_boolean.echo_show_view_clock_24h`, for example from **Settings → Devices & services → Helpers**.
+**12- or 24-hour clock:** the clock starts in the format you chose with `clock_24h` in `my_settings.yaml`. To change it later, switch `input_boolean.echo_show_view_clock_24h` on (24-hour) or off (12-hour) in **Settings → Devices & services → Helpers**. Your choice is kept across restarts.
 
 ---
 

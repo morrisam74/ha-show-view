@@ -42,7 +42,7 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 
 ## Settings you can change anytime
 
-- **24-hour clock:** turn on `input_boolean.echo_show_view_clock_24h`. The Clock face switches straight away (for example 14:05 instead of 2:05). Turn it off for 12-hour.
+- **24-hour clock:** turn on `input_boolean.echo_show_view_clock_24h`. The Clock face switches straight away (for example 14:05 instead of 2:05). Turn it off for 12-hour. The first-time choice comes from `clock_24h` in `my_settings.yaml`, and your later switches are kept.
 
 ## Things you can automate
 

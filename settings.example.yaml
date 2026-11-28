@@ -28,6 +28,10 @@ calendars:
     color: "#80deea"
     icon: mdi:flag-variant
 
+# Clock format on first setup: false = 12-hour (2:05), true = 24-hour (14:05).
+# You can switch it any time later with input_boolean.echo_show_view_clock_24h.
+clock_24h: false
+
 # Analog-clock screensaver after 5 minutes idle (true/false).
 # When false, the wake_* settings below are ignored.
 screensaver: true
