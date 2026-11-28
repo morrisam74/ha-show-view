@@ -446,7 +446,7 @@ def _page_image(page, url):
 @pyscript_compile
 def _kroger(page, url):
     """Kroger-family stores render recipes in the browser from a JSON feed; read that feed."""
-    import re, json, urllib.request, gzip
+    import re, json, urllib.request, urllib.error, gzip
     from urllib.parse import urlparse
     hosts = ("kroger.com", "ralphs.com", "fredmeyer.com", "kingsoopers.com", "frysfood.com", "smithsfoodanddrug.com",
              "qfc.com", "harristeeter.com", "food4less.com", "foodsco.net", "dillons.com", "bakersplus.com",
@@ -493,7 +493,16 @@ def _kroger(page, url):
                 raw = gzip.decompress(raw)
         return json.loads(raw.decode("utf-8", "replace"))
 
-    data = get("/atlas/v1/recipe/recipes/" + rid + "?projections=recipes.full")
+    data = None
+    for div in ("011", "701", "014", "620"):  # any store region works; the feed just requires one
+        try:
+            data = get("/atlas/v1/recipe/recipes/" + rid + "?projections=recipes.full&filter.division=" + div)
+            break
+        except urllib.error.HTTPError as err:
+            if err.code != 400:
+                raise
+    if data is None:
+        return None
     rec = (((data.get("data") or {}).get("recipes") or {}).get("data") or {}).get("recipes") or {}
     if not rec.get("title"):
         return None
