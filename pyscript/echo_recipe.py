@@ -49,8 +49,19 @@ def _download(url):
             "Referer": "https://www.google.com/",
         })
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = resp.read(6_000_000)
+            import time
+            deadline = time.monotonic() + 25
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                chunks, total = [], 0
+                while total < 6_000_000:
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("the site took too long to answer")
+                    part = resp.read(65536)
+                    if not part:
+                        break
+                    chunks.append(part)
+                    total += len(part)
+                raw = b"".join(chunks)
                 enc = (resp.headers.get("Content-Encoding") or "").lower()
                 charset = resp.headers.get_content_charset() or "utf-8"
             if "gzip" in enc:
@@ -476,9 +487,23 @@ def _kroger(page, url):
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     page_url = base + "/r/recipe/" + rid
+    import time
+    deadline = time.monotonic() + 40
+
+    def read_all(resp):
+        chunks = []
+        while True:
+            if time.monotonic() > deadline:
+                raise TimeoutError("the store took too long to answer")
+            part = resp.read(65536)
+            if not part:
+                return b"".join(chunks)
+            chunks.append(part)
+
     try:  # a normal page visit first, so the store's bot protection sets its cookies
-        opener.open(urllib.request.Request(page_url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-                    "Accept-Language": "en-US,en;q=0.9", "Accept-Encoding": "gzip"}), timeout=20).read()
+        with opener.open(urllib.request.Request(page_url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+                         "Accept-Language": "en-US,en;q=0.9", "Accept-Encoding": "gzip"}), timeout=10) as r0:
+            read_all(r0)
     except Exception:
         pass
 
@@ -487,8 +512,8 @@ def _kroger(page, url):
             "User-Agent": UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9",
             "Accept-Encoding": "gzip", "Referer": page_url, "Origin": base,
             "Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Site": "same-origin"})
-        with opener.open(req, timeout=20) as r:
-            raw = r.read()
+        with opener.open(req, timeout=10) as r:
+            raw = read_all(r)
             if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
                 raw = gzip.decompress(raw)
         return json.loads(raw.decode("utf-8", "replace"))
