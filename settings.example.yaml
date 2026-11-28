@@ -47,6 +47,16 @@ wake_events: []
 # Motion/presence binary_sensors next to the display that wake the screensaver
 wake_motion_sensors: []
 
+# Optional Sonos (leave empty if you don't have Sonos):
+# sonos_player - a Sonos speaker from the Sonos integration (not the Music Assistant copy).
+#   Adds a "<name> Sonos" tab to the Library with your Sonos Favorites (e.g. Pandora
+#   stations), played through Sonos's own service, so pause and skip work normally.
+#   When it's playing, the Echo's music screens control it.
+# sonos_group - a Music Assistant "Universal group" containing the Echo and Sonos speaker(s).
+#   Adds a "Play on: This Echo / <group>" choice to the Library.
+sonos_player:
+sonos_group:
+
 # Dashboard URL path (must contain a dash)
 dashboard_path: echo-show-view
 

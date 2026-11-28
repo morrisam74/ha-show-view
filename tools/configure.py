@@ -83,6 +83,8 @@ def fill(text, s):
         "__WAKE_MOTION__": json.dumps(list(s.get("wake_motion_sensors") or [])),
         "__SAVER_ENABLED__": "true" if s.get("screensaver", True) else "false",
         "__CLOCK_24H_ACTION__": "turn_on" if s.get("clock_24h", False) else "turn_off",
+        "__SONOS_PLAYER__": s.get("sonos_player") or "media_player.none",
+        "__SONOS_GROUP__": s.get("sonos_group") or "media_player.none",
         "__SETUP_SIG__": "clock_24h=" + ("true" if s.get("clock_24h", False) else "false"),
     }
     for k, v in rep.items():

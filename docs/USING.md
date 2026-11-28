@@ -39,6 +39,14 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 | Screensaver: right edge | Swipe up or down | Color wheel, which follows your finger. Tap a color while the wheel is showing to jump to it. |
 | Screensaver: anywhere | Swipe left or right | Switches between color mode and photo mode. |
 | Screensaver: anywhere | Tap | Wakes to the Clock. |
+| Mini player: artwork or song name | Tap | Opens Now Playing. |
+
+## Music, Pandora and Sonos
+
+- **Pause on Pandora stations restarts the song.** Music Assistant plays a Pandora station as one continuous radio stream, so its pause is really a stop, and play starts the current song again. Skip and previous can't move within a station either, so they're dimmed while a Pandora station plays. Spotify, albums, playlists and songs from your library pause and resume in place and can be skipped.
+- **Artwork stays while paused.** The music screens keep the song and artwork, with a play button, for 30 minutes after a pause.
+- **Sonos (optional, `sonos_player`).** The Library gets a *Sonos* tab with your Sonos Favorites (save Pandora stations to *My Sonos* in the Sonos app). These play through Sonos's own Pandora, so pause resumes mid-song and skip works. While the Sonos is playing, the Echo's music screens show and control it, including its volume.
+- **Echo + Sonos together (optional, `sonos_group`).** Create a *Universal group* in Music Assistant (Settings → Players → add group player) with the Echo and your Sonos speaker(s), and put its entity in `sonos_group`. The Library then shows *Play on: This Echo / your group*. Group playback goes through Music Assistant, so Pandora still restarts the song after a pause, and the rooms may be very slightly out of sync.
 
 ## Settings you can change anytime
 
