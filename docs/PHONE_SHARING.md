@@ -54,6 +54,7 @@ Write either tag id to any NFC sticker using the Home Assistant app:
 The reader understands:
 - schema.org recipe data, which most big recipe sites use
 - common WordPress recipe plugins
+- Kroger-family store recipe pages (Kroger, Ralphs, Fred Meyer, King Soopers, Harris Teeter and more)
 - plain blog posts with "Ingredients" and "Instructions" headings
 
 If a page has none of these, the Echo offers **Web page**. Some sites block being shown inside another app; in that case keep the recipe on your phone.

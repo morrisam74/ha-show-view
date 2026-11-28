@@ -443,6 +443,100 @@ def _page_image(page, url):
     return urljoin(base, img) if img else ""
 
 
+@pyscript_compile
+def _kroger(page, url):
+    """Kroger-family stores render recipes in the browser from a JSON feed; read that feed."""
+    import re, json, urllib.request, gzip
+    from urllib.parse import urlparse
+    hosts = ("kroger.com", "ralphs.com", "fredmeyer.com", "kingsoopers.com", "frysfood.com", "smithsfoodanddrug.com",
+             "qfc.com", "harristeeter.com", "food4less.com", "foodsco.net", "dillons.com", "bakersplus.com",
+             "citymarket.com", "gerbes.com", "jaycfoods.com", "marianos.com", "metromarket.net", "pay-less.com",
+             "picknsave.com", "pickandsave.com")
+    cands = [url]
+    for pat in (r'<link[^>]+rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', r'<meta[^>]+property=["\']og:url["\'][^>]*content=["\']([^"\']+)'):
+        m = re.search(pat, page or "", re.I)
+        if m:
+            cands.insert(0, m.group(1))
+    m2 = re.search(r'https?://(?:www\.)?(' + "|".join(re.escape(h) for h in hosts) + r')/r/[^"\'\s<>]*?/(\d+)', page or "")
+    if m2:
+        cands.append(m2.group(0))
+    host = rid = None
+    for c in cands:
+        u = urlparse(c)
+        h = (u.hostname or "").replace("www.", "")
+        mm = re.search(r"/r/[^/]+/(\d+)", u.path or "")
+        if h in hosts and mm:
+            host, rid = h, mm.group(1)
+            break
+    if not rid:
+        return None
+    base = "https://www." + host
+    import http.cookiejar
+    UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    page_url = base + "/r/recipe/" + rid
+    try:  # a normal page visit first, so the store's bot protection sets its cookies
+        opener.open(urllib.request.Request(page_url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+                    "Accept-Language": "en-US,en;q=0.9", "Accept-Encoding": "gzip"}), timeout=20).read()
+    except Exception:
+        pass
+
+    def get(path):
+        req = urllib.request.Request(base + path, headers={
+            "User-Agent": UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9",
+            "Accept-Encoding": "gzip", "Referer": page_url, "Origin": base,
+            "Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Site": "same-origin"})
+        with opener.open(req, timeout=20) as r:
+            raw = r.read()
+            if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
+                raw = gzip.decompress(raw)
+        return json.loads(raw.decode("utf-8", "replace"))
+
+    data = get("/atlas/v1/recipe/recipes/" + rid + "?projections=recipes.full")
+    rec = (((data.get("data") or {}).get("recipes") or {}).get("data") or {}).get("recipes") or {}
+    if not rec.get("title"):
+        return None
+    fr = {"1⁄2": "½", "1⁄4": "¼", "3⁄4": "¾", "1⁄3": "⅓", "2⁄3": "⅔", "1⁄8": "⅛", "3⁄8": "⅜", "5⁄8": "⅝", "7⁄8": "⅞"}
+
+    def clean(t):
+        t = " ".join(str(t or "").split())
+        for a, b in fr.items():
+            t = t.replace(a, b)
+        return t
+
+    def mins(n):
+        try:
+            n = int(n)
+        except Exception:
+            return ""
+        if n <= 0:
+            return ""
+        h, m = divmod(n, 60)
+        return ((f"{h} hr " if h else "") + (f"{m} min" if m else "")).strip()
+
+    ingredients = [clean(i.get("summary") or "") for i in (rec.get("ingredients") or []) if (i.get("summary") or "").strip()]
+    steps = [clean(s.get("task") or "") for s in sorted(rec.get("instructions") or [], key=lambda s: s.get("step") or 0) if (s.get("task") or "").strip()]
+    image = ""
+    iset = rec.get("imageSet") or ""
+    if iset:
+        try:
+            img = get("/atlas/v1/dynamic-experience/v1/amp-experiences/" + iset.replace("imageset/1.0.0/", "imageset/1.0.0/", 1))
+            imgs = (((img.get("data") or {}).get("amp") or {}).get("data") or {}).get("images") or []
+            pick = next((i for i in imgs if i.get("target") == "desktop"), imgs[0] if imgs else None)
+            if pick and pick.get("url"):
+                image = base + pick["url"]
+        except Exception:
+            pass
+    if not ingredients and not steps:
+        return None
+    return {"url": url, "title": clean(rec.get("title")), "image": image,
+            "yield": (f"{rec.get('servings')} servings" if rec.get("servings") else ""),
+            "prep": mins(rec.get("prepTimeInMinutes")), "cook": mins(rec.get("cookTimeInMinutes")),
+            "total": mins(rec.get("totalTimeInMinutes")) or clean(rec.get("totalTime") or ""),
+            "ingredients": ingredients[:80], "steps": steps[:60], "source": host}
+
+
 @service
 def echo_fetch_recipe(url=None):
     """yaml
@@ -465,10 +559,15 @@ def echo_fetch_recipe(url=None):
     problem = ""
     try:
         page = task.executor(_download, url)
-        recipe = task.executor(_parse, page, url)
+        try:
+            recipe = task.executor(_kroger, page, url)
+        except Exception as err:
+            problem = f"The store blocked the recipe feed ({err})"
+        if not recipe:
+            recipe = task.executor(_parse, page, url)
         if not recipe:
             recipe = task.executor(_html_fallback, page, url)
-        if not recipe:
+        if not recipe and not problem:
             problem = "No recipe data on this page"
     except Exception as err:
         problem = f"The site blocked the request ({err})"
