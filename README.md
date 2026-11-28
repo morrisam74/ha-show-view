@@ -35,13 +35,13 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 - The Echo shows a photo cover, an ingredient checklist and a one-step-at-a-time **Cook** mode.
 - The reader handles schema.org recipes, common recipe plugins and plain blog posts.
 
-**Screensaver** (after 5 minutes idle):
+**Screensaver** (optional, after 5 minutes idle; turn it on or off with `screensaver:` in `my_settings.yaml`):
 - An analog clock with big numerals.
 - Swipe up or down on the right edge to pick a color from a color wheel, or swipe left or right for photo mode.
 - Wakes on touch, a voice request, a timer alert, or a sharp change in the room's light level. You can add lights, buttons or motion sensors as wake triggers.
 
 **Hidden gestures on the Clock face:**
-- Hold the **top-left corner** for 3 seconds to start the screensaver.
+- Hold the **top-left corner** for 3 seconds to start the screensaver (when it's turned on).
 - Hold the **top-right corner** for 3 seconds to toggle a software **mic mute**, which shows a red badge. This avoids the hardware mic button, which can leave VACA deaf until the app restarts.
 
 ## Requirements

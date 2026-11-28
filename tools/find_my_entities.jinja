@@ -42,6 +42,7 @@ calendars:
 {%- set sat = sats[0] if sats else '' %}
 {%- set area = area_name(sat) if sat else none %}
 # The display is in area: {{ area or 'not assigned (assign it to a room to get light suggestions)' }}
+screensaver: true   # set false to turn the screensaver off
 wake_lights:
 {%- set lights = (area_entities(area) | select('match', 'light\.') | list) if area else [] %}
 {%- for l in lights %}

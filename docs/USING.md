@@ -34,7 +34,7 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 | Clock: weather pill | Tap | Jumps to Weather. |
 | Clock: timer capsule | Tap | Jumps to the Timer face. |
 | Timer face: a timer | Tap | Shows Pause, +1 min and Cancel for 6 seconds. |
-| Clock: top-left corner | Hold 3 seconds | Starts the screensaver. |
+| Clock: top-left corner | Hold 3 seconds | Starts the screensaver (if `screensaver: true`). |
 | Clock: top-right corner | Hold 3 seconds | Toggles the software mic mute (a red badge shows while muted). |
 | Screensaver: right edge | Swipe up or down | Color wheel, which follows your finger. Tap a color while the wheel is showing to jump to it. |
 | Screensaver: anywhere | Swipe left or right | Switches between color mode and photo mode. |

@@ -81,6 +81,7 @@ def fill(text, s):
         "__WEBHOOK_ID__": s["webhook_id"],
         "__CALENDARS__": json.dumps(cals),
         "__WAKE_MOTION__": json.dumps(list(s.get("wake_motion_sensors") or [])),
+        "__SAVER_ENABLED__": "true" if s.get("screensaver", True) else "false",
     }
     for k, v in rep.items():
         text = text.replace(k, v)
@@ -95,6 +96,8 @@ def build_package(s):
     autos = []
     for a in pkg["automation"]:
         if a.get("id", "").endswith("wake_on_lights"):
+            if not s.get("screensaver", True):
+                continue  # screensaver off - nothing to wake
             trig = []
             for t in a["triggers"]:
                 if t.get("entity_id") == "__WAKE_LIGHTS__" and lights:

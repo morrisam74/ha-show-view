@@ -28,6 +28,10 @@ calendars:
     color: "#80deea"
     icon: mdi:flag-variant
 
+# Analog-clock screensaver after 5 minutes idle (true/false).
+# When false, the wake_* settings below are ignored.
+screensaver: true
+
 # Lights that wake the screensaver when switched on/off (leave empty for none)
 wake_lights: []
 #  - light.kitchen

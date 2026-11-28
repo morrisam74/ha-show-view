@@ -55,7 +55,8 @@ You don't need to hunt through entity lists. A template does it for you.
    - `music_player`: the Echo's Music Assistant player. Other players are listed as comments.
    - `weather_entity`, `camera`: the first match comes first, with the alternatives as comments.
    - `calendars`: every calendar, commented out. Remove the `#` in front of the ones you want.
-   - `wake_lights` and `wake_motion_sensors`: suggested from the room the Echo is assigned to.
+   - `screensaver`: `true` for the analog-clock screensaver, `false` to leave it out.
+   - `wake_lights` and `wake_motion_sensors`: suggested from the room the Echo is assigned to. These only matter when the screensaver is on.
 4. Copy the output into a new file named **`my_settings.yaml`** in the root of this repository, next to `settings.example.yaml`.
 5. Read through it once:
    - Every `???` means something wasn't found. Go back to Part 1 for those.
@@ -178,7 +179,7 @@ Swipe to the far-left face on the Echo and tap a picture to use it.
 |---|---|
 | "Set a pasta timer for 2 minutes" | The Timer face appears. A capsule shows at the bottom of the Clock. At zero, the alert plays and **Stop** appears. |
 | "Play some jazz" | Music starts. The mini player appears and Now Playing fills in. |
-| Leave the Echo alone for 5 minutes | The screensaver clock appears. Swipe up or down on the right edge to change its color. |
+| Leave the Echo alone for 5 minutes (only with `screensaver: true`) | The screensaver clock appears. Swipe up or down on the right edge to change its color. |
 | Hold the top-right corner of the Clock for 3 seconds | "Microphone off" and a red badge. Hold it again to turn the mic back on. |
 | Share a recipe from your phone | Set up your iPhone or Android phone with [PHONE_SHARING.md](PHONE_SHARING.md), then share a recipe page. The Echo opens the recipe cover. |
 
