@@ -33,6 +33,17 @@ To put it near the top of the share list, scroll to the bottom of the share shee
 
 **Chrome on iPhone** also sends an App Store link along with the page. The automation ignores App Store, Play Store and "Get Chrome" links automatically.
 
+### Optional: read the recipe from Safari itself
+
+Some sites, Kroger for example, build their recipe pages inside your browser and turn away automated readers like Home Assistant. For those, let Safari read the recipe from the page you already have open, the same text you see on screen, and send it along:
+
+1. Open your **Show on Echo** shortcut. Tap **ⓘ** and make sure *Receive* includes **Safari web pages**.
+2. Add the action **Run JavaScript on Web Page** *above* **Get Contents of URL**, with its input set to **Shortcut Input**.
+3. Replace its script with the contents of [`tools/safari_recipe_reader.js`](../tools/safari_recipe_reader.js).
+4. In **Get Contents of URL**, add a second field: **Add new field → Text**, **Key** `payload`, **Value** = **JavaScript Result**.
+
+Run it from **Safari** with **Share → Show on Echo**. Safari is required, because the JavaScript step only runs on Safari pages; keep a copy of the original shortcut, without this step, for sharing from Chrome. On ordinary recipe sites both versions give the same result.
+
 ## On the Echo
 
 | Screen | What you can do |
@@ -54,7 +65,6 @@ Write either tag id to any NFC sticker using the Home Assistant app:
 The reader understands:
 - schema.org recipe data, which most big recipe sites use
 - common WordPress recipe plugins
-- Kroger-family store recipe pages (Kroger, Ralphs, Fred Meyer, King Soopers, Harris Teeter and more)
 - plain blog posts with "Ingredients" and "Instructions" headings
 
 If a page has none of these, the Echo offers **Web page**. Some sites block being shown inside another app; in that case keep the recipe on your phone.

@@ -455,124 +455,40 @@ def _page_image(page, url):
 
 
 @pyscript_compile
-def _kroger(page, url):
-    """Kroger-family stores render recipes in the browser from a JSON feed; read that feed."""
-    import re, json, urllib.request, urllib.error, gzip
-    from urllib.parse import urlparse
-    hosts = ("kroger.com", "ralphs.com", "fredmeyer.com", "kingsoopers.com", "frysfood.com", "smithsfoodanddrug.com",
-             "qfc.com", "harristeeter.com", "food4less.com", "foodsco.net", "dillons.com", "bakersplus.com",
-             "citymarket.com", "gerbes.com", "jaycfoods.com", "marianos.com", "metromarket.net", "pay-less.com",
-             "picknsave.com", "pickandsave.com")
-    cands = [url]
-    for pat in (r'<link[^>]+rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', r'<meta[^>]+property=["\']og:url["\'][^>]*content=["\']([^"\']+)'):
-        m = re.search(pat, page or "", re.I)
-        if m:
-            cands.insert(0, m.group(1))
-    m2 = re.search(r'https?://(?:www\.)?(' + "|".join(re.escape(h) for h in hosts) + r')/r/[^"\'\s<>]*?/(\d+)', page or "")
-    if m2:
-        cands.append(m2.group(0))
-    host = rid = None
-    for c in cands:
-        u = urlparse(c)
-        h = (u.hostname or "").replace("www.", "")
-        mm = re.search(r"/r/[^/]+/(\d+)", u.path or "")
-        if h in hosts and mm:
-            host, rid = h, mm.group(1)
-            break
-    if not rid:
-        return None
-    base = "https://www." + host
-    import http.cookiejar
-    UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    jar = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-    page_url = base + "/r/recipe/" + rid
-    import time
-    deadline = time.monotonic() + 40
-
-    def read_all(resp):
-        chunks = []
-        while True:
-            if time.monotonic() > deadline:
-                raise TimeoutError("the store took too long to answer")
-            part = resp.read(65536)
-            if not part:
-                return b"".join(chunks)
-            chunks.append(part)
-
-    try:  # a normal page visit first, so the store's bot protection sets its cookies
-        with opener.open(urllib.request.Request(page_url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-                         "Accept-Language": "en-US,en;q=0.9", "Accept-Encoding": "gzip"}), timeout=10) as r0:
-            read_all(r0)
+def _from_phone(payload, url):
+    """Recipe data collected by the phone's browser from the page the user has open
+    (iPhone Shortcut 'Run JavaScript on Web Page'). Returns (recipe or None, best image)."""
+    import json, re, html as htmlmod
+    try:
+        d = json.loads(payload) if isinstance(payload, str) else (payload or {})
     except Exception:
-        pass
+        return None, ""
+    if not isinstance(d, dict):
+        return None, ""
+    page_url = str(d.get("url") or url or "")
+    blocks = [b for b in (d.get("ld") or []) if isinstance(b, str)][:20]
+    recipe = None
+    if blocks:
+        fake = "".join('<script type="application/ld+json">' + b[:300000] + "</script>" for b in blocks)
+        recipe = _parse(fake, page_url)
 
-    def get(path):
-        req = urllib.request.Request(base + path, headers={
-            "User-Agent": UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9",
-            "Accept-Encoding": "gzip", "Referer": page_url, "Origin": base,
-            "Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Site": "same-origin"})
-        with opener.open(req, timeout=10) as r:
-            raw = read_all(r)
-            if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
-                raw = gzip.decompress(raw)
-        return json.loads(raw.decode("utf-8", "replace"))
+    def ok_img(u):
+        return isinstance(u, str) and u.startswith("http") and not re.search(r"logo|android-chrome|favicon|icon|\.svg", u, re.I)
 
-    data = None
-    for div in ("011", "701", "014", "620"):  # any store region works; the feed just requires one
-        try:
-            data = get("/atlas/v1/recipe/recipes/" + rid + "?projections=recipes.full&filter.division=" + div)
-            break
-        except urllib.error.HTTPError as err:
-            if err.code != 400:
-                raise
-    if data is None:
-        return None
-    rec = (((data.get("data") or {}).get("recipes") or {}).get("data") or {}).get("recipes") or {}
-    if not rec.get("title"):
-        return None
-    fr = {"1⁄2": "½", "1⁄4": "¼", "3⁄4": "¾", "1⁄3": "⅓", "2⁄3": "⅔", "1⁄8": "⅛", "3⁄8": "⅜", "5⁄8": "⅝", "7⁄8": "⅞"}
-
-    def clean(t):
-        t = " ".join(str(t or "").split())
-        for a, b in fr.items():
-            t = t.replace(a, b)
-        return t
-
-    def mins(n):
-        try:
-            n = int(n)
-        except Exception:
-            return ""
-        if n <= 0:
-            return ""
-        h, m = divmod(n, 60)
-        return ((f"{h} hr " if h else "") + (f"{m} min" if m else "")).strip()
-
-    ingredients = [clean(i.get("summary") or "") for i in (rec.get("ingredients") or []) if (i.get("summary") or "").strip()]
-    steps = [clean(s.get("task") or "") for s in sorted(rec.get("instructions") or [], key=lambda s: s.get("step") or 0) if (s.get("task") or "").strip()]
-    image = ""
-    iset = rec.get("imageSet") or ""
-    if iset:
-        try:
-            img = get("/atlas/v1/dynamic-experience/v1/amp-experiences/" + iset.replace("imageset/1.0.0/", "imageset/1.0.0/", 1))
-            imgs = (((img.get("data") or {}).get("amp") or {}).get("data") or {}).get("images") or []
-            pick = next((i for i in imgs if i.get("target") == "desktop"), imgs[0] if imgs else None)
-            if pick and pick.get("url"):
-                image = base + pick["url"]
-        except Exception:
-            pass
-    if not ingredients and not steps:
-        return None
-    return {"url": url, "title": clean(rec.get("title")), "image": image,
-            "yield": (f"{rec.get('servings')} servings" if rec.get("servings") else ""),
-            "prep": mins(rec.get("prepTimeInMinutes")), "cook": mins(rec.get("cookTimeInMinutes")),
-            "total": mins(rec.get("totalTimeInMinutes")) or clean(rec.get("totalTime") or ""),
-            "ingredients": ingredients[:80], "steps": steps[:60], "source": host}
+    image = next((u for u in (d.get("image2"), d.get("image")) if ok_img(u)), "")
+    if not recipe:
+        ing = [" ".join(str(x).split()) for x in (d.get("ingredients") or []) if str(x).strip()][:80]
+        steps = [" ".join(str(x).split()) for x in (d.get("steps") or []) if str(x).strip()][:60]
+        if len(ing) >= 2 or len(steps) >= 2:
+            host = re.sub(r"^www\.", "", re.sub(r"^https?://([^/]+).*$", r"\1", page_url))
+            title = re.split(r"\s+[|–—-]\s+", htmlmod.unescape(str(d.get("title") or "Recipe")))[0].strip()
+            recipe = {"url": page_url, "title": title or "Recipe", "image": "", "yield": "", "prep": "", "cook": "",
+                      "total": "", "ingredients": ing, "steps": steps, "source": host}
+    return recipe, image
 
 
 @service
-def echo_fetch_recipe(url=None):
+def echo_fetch_recipe(url=None, payload=None):
     """yaml
     name: Echo Show View - fetch recipe
     description: Fetch a recipe page and store its ingredients and steps in sensor.echo_show_view_recipe.
@@ -583,6 +499,11 @@ def echo_fetch_recipe(url=None):
         required: true
         selector:
           text:
+      payload:
+        description: Optional recipe data read from the page by the phone's browser (JSON text)
+        required: false
+        selector:
+          text:
     """
     if not url or not str(url).startswith("http"):
         state.set(SENSOR, "error", new_attributes={"url": url or "", "message": "No valid URL"})
@@ -591,17 +512,26 @@ def echo_fetch_recipe(url=None):
     recipe = None
     page = ""
     problem = ""
+    phone_image = ""
+    if payload:
+        try:
+            recipe, phone_image = task.executor(_from_phone, payload, url)
+        except Exception:
+            recipe = None
+        if recipe:
+            attrs = dict(recipe)
+            attrs["url"] = url
+            if phone_image and (not attrs.get("image") or not str(attrs.get("image")).startswith("http")):
+                attrs["image"] = phone_image
+            attrs["message"] = ""
+            state.set(SENSOR, "ok", new_attributes=attrs)
+            return
     try:
         page = task.executor(_download, url)
-        try:
-            recipe = task.executor(_kroger, page, url)
-        except Exception as err:
-            problem = f"The store blocked the recipe feed ({err})"
-        if not recipe:
-            recipe = task.executor(_parse, page, url)
+        recipe = task.executor(_parse, page, url)
         if not recipe:
             recipe = task.executor(_html_fallback, page, url)
-        if not recipe and not problem:
+        if not recipe:
             problem = "No recipe data on this page"
     except Exception as err:
         problem = f"The site blocked the request ({err})"
