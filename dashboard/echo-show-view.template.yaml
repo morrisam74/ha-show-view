@@ -843,8 +843,7 @@ views:
           } return ''; ]]]
         saver: |-
           [[[ if (!window.__echoSaver1 && /Echo Show/.test(navigator.userAgent)) { window.__echoSaver1 = 1;
-          const SAVER_ENABLED = __SAVER_ENABLED__; // set by screensaver: in my_settings.yaml
-const IDLE_MS = 5 * 60 * 1000;
+          const SAVER_ENABLED = __SAVER_ENABLED__; const IDLE_MS = 5 * 60 * 1000;
           const COLORS = ['#3f9b5e','#2e8b8b','#2f6fb5','#4b4fb0','#7a4cc2','#c2508f','#d24b4b','#e07a2e','#e8b931','#c9b48a','#8e9aa6','#1c1c1e'];
           const WAKERS = __WAKE_MOTION__; // motion sensors (binary_sensor ids) that wake the screensaver
           const hass = () => document.querySelector('home-assistant').hass;
