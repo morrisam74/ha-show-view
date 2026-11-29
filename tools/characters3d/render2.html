@@ -1,0 +1,40 @@
+<html><body style="margin:0;background:transparent"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.min.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {chars} from './chars.js'; import {anims} from './lib.js'; import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
+const Q = new URLSearchParams(location.search); const STYLE = Q.get('style') || 'toon'; const LINE = Q.has('line') ? +Q.get('line') : .006;
+const C = chars(THREE); const A = anims(THREE);
+const SZ = +(Q.get('sz') || 256); const cv = document.getElementById('c'); cv.width = SZ; cv.height = SZ;
+const r = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true}); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.setClearColor(0x000000, 0);
+const scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x7b8db8, 1.1));
+const sun = new THREE.DirectionalLight(0xfff4e6, 2.4); sun.position.set(2.5, 6, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 6; Object.assign(sun.shadow.camera, {left: -3, right: 3, top: 4, bottom: -1}); scene.add(sun);
+const rim = new THREE.DirectionalLight(0xcfe0ff, 1.2); rim.position.set(-4, 3, -4); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({opacity: .28})); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const cam = new THREE.PerspectiveCamera(22, 1, .1, 60);
+let cur = null;
+const g3 = (() => { const d = new Uint8Array([90, 170, 255]); const tx = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); tx.minFilter = tx.magFilter = THREE.NearestFilter; tx.needsUpdate = true; return tx; })();
+const cache = new Map();
+const toonify = (root) => root.traverse(o => { if (!o.isMesh || o.material.isShadowMaterial) return; const m = o.material; let k = cache.get(m);
+  if (!k) { const c = m.color.clone(); const hsl = {}; c.getHSL(hsl);
+    if (m.userData.unlit) k = new THREE.MeshBasicMaterial({color: c, transparent: m.transparent, opacity: m.opacity});
+    else k = new THREE.MeshToonMaterial({color: c, emissive: m.emissive ? m.emissive.clone() : 0x000000, gradientMap: g3, transparent: m.transparent, opacity: m.opacity});
+    k.userData.outlineParameters = {thickness: LINE, color: [0.13, 0.09, 0.08], alpha: 1, visible: !m.transparent && LINE > 0};
+    cache.set(m, k); }
+  o.material = k; });
+let fx = null;
+window.renderSheet = async (name, anim, frames, loop) => {
+  if (cur) scene.remove(cur.root); cur = C[name](); scene.add(cur.root);
+  if (STYLE === 'toon') toonify(cur.root);
+  const hh = cur.h; const d = (hh * .62) / Math.tan(22 * Math.PI / 360); cam.position.set(0, hh * .52 + .6, d); cam.lookAt(0, hh * .48, 0);
+  const sheet = document.createElement('canvas'); sheet.width = SZ * frames; sheet.height = SZ; const sx = sheet.getContext('2d');
+  for (let i = 0; i < frames; i++) { A.play(cur, anim, loop ? i / frames : i / (frames - 1)); (fx || r).render(scene, cam); sx.drawImage(cv, i * SZ, 0); }
+  return sheet.toDataURL('image/webp', .86);
+};
+if (STYLE === 'toon') { r.toneMapping = THREE.NoToneMapping; scene.environment = null; sun.intensity = 2.2; rim.intensity = 0; scene.children.filter(x => x.isHemisphereLight).forEach(h => { h.intensity = 1.6; h.groundColor.set(0xb8c0d8); }); if (LINE > 0) fx = new OutlineEffect(r, {defaultThickness: LINE, defaultColor: [0.13, 0.09, 0.08]}); }
+window.renderFrames = async (name, list) => { if (cur) scene.remove(cur.root); cur = C[name](); scene.add(cur.root); if (STYLE === 'toon') toonify(cur.root);
+  const hh = cur.h; const d = (hh * .62) / Math.tan(22 * Math.PI / 360); cam.position.set(0, hh * .52 + .6, d); cam.lookAt(0, hh * .48, 0);
+  const out = []; for (const [anim, t] of list) { A.play(cur, anim, t); (fx || r).render(scene, cam); out.push(cv.toDataURL('image/png')); } return out; };
+window.ready = true;
+</script></body></html>

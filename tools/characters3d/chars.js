@@ -1,0 +1,283 @@
+import {kit, anims} from './lib.js';
+export function chars(THREE) {
+  const K = kit(THREE); const {M, mesh, sph, cyl, cap, tor, box, lathe, extr, heartShape, starShape, WHITE, BLACK, PINK, INK, face, limbs, group} = K;
+  const C = {};
+  const mk = () => { const root = new THREE.Group(), body = new THREE.Group(); root.add(body); return {root, body}; };
+  C.clock = () => {
+    const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+    const RED = M('#e53935'), GOLD = M('#ffc93c');
+    const prof = []; const Rr = .86, D = .42, rr = .2; for (let i = 0; i <= 20; i++) { const a = -Math.PI / 2 + i * Math.PI / 20; prof.push(new THREE.Vector2(Rr - rr + Math.cos(a) * rr * 1.02, Math.sin(a) * D)); }
+    const caseG = new THREE.LatheGeometry([new THREE.Vector2(0, -D), ...prof, new THREE.Vector2(0, D)], 64);
+    body.add(mesh(caseG, RED, [0, 1.3, 0], null, [Math.PI / 2, 0, 0]));
+    body.add(mesh(cyl(.7, .7, .04, 64), M('#fffaf0'), [0, 1.3, D - .01], null, [Math.PI / 2, 0, 0]));
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; body.add(mesh(new THREE.BoxGeometry(.045, k % 3 ? .07 : .14, .02), INK, [Math.sin(a) * .6, 1.3 + Math.cos(a) * .6, D + .02], null, [0, 0, -a])); }
+    const hands = new THREE.Group(); hands.position.set(0, 1.3, D + .04); body.add(hands);
+    const hr = new THREE.Group(); hr.add(mesh(new THREE.BoxGeometry(.06, .36, .025), INK, [0, .16, 0])); const mn = new THREE.Group(); mn.add(mesh(new THREE.BoxGeometry(.04, .52, .025), INK, [0, .24, .015])); mn.rotation.z = -.95;
+    hands.add(hr, mn, mesh(sph(.05, 16), GOLD, [0, 0, .03]));
+    body.add(mesh(cyl(.3, .3, .08, 32), GOLD, [0, 1.3, -D - .02], null, [Math.PI / 2, 0, 0]));
+    [-1, 1].forEach(sd => { const bg = new THREE.Group(); bg.position.set(sd * .5, 2.0, 0); bg.rotation.z = -sd * .55; body.add(bg); bg.add(mesh(cyl(.035, .035, .18, 12), GOLD, [0, .02, 0]), mesh(sph(.26, 32), GOLD, [0, .2, 0], [1, .75, 1]), mesh(sph(.05, 12), GOLD, [0, .4, 0])); });
+    const hat = new THREE.Group(); hat.position.set(0, 2.18, 0); hat.rotation.z = .12; body.add(hat);
+    hat.add(mesh(new THREE.ConeGeometry(.27, .66, 40), M('#8e5cd6'), [0, .33, 0]));
+    [0, 1].forEach(k => hat.add(mesh(new THREE.TorusGeometry(.215 - k * .085, .03, 10, 40), M('#ffd54f'), [0, .16 + k * .2, 0], null, [Math.PI / 2, 0, 0])));
+    hat.add(mesh(sph(.1, 20), M('#ffd54f'), [0, .7, 0]));
+    const f = face({y: 1.14, zf: D + .06, gap: .2, er: .15}); body.add(f);
+    const P = limbs(body, {hipX: .3, hipY: .5, legLen: .48, shX: .88, shY: 1.15, armLen: .46});
+    return {root, body, parts: {hands, hr, mn, face: f, hat, ...P}, h: 2.95,
+      reset: ch => { ch.parts.hr.rotation.z = 0; ch.parts.mn.rotation.z = -.95; },
+      anims: {midnight: (ch, t, G) => { G.look(ch, 0); const P = ch.parts; const S = Math.sin, PI = Math.PI, ease = x => x * x * (3 - 2 * x); G.reset(ch);
+        if (t < .6) { const e = ease(t / .6); P.mn.rotation.z = -.95 + .95 * e - 2 * PI * 4 * e; P.hr.rotation.z = -2 * PI * e; ch.body.position.y = .02 * Math.abs(S(PI * 24 * t)); }
+        else { P.mn.rotation.z = 0; P.hr.rotation.z = 0; const k = (t - .6) / .4; ch.body.position.y = k > .45 ? .45 * S(PI * Math.min(1, (k - .45) / .55)) : 0; G.armsUp(ch, k > .45 ? S(PI * Math.min(1, (k - .45) / .55)) : 0); } }}};
+  };
+  C.turkey = () => {
+    const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+    const BR = M('#8b5a2b'), LBR = M('#c98b4f'), HEAD = M('#b98763');
+    body.add(mesh(sph(.72), BR, [0, 1.02, -.02], [1, .92, 1]), mesh(sph(.48), LBR, [0, .94, .4], [1, .92, .55]));
+    const cols = ['#c62828', '#ef6c00', '#f9a825', '#8d6e63', '#f9a825', '#ef6c00', '#c62828'];
+    const tail = new THREE.Group(); tail.position.set(0, 1.05, -.5); tail.rotation.x = -.18; body.add(tail);
+    cols.forEach((c, i) => { const a = (-78 + i * 26) * Math.PI / 180; const f = new THREE.Group(); f.rotation.z = -a; f.position.z = -Math.abs(i - 3) * .02; tail.add(f);
+      f.add(mesh(sph(.3, 28), M(c), [0, .9, 0], [.58, 1.55, .13])); });
+    const wl = mesh(sph(.34, 28), M('#6d4423'), [-.68, 1.0, .02], [.32, .78, .62]); wl.rotation.z = -.28; const wr = wl.clone(); wr.position.x = .68; wr.rotation.z = .28; body.add(wl, wr);
+    const head = new THREE.Group(); head.position.set(0, 1.78, .3); body.add(head);
+    head.add(mesh(cap(.17, .2, 20), HEAD, [0, -.25, -.05], null, [.3, 0, 0]), mesh(sph(.42), HEAD));
+    const f = face({y: .06, zf: .32, gap: .17, er: .145, R: .42, mouth: false}); head.add(f);
+    head.add(mesh(new THREE.ConeGeometry(.11, .3, 24), M('#ffb300', {}), [0, -.1, .52], null, [Math.PI / 2, 0, 0]));
+    head.add(mesh(cap(.06, .18, 12), M('#e53935'), [.11, -.3, .42], null, [0, 0, -.2]));
+    const hat = new THREE.Group(); hat.position.set(0, .36, -.02); hat.rotation.x = -.14; head.add(hat);
+    hat.add(mesh(cyl(.56, .56, .05, 48), M('#263238', {})), mesh(cyl(.3, .36, .58, 40), M('#37474f', {}), [0, .3, 0]), mesh(cyl(.365, .37, .13, 40), M('#1a2226'), [0, .1, 0]), mesh(new THREE.BoxGeometry(.15, .11, .03), M('#fdd835'), [0, .1, .37]));
+    const P = {};
+    [['l', -1], ['r', 1]].forEach(([k, sd]) => { const g = new THREE.Group(); g.position.set(sd * .26, .45, 0); const OR = M('#ff9800');
+      g.add(mesh(cap(.045, .32, 10), OR, [0, -.2, 0])); [-.55, 0, .55].forEach(a => { const t = mesh(cap(.035, .16, 8), OR, [Math.sin(a) * .1, -.4, Math.cos(a) * .1 + .02]); t.rotation.order = 'YXZ'; t.rotation.set(Math.PI / 2, a, 0); g.add(t); }); body.add(g); P['leg' + k] = g; });
+    return {root, body, parts: {head, tail, face: f, wl, wr, headY: 1.78, ...P}, h: 2.95,
+      anims: {gobble: (ch, t, G) => { G.reset(ch); const P = ch.parts, S = Math.sin, PI = Math.PI; const w = S(PI * 6 * t); P.head.rotation.x = -.3 * Math.abs(w); P.head.position.y = P.headY + .06 * w; ch.body.position.y = .03 * Math.abs(w); P.tail.scale.setScalar(1 + .05 * S(PI * 2 * t)); },
+        strut: (ch, t, G) => { G.reset(ch); const P = ch.parts, S = Math.sin, PI = Math.PI; const k = Math.min(1, S(PI * t) * 1.6); P.tail.scale.setScalar(1 + .25 * k); ch.root.rotation.y = .5 * S(2 * PI * t); ch.body.rotation.x = -.08 * k; }}};
+  };
+  const LEGS = (body, o = {}) => limbs(body, Object.assign({hipX: .26, hipY: .5, legLen: .48, shX: .6, shY: 1.1, armLen: .46}, o));
+  const S = Math.sin, PI = Math.PI;
+  // ---- New Year ----
+  C.popper = () => { const {root, body} = mk(); const Y = M('#fdd835'), RD = M('#e53935');
+    body.add(mesh(new THREE.ConeGeometry(.7, 1.6, 48), Y, [0, 1.3, 0]));
+    [.75, 1.15, 1.55].forEach(y => { const r = .7 * (1 - (y - .5) / 1.6); body.add(mesh(tor(r + .005, .045, PI * 2, 10, 48), RD, [0, y, 0], [1, 1, 1], [PI / 2, 0, 0])); });
+    body.add(mesh(tor(.7, .06, PI * 2, 10, 48), M('#ff8a65'), [0, .52, 0], null, [PI / 2, 0, 0]));
+    const tas = group(body, [0, 2.08, 0]); ['#ec407a', '#ab47bc', '#29b6f6', '#ec407a', '#66bb6a'].forEach((c, i) => { const a = (i - 2) * .38; const g = group(tas, null, [0, 0, a]); g.add(mesh(cap(.035, .32, 8), M(c), [0, .2, 0])); }); tas.add(mesh(sph(.08, 16), M('#ec407a')));
+    const f = face({y: 1.02, zf: .44, gap: .15, er: .13, R: .5}); body.add(f); f.rotation.x = -.2;
+    const P = LEGS(body, {shX: .47, shY: 1.0}); return {root, body, parts: {face: f, tas, ...P}, h: 2.95,
+      reset: ch => { ch.parts.tas.scale.setScalar(1); ch.parts.tas.rotation.y = 0; },
+      anims: {pop: (ch, t, A) => { A.reset(ch); const P = ch.parts; if (t < .45) { const k = A.ease(t / .45); ch.body.scale.set(1 + .08 * k, 1 - .12 * k, 1 + .08 * k); ch.body.rotation.z = .05 * S(PI * 30 * t) * k; }
+        else if (t < .75) { const k = (t - .45) / .3; ch.body.position.y = .45 * S(PI * k); P.tas.scale.setScalar(1 + .9 * S(PI * Math.min(1, k * 1.5))); P.tas.rotation.y = 6 * k; A.armsUp(ch, S(PI * k)); }
+        else { const e = A.ease((t - .75) / .25); ch.root.rotation.y = 2 * PI * e; A.armsUp(ch, .4 * S(PI * e)); } }}}; };
+  C.snowman = () => { const {root, body} = mk(); const SN = M('#f3f6fb');
+    body.add(mesh(sph(.52), SN, [0, .8, 0], [1, .95, 1]), mesh(sph(.37), SN, [0, 1.58, 0]));
+    [.95, .72].forEach(y => body.add(mesh(sph(.055, 16), M('#222'), [0, y, .5 - (.95 - y) * .1])));
+    body.add(mesh(tor(.3, .09, PI * 2, 12, 36), M('#e53935'), [0, 1.28, 0], [1, 1, .9], [PI / 2, 0, 0]), mesh(box(.16, .45, .08, .03), M('#e53935'), [.2, 1.05, .3], null, [0, 0, .25]));
+    const hat = group(body, [0, 1.9, 0], [0, 0, .1]); hat.add(mesh(cyl(.4, .4, .05, 40), M('#212121')), mesh(cyl(.25, .27, .45, 36), M('#212121'), [0, .24, 0]), mesh(cyl(.275, .275, .08, 36), M('#c62828'), [0, .07, 0]));
+    const head = group(body, [0, 1.58, 0]); head.add(mesh(new THREE.ConeGeometry(.06, .3, 20), M('#ff8f00'), [0, -.02, .48], null, [PI / 2, 0, 0]));
+    const f = face({y: 0.04, zf: .35, gap: .13, er: .1, R: .37, cheeks: true}); head.add(f); f.userData.mouth && (f.userData.mouth.position.y -= .03);
+    const P = limbs(body, {hipX: .22, hipY: .35, legLen: .33, legC: '#455a64', shX: .46, shY: 1.12, armLen: .55, armR: .03, armC: '#6d4c41', handR: .07});
+    return {root, body, parts: {face: f, head, hat, ...P}, h: 2.95}; };
+  // ---- Valentine's ----
+  C.heart = () => { const {root, body} = mk(); body.add(mesh(extr(heartShape(.6), .3, .3), M('#e53935'), [0, 1.3, 0]));
+    const f = face({y: 1.38, zf: .43, gap: .2, er: .15}); body.add(f); const P = LEGS(body, {hipX: .24, hipY: .55, legLen: .52, shX: .78, shY: 1.2}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.letter = () => { const {root, body} = mk(); body.add(mesh(box(1.45, 1.0, .42, .12), M('#fff4e0'), [0, 1.2, 0]));
+    [-1, 1].forEach(sd => { const L = Math.hypot(.72, .62); body.add(mesh(new THREE.BoxGeometry(L, .035, .02), M('#c9b89a'), [sd * .36, 1.39, .215], null, [0, 0, sd * Math.atan2(.62, .72)])); });
+    body.add(mesh(extr(heartShape(.13), .04, .02), M('#e53935'), [0, 1.03, .23]));
+    const f = face({y: 1.48, zf: .21, gap: .2, er: .12, mouth: false}); body.add(f);
+    const P = LEGS(body, {hipX: .3, hipY: .72, legLen: .7, shX: .74, shY: 1.15}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  // ---- St. Patrick's ----
+  C.shamrock = () => { const {root, body} = mk(); const G = M('#43a047'); [90, 210, 330].forEach(d => { const a = d * PI / 180; body.add(mesh(extr(heartShape(.33), .16, .16), G, [Math.cos(a) * .4, 1.32 + Math.sin(a) * .4, 0], null, [0, 0, a - PI / 2])); });
+    body.add(mesh(cap(.05, .5, 8), M('#2e7d32'), [.12, .78, -.05], null, [0, 0, .3]));
+    const f = face({y: 1.32, zf: .26, gap: .16, er: .13}); body.add(f); const P = LEGS(body, {hipX: .2, hipY: .78, legLen: .74, shX: .55, shY: 1.15, armLen: .42}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.potgold = () => { const {root, body} = mk(); const BL = M('#3b3b44');
+    body.add(mesh(lathe([[0, .48], [.42, .5], [.64, .62], [.73, .88], [.7, 1.14], [.6, 1.3], [.58, 1.32]]), BL));
+    body.add(mesh(tor(.6, .07, PI * 2, 12, 48), BL, [0, 1.33, 0], null, [PI / 2, 0, 0]), mesh(cyl(.58, .58, .04, 48), M('#f9a825'), [0, 1.33, 0]), mesh(sph(.5), M('#ffca28'), [0, 1.33, 0], [1, .42, 1]));
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .18 + (i % 3) * .12; body.add(mesh(cyl(.11, .11, .03, 24), M('#ffd54f'), [Math.cos(a) * r, 1.48 + (i % 2) * .04, Math.sin(a) * r * .8], null, [.5 + i * .3, i, .3])); }
+    const f = face({y: .92, zf: .72, gap: .19, er: .14, R: .72}); body.add(f); const P = LEGS(body, {hipX: .3, hipY: .55, legLen: .5, shX: .7, shY: 1.0}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.lephat = () => { const {root, body} = mk(); const G = M('#2e7d32');
+    body.add(mesh(cyl(.88, .88, .07, 56), G, [0, .64, 0]), mesh(cyl(.5, .56, 1.15, 48), G, [0, 1.25, 0]), mesh(cyl(.565, .57, .22, 48), M('#1b1b1b'), [0, .82, 0]));
+    body.add(mesh(box(.3, .22, .05, .02), M('#fdd835'), [0, .82, .57]), mesh(box(.16, .1, .06, .01), M('#1b1b1b'), [0, .82, .58]));
+    body.add(mesh(extr(heartShape(.07), .02, .01), M('#66bb6a'), [.36, 1.0, .44], null, [0, .6, 0]));
+    const f = face({y: 1.32, zf: .53, gap: .17, er: .14, R: .53}); body.add(f); const P = LEGS(body, {hipX: .25, hipY: .6, legLen: .55, shX: .55, shY: 1.15}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  // ---- Easter ----
+  C.bunny = () => { const {root, body} = mk(); const W = M('#f7f4f0'), PK = M('#f8bbd0');
+    body.add(mesh(sph(.52), W, [0, 1.0, 0], [1, 1.08, .95]), mesh(sph(.32), M('#ffffff'), [0, .95, .3], [1, 1.1, .5]), mesh(sph(.16, 20), W, [0, .82, -.5]));
+    const head = group(body, [0, 1.78, 0]); head.add(mesh(sph(.43), W));
+    [-1, 1].forEach(sd => { const e = group(head, [sd * .17, .35, -.05], [0, 0, -sd * .15]); e.add(mesh(cap(.11, .5, 16), W, [0, .32, 0], [1, 1, .6]), mesh(cap(.06, .4, 12), PK, [0, .32, .05], [1, 1, .4])); });
+    head.add(mesh(sph(.06, 16), M('#f06292'), [0, -.07, .43]));
+    const f = face({y: .05, zf: .4, gap: .15, er: .12, R: .43}); head.add(f);
+    const P = limbs(body, {hipX: .25, hipY: .55, legLen: .48, legC: '#f7f4f0', legR: .08, shoeC: '#f3e5e9', shX: .48, shY: 1.25, armLen: .38, armC: '#f7f4f0', armR: .06});
+    return {root, body, parts: {face: f, head, headY: 1.78, ...P}, h: 2.95}; };
+  C.basket = () => { const {root, body} = mk(); const T = M('#c8955a'), D = M('#9c6b3a');
+    body.add(mesh(lathe([[0, .52], [.5, .52], [.66, .62], [.74, .9], [.8, 1.25]]), T)); [.68, .9, 1.1].forEach(y => body.add(mesh(tor(.72 + (y - .7) * .2, .025, PI * 2, 8, 48), D, [0, y, 0], null, [PI / 2, 0, 0])));
+    body.add(mesh(tor(.8, .06, PI * 2, 10, 48), D, [0, 1.26, 0], null, [PI / 2, 0, 0]), mesh(tor(.72, .05, PI, 10, 40), D, [0, 1.26, 0]), mesh(cyl(.76, .76, .03, 48), M('#8bc34a'), [0, 1.22, 0]));
+    [['#fff176', -.32, .1], ['#f48fb1', .05, -.15], ['#b39ddb', .34, .12], ['#80deea', .08, .32], ['#ffcc80', -.25, -.3]].forEach(([c, x, z], i) => body.add(mesh(sph(.17, 24), M(c), [x, 1.36, z], [1, 1.3, 1], [.3 * (i - 2), 0, .2 * i])));
+    const f = face({y: .92, zf: .73, gap: .19, er: .14, R: .73}); body.add(f); const P = LEGS(body, {hipX: .28, hipY: .56, legLen: .52, shX: .76, shY: 1.0}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  // ---- Fourth of July ----
+  C.star = () => { const {root, body} = mk(); body.add(mesh(extr(starShape(.78, .38), .22, .22), M('#1e5bc6'), [0, 1.3, 0]));
+    const f = face({y: 1.34, zf: .36, gap: .17, er: .14}); body.add(f); const P = limbs(body, {hipX: .3, hipY: .62, legLen: .56}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.firecracker = () => { const {root, body} = mk(); const RD = M('#e53935'), WH = M('#fafafa');
+    body.add(mesh(cyl(.4, .4, 1.3, 48), RD, [0, 1.15, 0])); [.82, 1.45].forEach(y => body.add(mesh(cyl(.405, .405, .12, 48), WH, [0, y, 0])));
+    body.add(mesh(cyl(.41, .41, .16, 48), M('#1e5bc6'), [0, 1.76, 0]), mesh(cyl(.34, .38, .04, 48), M('#cfd8dc'), [0, 1.85, 0]));
+    const fuse = group(body, [0, 1.86, 0]); fuse.add(mesh(cap(.03, .28, 8), M('#4e342e'), [0, .16, 0], null, [0, 0, .25]));
+    const spark = group(fuse, [-.08, .34, 0]); spark.add(mesh(extr(starShape(.13, .06, 6), .03, .02), M('#ffd54f', {emissive: '#ffb300', emissiveIntensity: .6})));
+    const f = face({y: 1.15, zf: .4, gap: .15, er: .13, R: .4}); body.add(f); const P = LEGS(body, {hipX: .22, hipY: .52, legLen: .5, shX: .42, shY: 1.18});
+    return {root, body, parts: {face: f, fuse, spark, ...P}, h: 2.95, reset: ch => { ch.parts.fuse.scale.set(1, 1, 1); ch.parts.spark.scale.setScalar(1); ch.parts.spark.visible = true; },
+      anims: {fizz: (ch, t, A) => { A.reset(ch); const P = ch.parts; if (t < .6) { const k = t / .6; ch.body.rotation.z = .05 * S(PI * 36 * t); P.fuse.scale.y = 1 - .6 * k; P.spark.scale.setScalar(1 + .6 * Math.abs(S(PI * 14 * t))); P.spark.rotation.z = 10 * t; A.look(ch, .05 * S(PI * 8 * t)); }
+        else { P.spark.visible = false; P.fuse.scale.y = .4; const e = A.ease((t - .6) / .4); ch.root.rotation.y = 2 * PI * e; ch.body.position.y = .35 * S(PI * e); A.armsUp(ch, S(PI * e)); } }}}; };
+  // ---- shared bits ----
+  const flower = (col, r = .16, n = 5, ctr = '#fdd835') => { const g = new THREE.Group(); for (let i = 0; i < n; i++) { const a = i / n * PI * 2; g.add(mesh(sph(r * .62, 18), M(col), [Math.cos(a) * r * .7, Math.sin(a) * r * .7, 0], [1, .75, .35], [0, 0, a])); } g.add(mesh(sph(r * .38, 16), M(ctr), [0, 0, r * .12], [1, 1, .6])); return g; };
+  const leaf = (len = .3, w = .12, col = '#43a047') => mesh(sph(.5, 20), M(col), null, [w, len, w * .35]);
+  const steamG = (y) => { const g = group(null, [0, y, 0]); [-.18, .05, .25].forEach((x, i) => { const s = group(g, [x, 0, 0]); for (let k = 0; k < 8; k++) s.add(mesh(sph(.06 - k * .003, 12), M('#eceff1', {transparent: true, opacity: .8}), [.07 * S(k * .9 + i), k * .055, 0])); }); return g; };
+  const cloudG = () => { const g = new THREE.Group(); [[-.25, 0, .2], [0, .1, .26], [.25, 0, .2], [.05, -.06, .2]].forEach(([x, y, r]) => g.add(mesh(sph(r, 24), M('#eef3f8'), [x, y, 0]))); const drops = []; for (let i = 0; i < 6; i++) { const d = mesh(sph(.035, 10), M('#4fc3f7'), [-.3 + i * .12, -.2, 0], [1, 1.8, 1]); g.add(d); drops.push(d); } g.userData.drops = drops; return g; };
+  // a walking flower pot; top(group) builds the plant
+  const potChar = (topFn, potC = '#d9774a', rimC = '#c1653c') => { const {root, body} = mk();
+    body.add(mesh(lathe([[0, .52], [.4, .52], [.5, 1.12], [.5, 1.12]]), M(potC)), mesh(cyl(.56, .55, .18, 48), M(rimC), [0, 1.2, 0]), mesh(cyl(.5, .5, .03, 40), M('#5d4037'), [0, 1.28, 0]));
+    const top = group(body, [0, 1.28, 0]); topFn(top);
+    const f = face({y: .86, zf: .47, gap: .16, er: .13, R: .47}); body.add(f); f.rotation.x = .08;
+    const cloud = cloudG(); cloud.position.set(0, 2.85, .2); body.add(cloud); cloud.visible = false;
+    const P = limbs(body, {hipX: .22, hipY: .54, legLen: .5, shX: .48, shY: .95, armLen: .44});
+    return {root, body, parts: {face: f, top, cloud, ...P}, h: 2.95,
+      reset: ch => { ch.parts.top.scale.setScalar(1); ch.parts.cloud.visible = false; },
+      anims: {water: (ch, t, A) => { A.reset(ch); const P = ch.parts, c = P.cloud; const vis = t > .05 && t < .8; c.visible = vis; c.scale.setScalar(Math.min(1, (t - .05) / .1, (.8 - t) / .1));
+          c.userData.drops.forEach((d, i) => { const f = (t * 5 + i * .37) % 1; d.position.y = -.2 - f * .75; d.visible = t < .7; });
+          A.sit(ch, A.ease(Math.min(1, t / .15, (1 - t) / .12))); A.look(ch, 0); P.face.userData.eyes.forEach(e => e.userData.pupil.position.y = .02 * Math.min(1, t * 5));
+          if (t > .72) { const k = S(PI * (t - .72) / .28); A.armsUp(ch, k); P.top.scale.setScalar(1 + .15 * k); } },
+        bloom: (ch, t, A) => { A.reset(ch); const P = ch.parts; if (t < .45) { const k = t / .45; ch.body.scale.set(1 + .05 * k, 1 - .08 * k, 1); ch.body.rotation.z = .03 * S(PI * 30 * t) * k; P.top.scale.setScalar(1 - .1 * k); }
+          else { const k = (t - .45) / .55; const b = 1 + .45 * S(PI * Math.min(1, k * 1.3)) * (k < .77 ? 1 : 1); P.top.scale.setScalar(Math.max(1, b)); A.armsUp(ch, S(PI * k)); ch.body.position.y = .18 * Math.abs(S(PI * 2 * k)); } }}}; };
+  const P_ = {
+    tulip: (g) => { g.add(mesh(cap(.03, .7, 8), M('#2e7d32'), [0, .38, 0])); [-1, 1].forEach(sd => { const l = leaf(.36, .14); l.position.set(sd * .12, .3, 0); l.rotation.z = -sd * .45; g.add(l); });
+      const h = group(g, [0, .82, 0]); [0, 1, 2, 3].forEach(i => { const a = i * PI / 2 + .4; h.add(mesh(sph(.16, 20), M(i % 2 ? '#ec407a' : '#f06292'), [Math.cos(a) * .07, .05, Math.sin(a) * .07], [.7, 1.25, .7], [Math.sin(a) * .25, 0, -Math.cos(a) * .25])); }); },
+    rose: (g) => { g.add(mesh(cap(.03, .7, 8), M('#2e7d32'), [0, .38, 0])); [-1, 1].forEach(sd => { const l = leaf(.2, .12); l.position.set(sd * .12, .4 - sd * .08, 0); l.rotation.z = -sd * .9; g.add(l); });
+      const h = group(g, [0, .86, 0]); h.add(mesh(sph(.13, 24), M('#c62828'))); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; h.add(mesh(sph(.13, 20), M(i % 2 ? '#e53935' : '#d32f2f'), [Math.cos(a) * .1, -.03, Math.sin(a) * .1], [.9, .8, .5], [0, -a, .3])); } },
+    poppy: (g) => { [[-.2, .55, -.3], [.05, .7, .1], [.25, .5, .35]].forEach(([x, h, a]) => { g.add(mesh(cap(.022, h, 8), M('#558b2f'), [x * .5, h / 2, 0], null, [0, 0, -a * .5])); const fl = flower('#e53935', .17, 5, '#212121'); fl.position.set(x + Math.sin(a * .5) * .2 * -1 + x * .2, h + .05, .05); fl.rotation.x = -.35; g.add(fl); }); },
+    violet: (g) => { for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; const l = mesh(sph(.16, 18), M('#388e3c'), [Math.cos(a) * .28, .08, Math.sin(a) * .28], [1, .4, 1.2], [0, -a, .3]); g.add(l); }
+      [[0, .3, .05], [-.2, .24, .12], [.2, .25, .1], [.05, .22, -.18]].forEach(([x, y, z]) => { const f = flower('#8e24aa', .11, 5, '#fdd835'); f.position.set(x, y, z); f.rotation.x = -.6; g.add(f); }); },
+    orchid: (g) => { [-1, 1].forEach(sd => { const l = leaf(.4, .16, '#2e7d32'); l.position.set(sd * .18, .1, .05); l.rotation.set(-.2, 0, -sd * 1.2); g.add(l); });
+      const stem = group(g, [0, 0, 0]); for (let i = 0; i < 6; i++) stem.add(mesh(cap(.02, .14, 6), M('#6d4c41'), [.02 * i * i * .4, .1 + i * .13, 0], null, [0, 0, -.1 * i]));
+      [[.08, .55], [.18, .72], [.32, .85], [.48, .9]].forEach(([x, y], i) => { const f = flower(i % 2 ? '#f8bbd0' : '#f48fb1', .13, 5, '#ad1457'); f.position.set(x, y, .06); f.rotation.x = -.2; g.add(f); }); },
+    spider: (g) => { for (let i = 0; i < 9; i++) { const a = (i - 4) * .32; const l = group(g, [0, .05, 0], [0, i * 2.4, 0]); l.rotation.z = .25 + (i % 3) * .3; l.rotation.order = 'YZX'; l.add(mesh(cap(.04, .45, 8), M(i % 2 ? '#7cb342' : '#9ccc65'), [0, .3, 0], [1.6, 1, .5])); } },
+    cactus: (g) => { const G = M('#43a047'); g.add(mesh(cap(.2, .55, 20), G, [0, .45, 0])); [[-1, .45, .3], [1, .35, .25]].forEach(([sd, y, l]) => { const a = group(g, [sd * .2, y, 0]); a.add(mesh(cap(.09, .12, 12), G, [sd * .1, 0, 0], null, [0, 0, PI / 2]), mesh(cap(.09, l, 12), G, [sd * .2, l / 2, 0])); });
+      const f = flower('#ec407a', .12, 6, '#fff176'); f.position.set(0, .9, .02); g.add(f); },
+  };
+  Object.keys(P_).forEach(k => { C['plant_' + k] = () => potChar(P_[k], k === 'rose' || k === 'tulip' ? '#f48fb1' : k === 'poppy' ? '#9e9e9e' : '#d9774a', k === 'rose' || k === 'tulip' ? '#ec407a' : k === 'poppy' ? '#757575' : '#c1653c'); });
+  // ---- Mother's Day ----
+  C.bouquet = () => { const {root, body} = mk(); body.add(mesh(new THREE.ConeGeometry(.6, 1.25, 40, 1, true), M('#f8bbd0', {side: THREE.DoubleSide}), [0, 1.18, 0], null, [PI, 0, 0]));
+    const bow = group(body, [0, .78, .25]); bow.add(mesh(sph(.07, 14), M('#e91e63')), mesh(sph(.12, 16), M('#e91e63'), [-.13, 0, 0], [1, .6, .5]), mesh(sph(.12, 16), M('#e91e63'), [.13, 0, 0], [1, .6, .5]));
+    const top = group(body, [0, 1.8, 0]); for (let i = 0; i < 6; i++) { const l = leaf(.22, .12); const a = i / 6 * PI * 2; l.position.set(Math.cos(a) * .4, 0, Math.sin(a) * .4); l.rotation.set(Math.sin(a) * .8, 0, -Math.cos(a) * .8); top.add(l); }
+    [['#fdd835', 0, .2, .15], ['#ab47bc', -.28, .1, .12], ['#f06292', .28, .1, .12], ['#fdd835', -.15, .12, -.25], ['#ab47bc', .18, .15, -.2], ['#f06292', 0, .05, .38], ['#fdd835', -.36, .02, .3], ['#ab47bc', .38, .02, .3]].forEach(([c, x, y, z]) => { const f = flower(c, .15, 5, c === '#fdd835' ? '#ff8f00' : '#fff59d'); f.position.set(x, y, z); f.lookAt(x * 3, 2, z * 3 + 2); top.add(f); });
+    const f = face({y: 1.32, zf: .35, gap: .14, er: .12, R: .38}); body.add(f); f.rotation.x = .2;
+    const P = LEGS(body, {hipX: .12, hipY: .62, legLen: .6, shX: .4, shY: 1.25, armLen: .44}); return {root, body, parts: {face: f, top, ...P}, h: 2.95}; };
+  C.teacup = () => { const {root, body} = mk(); const W = M('#fbfbfd', {side: THREE.DoubleSide});
+    body.add(mesh(cyl(.85, .7, .07, 56), M('#bbdefb'), [0, .6, 0]), mesh(lathe([[0, .64], [.3, .64], [.56, .8], [.7, 1.1], [.74, 1.4]], 56), W), mesh(cyl(.7, .7, .02, 48), M('#8d5524'), [0, 1.3, 0]));
+    body.add(mesh(tor(.74, .03, PI * 2, 8, 56), M('#64b5f6'), [0, 1.4, 0], null, [PI / 2, 0, 0]), mesh(tor(.705, .035, PI * 2, 8, 56), M('#1e88e5'), [0, 1.18, 0], null, [PI / 2, 0, 0]), mesh(tor(.2, .05, PI * 1.4, 10, 24), W, [.74, 1.05, 0], null, [0, 0, -PI * .7]));
+    const steam = steamG(1.5); body.add(steam); const f = face({y: .98, zf: .66, gap: .17, er: .13, R: .66}); body.add(f);
+    const P = LEGS(body, {hipX: .24, hipY: .58, legLen: .55, shX: .64, shY: 1.0}); return mugAnims({root, body, parts: {face: f, steam, ...P}, h: 2.95}); };
+  const mugAnims = (ch) => Object.assign(ch, {reset: c => { c.parts.steam.scale.setScalar(1); c.parts.steam.position.y = c.parts.steam.userData.y0 ?? (c.parts.steam.userData.y0 = c.parts.steam.position.y); },
+    anims: {sip: (c, t, A) => { A.reset(c); const k = Math.min(1, S(PI * t) * 2); c.body.rotation.x = -.22 * k; c.body.position.y = .04 * S(PI * 6 * t) * k; c.parts.steam.scale.setScalar(1 + .5 * k); c.parts.steam.position.y += .15 * ((t * 3) % 1); A.armsUp(c, .5 * k, .1 * S(PI * 6 * t)); }}});
+  C.gift = () => { const {root, body} = mk(); const PKc = M('#f48fb1'), Y = M('#fdd835');
+    body.add(mesh(box(1.1, .9, 1.0, .06), PKc, [0, 1.0, 0]), mesh(box(.2, .92, 1.02, .02), Y, [0, 1.0, 0]), mesh(box(1.12, .92, .2, .02), Y, [0, 1.0, 0]));
+    const lid = group(body, [0, 1.48, 0]); lid.add(mesh(box(1.2, .22, 1.1, .05), PKc), mesh(box(.21, .24, 1.12, .02), Y), mesh(box(1.22, .24, .21, .02), Y));
+    [-1, 1].forEach(sd => lid.add(mesh(tor(.15, .05, PI * 2, 10, 24), Y, [sd * .16, .25, 0], [1, .8, 1], [0, 0, sd * .5]))); lid.add(mesh(sph(.08, 16), Y, [0, .2, 0]));
+    const f = face({y: .95, zf: .52, gap: .25, er: .13}); body.add(f); f.position.x = 0;
+    const P = LEGS(body, {hipX: .28, hipY: .56, legLen: .52, shX: .6, shY: 1.08}); return {root, body, parts: {face: f, lid, ...P}, h: 2.95, reset: ch => { ch.parts.lid.position.set(0, 1.48, 0); ch.parts.lid.rotation.set(0, 0, 0); },
+      anims: {open: (ch, t, A) => { A.reset(ch); const P = ch.parts; if (t < .3) { const k = t / .3; ch.body.scale.set(1 + .05 * k, 1 - .07 * k, 1); ch.body.rotation.z = .04 * S(PI * 26 * t); }
+        else { const k = Math.min(1, (t - .3) / .25), back = t > .8 ? A.ease((t - .8) / .2) : 0; const u = k * (1 - back); P.lid.position.y = 1.48 + .75 * S(PI / 2 * u) ; P.lid.position.x = .25 * u; P.lid.rotation.z = -.5 * u; A.armsUp(ch, u); ch.body.position.y = .12 * Math.abs(S(PI * 4 * t)) * u; } }}}; };
+  // ---- Memorial Day ----
+  C.drum = () => { const {root, body} = mk(); const RD = M('#d32f2f'), GD = M('#fbc02d'), WH = M('#f5f5f5');
+    body.add(mesh(cyl(.62, .62, .8, 56), RD, [0, 1.05, 0]), mesh(cyl(.6, .6, .03, 56), WH, [0, 1.46, 0])); [.65, 1.45].forEach(y => body.add(mesh(tor(.63, .045, PI * 2, 10, 56), GD, [0, y, 0], null, [PI / 2, 0, 0])));
+    for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2, sd = i % 2 ? 1 : -1; const m = mesh(cyl(.018, .018, .86, 6), WH, [Math.sin(a) * .63, 1.05, Math.cos(a) * .63], null, [0, a, sd * .45]); body.add(m); }
+    const f = face({y: 1.08, zf: .64, gap: .18, er: .13, R: .64}); body.add(f);
+    const P = LEGS(body, {hipX: .26, hipY: .62, legLen: .58, shX: .66, shY: 1.3, armLen: .42});
+    const sticks = []; ['arml', 'armr'].forEach(k => { const s = mesh(cap(.025, .5, 8), M('#bcaaa4'), [0, -P.arml.userData.len - .05, .25], null, [PI / 2 - .3, 0, 0]); s.add(mesh(sph(.045, 10), M('#d7ccc8'), [0, .28, 0])); P[k].add(s); sticks.push(s); });
+    return {root, body, parts: {face: f, ...P}, h: 2.95,
+      anims: {drum: (ch, t, A) => { A.reset(ch); const P = ch.parts; const w = S(PI * 16 * t); P.arml.rotation.set(-1.0 + .4 * w, 0, -.35); P.armr.rotation.set(-1.0 - .4 * w, 0, .35); ch.body.position.y = .05 * Math.abs(S(PI * 8 * t)); A.look(ch, .03 * S(PI * 4 * t)); }}}; };
+  // ---- Father's Day ----
+  C.tie = () => { const {root, body} = mk(); const NV = M('#283593'), Y = M('#fdd835');
+    const sh = new THREE.Shape(); sh.moveTo(-.13, .55); sh.lineTo(.13, .55); sh.lineTo(.36, -.55); sh.lineTo(0, -.85); sh.lineTo(-.36, -.55); sh.closePath();
+    const blade = mesh(extr(sh, .12, .12), NV, [0, 1.25, 0]); body.add(blade); body.add(mesh(box(.42, .3, .32, .08), NV, [0, 1.95, 0]));
+    [-1, 1].forEach(sd => body.add(mesh(box(.42, .28, .08, .03), M('#fafafa'), [sd * .27, 2.05, .02], null, [0, 0, -sd * .7])));
+    [[-.1, 1.5], [.12, 1.3], [-.15, 1.05], [.15, .85], [0, .65]].forEach(([x, y]) => body.add(mesh(sph(.05, 12), Y, [x, y, .25], [1, 1, .4])));
+    const f = face({y: 1.28, zf: .25, gap: .14, er: .12}); body.add(f); const P = LEGS(body, {hipX: .15, hipY: .55, legLen: .52, shX: .3, shY: 1.55, armLen: .45}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.mug = () => { const {root, body} = mk(); const T = M('#26a69a');
+    body.add(mesh(cyl(.55, .52, 1.0, 48), T, [0, 1.05, 0]), mesh(cyl(.5, .5, .02, 40), M('#4e342e'), [0, 1.53, 0]), mesh(tor(.53, .04, PI * 2, 8, 48), T, [0, 1.55, 0], null, [PI / 2, 0, 0]), mesh(tor(.26, .07, PI * 1.3, 12, 24), T, [.56, 1.08, 0], null, [0, 0, -PI * .65]));
+    body.add(mesh(extr(heartShape(.09), .03, .02), M('#ef5350'), [0, .78, .55]));
+    const steam = steamG(1.68); body.add(steam); const f = face({y: 1.12, zf: .55, gap: .17, er: .13, R: .55}); body.add(f);
+    const P = LEGS(body, {hipX: .24, hipY: .58, legLen: .55, shX: .55, shY: 1.15}); P.armr.visible = false; return mugAnims({root, body, parts: {face: f, steam, ...P}, h: 2.95}); };
+  C.grill = () => { const {root, body} = mk(); const BK = M('#37383f'), DK = M('#202126');
+    body.add(mesh(new THREE.SphereGeometry(.62, 48, 24, 0, PI * 2, PI / 2, PI / 2), BK, [0, 1.15, 0]), mesh(tor(.62, .04, PI * 2, 8, 48), DK, [0, 1.15, 0], null, [PI / 2, 0, 0]));
+    const lid = group(body, [0, 1.15, 0]); lid.add(mesh(new THREE.SphereGeometry(.63, 48, 24, 0, PI * 2, 0, PI / 2), BK), mesh(cyl(.05, .05, .1, 12), M('#9e9e9e'), [0, .66, 0]), mesh(box(.3, .08, .1, .03), M('#795548'), [0, .74, 0]));
+    const smoke = group(body, [0, 1.9, 0]); for (let i = 0; i < 5; i++) smoke.add(mesh(sph(.09 + i * .015, 14), M('#cfd8dc', {transparent: true, opacity: .8}), [S(i * 1.7) * .15, i * .13, 0]));
+    const f = face({y: .92, zf: .6, gap: .17, er: .13, R: .6}); body.add(f); f.rotation.x = .25;
+    const P = LEGS(body, {hipX: .26, hipY: .6, legLen: .56, shX: .62, shY: 1.0}); return {root, body, parts: {face: f, lid, smoke, ...P}, h: 2.95,
+      reset: ch => { ch.parts.lid.rotation.set(0, 0, 0); ch.parts.lid.position.set(0, 1.15, 0); ch.parts.smoke.visible = false; },
+      anims: {sizzle: (ch, t, A) => { A.reset(ch); const P = ch.parts; const k = Math.min(1, S(PI * t) * 2.2); P.lid.position.set(0, 1.15 + .15 * k, -.15 * k); P.lid.rotation.x = -.7 * k; P.smoke.visible = k > .3; P.smoke.position.y = 1.7 + .5 * ((t * 3) % 1); P.smoke.scale.setScalar(.6 + .6 * ((t * 3) % 1)); A.armsUp(ch, .6 * k, .15 * S(PI * 10 * t)); ch.body.position.y = .06 * Math.abs(S(PI * 8 * t)) * k; }}}; };
+  C.toolbox = () => { const {root, body} = mk(); const RD = M('#e53935');
+    body.add(mesh(box(1.3, .72, .7, .06), RD, [0, .98, 0]), mesh(box(1.34, .16, .74, .04), M('#c62828'), [0, 1.36, 0]), mesh(tor(.28, .05, PI, 8, 24), M('#424242'), [0, 1.44, 0]));
+    const wr = group(body, [-.35, 1.45, 0], [0, 0, .35]); wr.add(mesh(cap(.04, .45, 8), M('#9e9e9e'), [0, .25, 0]), mesh(tor(.08, .035, PI * 1.5, 8, 16), M('#9e9e9e'), [0, .55, 0]));
+    const sd = group(body, [.38, 1.45, 0], [0, 0, -.25]); sd.add(mesh(cyl(.06, .07, .25, 16), M('#fbc02d'), [0, .33, 0]), mesh(cyl(.02, .02, .25, 8), M('#bdbdbd'), [0, .12, 0]));
+    body.add(mesh(box(.14, .1, .06, .02), M('#bdbdbd'), [0, 1.3, .38]));
+    const f = face({y: .96, zf: .36, gap: .2, er: .13}); body.add(f);
+    const P = LEGS(body, {hipX: .3, hipY: .64, legLen: .6, shX: .68, shY: 1.05});
+    const ham = group(P.armr, [0, -P.armr.userData.len - .05, .05], [PI / 2, 0, 0]); ham.add(mesh(cyl(.03, .03, .45, 8), M('#8d6e63'), [0, .2, 0]), mesh(box(.28, .1, .1, .02), M('#757575'), [0, .44, 0])); ham.visible = false;
+    return {root, body, parts: {face: f, ham, ...P}, h: 2.95, reset: ch => { ch.parts.ham.visible = false; },
+      anims: {fix: (ch, t, A) => { A.reset(ch); const P = ch.parts; P.ham.visible = true; const w = Math.abs(S(PI * 8 * t)); P.armr.rotation.set(-1.9 + 1.0 * w, 0, .25); ch.body.position.y = .03 * w; ch.body.rotation.z = .03 * w; if (t > .85) { P.ham.visible = false; } }}}; };
+  // ---- Labor Day ----
+  C.hardhat = () => { const {root, body} = mk(); const Y = M('#fbc02d');
+    body.add(mesh(sph(.55), M('#f2c79b'), [0, 1.25, 0], [1, .95, .95]));
+    const hat = group(body, [0, 1.42, 0], [-.05, 0, 0]); hat.add(mesh(new THREE.SphereGeometry(.6, 48, 24, 0, PI * 2, 0, PI / 2), Y), mesh(cyl(.72, .74, .05, 48), Y, [0, 0, .08], [1, 1, 1.12]), mesh(box(.14, .2, 1.0, .06), M('#f9a825'), [0, .52, 0]));
+    const f = face({y: 1.15, zf: .52, gap: .17, er: .14, R: .55}); body.add(f);
+    const P = LEGS(body, {hipX: .22, hipY: .78, legLen: .74, shX: .5, shY: 1.08, armLen: .42}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.lunchbox = () => { const {root, body} = mk(); const B = M('#1e88e5');
+    body.add(mesh(box(1.2, .72, .62, .08), B, [0, .98, 0]), mesh(new THREE.CylinderGeometry(.31, .31, 1.18, 40, 1, false, 0, PI), M('#42a5f5'), [0, 1.33, 0], [1, .9, 1], [0, 0, PI / 2]));
+    body.add(mesh(tor(.22, .045, PI, 8, 24), M('#424242'), [0, 1.62, 0])); [-1, 1].forEach(sd => body.add(mesh(box(.1, .16, .06, .02), M('#cfd8dc'), [sd * .4, 1.3, .32])));
+    const f = face({y: .96, zf: .32, gap: .18, er: .13}); body.add(f); const P = LEGS(body, {hipX: .3, hipY: .64, legLen: .6, shX: .64, shY: 1.05}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.sun = () => { const {root, body} = mk(); body.add(mesh(sph(.55), M('#fdd835'), [0, 1.42, 0]));
+    const rays = group(body, [0, 1.42, 0]); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; rays.add(mesh(new THREE.ConeGeometry(.1, .3, 16), M(i % 2 ? '#ffb300' : '#ffca28'), [Math.cos(a) * .7, Math.sin(a) * .7, 0], [1, 1, .6], [0, 0, a - PI / 2])); }
+    const gl = group(body, [0, 1.5, .5]); [-1, 1].forEach(sd => gl.add(mesh(box(.3, .2, .06, .05), M('#111'), [sd * .17, 0, 0]))); gl.add(mesh(box(.12, .04, .04, .01), M('#111'), [0, .05, 0]));
+    const f = face({y: 1.42, zf: .52, gap: .17, er: .13, R: .55, eyes: false, brows: false}); body.add(f);
+    const P = LEGS(body, {hipX: .22, hipY: .9, legLen: .86, shX: .6, shY: 1.25, armLen: .42}); return {root, body, parts: {face: f, rays, ...P}, h: 2.95, reset: ch => { ch.parts.rays.rotation.z = 0; ch.parts.rays.scale.setScalar(1); },
+      anims: {shine: (ch, t, A) => { A.reset(ch); const k = Math.min(1, S(PI * t) * 2); ch.parts.rays.rotation.z = -PI / 6 * 2 * t; ch.parts.rays.scale.setScalar(1 + .25 * k * Math.abs(S(PI * 4 * t))); A.armsUp(ch, k, .2 * S(PI * 8 * t)); ch.body.position.y = .15 * Math.abs(S(PI * 3 * t)) * k; }}}; };
+  // ---- Halloween / Thanksgiving ----
+  const pumpkinBody = (body, y, carve) => { const OR = M('#fb8c00'); body.add(mesh(sph(.5), OR, [0, y, 0], [1, .82, 1])); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; body.add(mesh(sph(.3, 28), i % 2 ? OR : M('#f57c00'), [Math.sin(a) * .42, y, Math.cos(a) * .42], [1, 1.3, .9], [0, a, 0])); }
+    body.add(mesh(cyl(.06, .09, .25, 12), M('#558b2f'), [0, y + .52, 0], null, [0, 0, .25])); };
+  C.jack = () => { const {root, body} = mk(); const y = 1.2; pumpkinBody(body, y);
+    const CV = M('#3e2723', {emissive: '#000000'}); const tri = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(0, h / 2); s.closePath(); return s; };
+    const faceG = group(body, [0, y, .68]); const carved = [];
+    [-1, 1].forEach(sd => { const e = mesh(extr(tri(.26, .24), .03, .015), CV, [sd * .2, .12, 0], null, [-.15, sd * .3, 0]); faceG.add(e); carved.push(e); });
+    const n = mesh(extr(tri(.12, .1), .03, .015), CV, [0, -.02, .03]); faceG.add(n); carved.push(n);
+    const ms = new THREE.Shape(); ms.moveTo(-.33, .02); [[-.22, -.08], [-.16, 0], [-.08, -.1], [0, -.02], [.08, -.1], [.16, 0], [.22, -.08], [.33, .02], [.22, -.2], [-.22, -.2]].forEach(([a, b]) => ms.lineTo(a, b)); ms.closePath();
+    const mo = mesh(extr(ms, .03, .015), CV, [0, -.18, -.02], null, [.2, 0, 0]); faceG.add(mo); carved.push(mo);
+    const P = LEGS(body, {hipX: .25, hipY: .65, legLen: .6, shX: .78, shY: 1.15}); return {root, body, parts: {carved, ...P}, h: 2.95,
+      reset: ch => ch.parts.carved.forEach(m => { m.material.color.set('#3e2723'); m.material.emissive.set('#000000'); }),
+      anims: {glow: (ch, t, A) => { A.reset(ch); const k = Math.min(1, S(PI * t) * 2.5) * (.75 + .25 * S(PI * 14 * t)); ch.parts.carved.forEach(m => { m.material.color.set('#ffd54f'); m.material.emissive.setRGB(1 * k, .6 * k, .1 * k); m.material.color.lerpColors(new THREE.Color('#3e2723'), new THREE.Color('#ffe082'), k); });
+        ch.body.position.y = t < .3 ? .25 * S(PI * t / .3) : 0; A.armsUp(ch, .5 * Math.min(1, S(PI * t) * 2), .2 * S(PI * 8 * t)); }}}; };
+  C.pumpkin = () => { const {root, body} = mk(); const y = 1.2; pumpkinBody(body, y); const l = leaf(.18, .16, '#689f38'); l.position.set(.15, y + .55, 0); l.rotation.z = -1.1; body.add(l);
+    const f = face({y: y, zf: .68, gap: .18, er: .14, R: .7}); body.add(f); const P = LEGS(body, {hipX: .25, hipY: .65, legLen: .6, shX: .78, shY: 1.15}); return {root, body, parts: {face: f, ...P}, h: 2.95}; };
+  C.scarecrow = () => { const {root, body} = mk(); const RD = M('#c62828'), ST = M('#f2c94c');
+    body.add(mesh(cyl(.36, .42, .9, 32), RD, [0, 1.2, 0])); for (let i = 0; i < 3; i++) body.add(mesh(cyl(.37 + i * .02, .37 + i * .02, .04, 32), M('#7f1d1d'), [0, .9 + i * .25, 0]));
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; body.add(mesh(new THREE.BoxGeometry(.04, .9, .04), M('#7f1d1d'), [Math.sin(a) * .39, 1.2, Math.cos(a) * .39], null, [0, a, 0])); }
+    body.add(mesh(cyl(.43, .43, .1, 32), M('#8d6e63'), [0, .78, 0]));
+    for (let i = 0; i < 7; i++) body.add(mesh(new THREE.ConeGeometry(.04, .2, 6), ST, [-.15 + i * .05, 1.66, .2 - Math.abs(i - 3) * .03]));
+    const head = group(body, [0, 1.92, 0]); head.add(mesh(sph(.36), M('#d7b98e')));
+    const hat = group(head, [0, .26, 0], [-.1, 0, .12]); hat.add(mesh(cyl(.6, .6, .04, 40), M('#8d6e63')), mesh(cyl(.26, .32, .32, 32), M('#795548'), [0, .17, 0]), mesh(cyl(.325, .325, .06, 32), M('#4e342e'), [0, .05, 0]));
+    const f = face({y: -.04, zf: .35, gap: .13, er: .11, R: .36}); head.add(f);
+    const P = limbs(body, {hipX: .18, hipY: .78, legLen: .74, legR: .08, legC: '#1e5bb8', shoeC: '#5d4037', shX: .4, shY: 1.55, armLen: .62, armR: .07, armC: '#c62828', handC: '#f2c94c', handR: .11, armA: 1.35});
+    return {root, body, parts: {face: f, head, headY: 1.92, ...P}, h: 2.95}; };
+  // ---- Christmas ----
+  C.tree = () => { const {root, body} = mk(); const G = M('#2e7d32');
+    [[.82, .8, .95], [.64, .7, 1.42], [.46, .6, 1.85]].forEach(([r, h, y]) => body.add(mesh(new THREE.ConeGeometry(r, h, 40), G, [0, y, 0])));
+    body.add(mesh(cyl(.13, .15, .2, 16), M('#6d4c41'), [0, .52, 0]));
+    const star = mesh(extr(starShape(.2, .09), .05, .04), M('#fdd835', {emissive: '#ffb300', emissiveIntensity: .2}), [0, 2.25, 0]); body.add(star);
+    const orn = [], extra = []; const cols = ['#e53935', '#fdd835', '#1e88e5', '#ab47bc', '#fb8c00'];
+    const onCone = ([r, h, y], a, f, list, i) => { const yy = y - h / 2 + h * f, rr = r * (1 - f) + .03; const m = mesh(sph(.07, 16), M(cols[i % 5], {emissive: '#000000'}), [Math.sin(a) * rr, yy, Math.cos(a) * rr]); body.add(m); list.push(m); };
+    [[0, .82, .8, .95, .15], [.9, .82, .8, .95, .2], [-.9, .82, .8, .95, .2], [.5, .64, .7, 1.42, .2], [-.5, .64, .7, 1.42, .25], [0, .46, .6, 1.85, .3]].forEach(([a, r, h, y, f], i) => onCone([r, h, y], a, f, orn, i));
+    [[.4, .82, .8, .95, .25], [-.45, .82, .8, .95, .3], [0, .64, .7, 1.42, .3], [.6, .46, .6, 1.85, .3], [-.6, .46, .6, 1.85, .3], [1.3, .82, .8, .95, .2], [-1.3, .82, .8, .95, .2]].forEach(([a, r, h, y, f], i) => onCone([r, h, y], a, f, extra, i + 2));
+    body.add(mesh(tor(.62, .025, PI * 1.1, 8, 40), M('#fdd835'), [0, 1.18, .02], [1, 1, 1], [PI / 2 - .25, 0, -.35]), mesh(tor(.45, .025, PI * 1.1, 8, 40), M('#fdd835'), [0, 1.6, .02], null, [PI / 2 - .25, 0, .3]));
+    const f = face({y: .92, zf: .42, gap: .15, er: .12, R: .45}); body.add(f); f.rotation.x = -.42;
+    const P = limbs(body, {hipX: .22, hipY: .55, legLen: .5, legC: '#c62828', shoeC: '#212121', shX: .7, shY: .85, armLen: .4, armC: '#2e7d32'});
+    return {root, body, parts: {face: f, orn, extra, star, ...P}, h: 2.95,
+      reset: ch => { ch.parts.extra.forEach(m => { m.visible = false; m.scale.setScalar(1); }); ch.parts.orn.forEach(m => m.material.emissive.set('#000000')); ch.parts.star.scale.setScalar(1); },
+      anims: {twinkle: (ch, t, A) => { A.reset(ch); ch.parts.orn.forEach((m, i) => { const on = Math.floor(t * 10 + i) % 2; m.material.emissive.set(on ? m.material.color : '#000000'); }); ch.parts.star.scale.setScalar(1 + .3 * Math.abs(S(PI * 6 * t))); ch.parts.star.rotation.y = 0; A.armsUp(ch, .6 * Math.min(1, S(PI * t) * 2), .15 * S(PI * 8 * t)); },
+        decorate: (ch, t, A) => { A.reset(ch); const P = ch.parts; if (t < .35) { const k = t / .35; ch.body.scale.set(1 + .04 * k, 1 - .06 * k, 1); ch.body.rotation.z = .03 * S(PI * 30 * t) * k; }
+          else { P.extra.forEach((m, i) => { const st = .35 + i * .04; const k = Math.max(0, Math.min(1, (t - st) / .1)), out = t > .9 ? 1 - (t - .9) / .1 : 1; m.visible = k > 0; m.scale.setScalar((k < 1 ? k * 1.3 : 1) * out); }); A.armsUp(ch, Math.min(1, S(PI * (t - .35) / .65) * 1.5)); ch.body.position.y = .1 * Math.abs(S(PI * 4 * t)); } }}}; };
+  //@@MORE
+  return C;
+}
