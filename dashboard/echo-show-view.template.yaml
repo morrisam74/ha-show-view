@@ -350,6 +350,8 @@ views:
             - left: '0'
             - right: '0'
             - bottom: '0'
+            - pointer-events: auto
+            - touch-action: pan-x
         custom_fields:
           g: |-
             [[[
