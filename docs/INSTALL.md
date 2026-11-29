@@ -94,6 +94,7 @@ build/dashboard.yaml
 build/packages/echo_show_view.yaml
 build/pyscript/echo_recipe.py, echo_timers.py, echo_show_view_wallpapers.py
 build/www/echo-show-view/wallpapers/
+build/www/echo-show-view/critters3d/   (3D character animation frames)
 build/media/echo-show-view/echo_timer_alert_a.wav, _b.wav, _c.wav
 ```
 

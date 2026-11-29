@@ -124,6 +124,7 @@ def fill(text, s):
         "__VA_SENSOR__": s["view_assist_entity"],
         "__MA_PLAYER__": s["music_player"],
         "__WEATHER__": s["weather_entity"],
+        "__CRIT3D_BASE__": "/local/echo-show-view/critters3d/",
         "__CAMERA__": s.get("camera") or "camera.none",
         "__DASH__": s["dashboard_path"],
         "__WEBHOOK_ID__": s["webhook_id"],
@@ -210,6 +211,7 @@ def main():
     if not list((ROOT / "media").glob("*.wav")):
         import runpy
         runpy.run_path(str(ROOT / "tools" / "make_sounds.py"), run_name="__main__")
+    shutil.copytree(ROOT / "www" / "critters3d", BUILD / "www" / "echo-show-view" / "critters3d")
     for p in (ROOT / "media").glob("*.wav"):
         shutil.copy(p, BUILD / "media" / "echo-show-view" / p.name)
     (BUILD / "www" / "echo-show-view" / "wallpapers" / "PUT_WALLPAPERS_HERE.txt").write_text(
