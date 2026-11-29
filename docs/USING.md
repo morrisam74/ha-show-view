@@ -32,6 +32,7 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 |---|---|---|
 | Clock: time or date | Tap | Opens the calendar page of Weather & Calendar. |
 | Clock: weather pill | Tap | Opens the weather page of Weather & Calendar. |
+| Weather & Calendar | (watch) | Now and then little potted plants (African violet, orchid, spider plant, Christmas cactus) walk across or peek in, and birds (cardinal, bluebird, chickadee) fly in and hop around. Choose *Plants & birds*, *Plants only*, *Birds only* or *Off* with the **Echo Show View characters** helper. |
 | Weather & Calendar | Swipe up / down (or tap the dots on the right) | Moves between Today (date, analog clock, weather, up next), Calendar (month + up next) and Weather (current, hourly, 5-day). |
 | Clock: timer capsule | Tap | Jumps to the Timer face. |
 | Timer face: a timer | Tap | Shows Pause, +1 min and Cancel for 6 seconds. |

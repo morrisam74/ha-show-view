@@ -38,6 +38,17 @@ input_text:
     name: Echo Show View setup applied
     max: 100
     icon: mdi:cog-outline
+input_select:
+  echo_show_view_characters:
+    name: Echo Show View characters
+    icon: mdi:flower-tulip
+    options:
+      - Plants & birds
+      - Plants only
+      - Birds only
+      - 'Off'
+    initial: Plants & birds
+
 input_boolean:
   echo_show_view_timer_ringing:
     name: Echo Show View timer ringing
