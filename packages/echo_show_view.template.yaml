@@ -43,11 +43,20 @@ input_select:
     name: Echo Show View characters
     icon: mdi:flower-tulip
     options:
+      - Auto (by month)
       - Plants & birds
+      - New Year
+      - Valentine's Day
+      - St. Patrick's Day
+      - Easter
+      - Fourth of July
+      - Halloween
+      - Thanksgiving
+      - Christmas
       - Plants only
       - Birds only
       - 'Off'
-    initial: Plants & birds
+    initial: Auto (by month)
 
 input_boolean:
   echo_show_view_timer_ringing:
