@@ -60,7 +60,6 @@ input_select:
       - Plants only
       - Birds only
       - 'Off'
-    initial: Auto (by month)
 
 input_boolean:
   echo_show_view_timer_ringing:
@@ -696,6 +695,11 @@ automation:
   - action: input_boolean.__CLOCK_24H_ACTION__
     target:
       entity_id: input_boolean.echo_show_view_clock_24h
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.echo_show_view_characters
+    data:
+      option: "__CHARACTERS_OPTION__"
   - action: input_text.set_value
     target:
       entity_id: input_text.echo_show_view_setup_applied

@@ -32,6 +32,17 @@ calendars:
 # You can switch it any time later with input_boolean.echo_show_view_clock_24h.
 clock_24h: false
 
+# Little animated characters that wander across the clock and Weather & Calendar faces.
+#   auto - holiday sets by month (New Year, Valentine's Day, St. Patrick's Day, Easter,
+#          Mother's Day, Memorial Day, Father's Day, Fourth of July, Labor Day, Halloween,
+#          Thanksgiving, Christmas), plants and birds the rest of the year
+#   off  - no characters
+#   or pin one set by name, e.g. Christmas, Plants & birds, Plants only, Birds only
+# This only sets the starting choice. Turn them off or back on any time with the
+# input_select.echo_show_view_characters helper (Settings > Devices & services > Helpers,
+# or add it to any dashboard).
+characters: auto
+
 # Analog-clock screensaver after 5 minutes idle (true/false).
 # When false, the wake_* settings below are ignored.
 screensaver: true

@@ -96,6 +96,23 @@ def music_js(s):
     return target_fn(ma, son, grp), ""
 
 
+CHAR_OPTIONS = ["Auto (by month)", "Plants & birds", "New Year", "Valentine's Day", "St. Patrick's Day", "Easter",
+                "Mother's Day", "Memorial Day", "Father's Day", "Fourth of July", "Labor Day", "Halloween",
+                "Thanksgiving", "Christmas", "Plants only", "Birds only", "Off"]
+
+
+def characters_option(s):
+    v = s.get("characters", "auto")
+    if v is True or v is None or str(v).strip().lower() in ("auto", "on", "true", "yes", ""):
+        return "Auto (by month)"
+    if v is False or str(v).strip().lower() in ("off", "false", "no", "none"):
+        return "Off"
+    for o in CHAR_OPTIONS:
+        if o.lower() == str(v).strip().lower():
+            return o
+    raise SystemExit("characters: must be auto, off, or one of: " + ", ".join(CHAR_OPTIONS))
+
+
 def fill(text, s):
     cals = []
     for c in s.get("calendars") or []:
@@ -118,7 +135,8 @@ def fill(text, s):
         "__SONOS_FAVORITES__": s.get("sonos_favorites_sensor") or "sensor.sonos_favorites",
         "__SONOS_PLAYER__": s.get("sonos_player") or "media_player.none",
         "__SONOS_GROUP__": s.get("sonos_group") or "media_player.none",
-        "__SETUP_SIG__": "clock_24h=" + ("true" if s.get("clock_24h", False) else "false"),
+        "__CHARACTERS_OPTION__": characters_option(s),
+        "__SETUP_SIG__": "clock_24h=" + ("true" if s.get("clock_24h", False) else "false") + ";characters=" + characters_option(s),
     }
     tfn, sjs = music_js(s)
     rep = {"__TARGET_FN_Q__": tfn.replace("'", "''"), "__TARGET_FN__": tfn, "__SONOS_JS__": sjs, **rep}
