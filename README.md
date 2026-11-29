@@ -13,12 +13,11 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 | Face | What it shows |
 |---|---|
 | Wallpapers | A gallery of your images plus an "Auto (daily)" Bing picture of the day. Tap to set the background. |
-| **Clock** | Large time (12- or 24-hour), date, and a weather pill (tap it to jump to Weather). Timer capsules sit along the bottom. |
+| **Clock** | Large time (12- or 24-hour), date, and a weather pill. Tap the time for the calendar, the pill for the weather. Timer capsules sit along the bottom. |
 | Timers | Appears only while a timer runs. A tick-ring countdown per timer, laid out for 1, 2 or 3 timers. |
 | Camera | Any Home Assistant camera, live (optional). |
 | Now Playing | Music Assistant artwork, track, volume and a library button. |
-| Weather | 7-day forecast. |
-| Calendar | Upcoming events from the calendars you choose. |
+| Weather & Calendar | A StandBy-style stack you swipe up and down: Today (date, analog clock, weather, next event), Calendar (month view + up next) and Weather (current, hourly, 5-day). |
 
 **Everywhere:**
 - A frosted **home button** (bottom left) returns to the Clock from any face.
@@ -53,7 +52,7 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 | [Music Assistant](https://music-assistant.io/) | Voice music, Now Playing and the library. |
 | [Pyscript](https://github.com/custom-components/pyscript) (HACS) | Recipe reader, crash-safe timers, wallpapers and the daily picture. |
 | HACS frontend cards: **button-card**, **layout-card**, **swipe-card**, **card-mod** | The dashboard. |
-| A weather integration (e.g. Open-Meteo) | The Weather face and the clock's weather pill. |
+| A weather integration (e.g. Open-Meteo) | The Weather & Calendar face and the clock's weather pill. |
 
 ## Install in short
 

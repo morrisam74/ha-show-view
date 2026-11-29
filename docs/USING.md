@@ -10,8 +10,7 @@ The order is:
 3. Timers (only while a timer runs)
 4. Camera
 5. Now Playing
-6. Weather
-7. Calendar
+6. Weather & Calendar (swipe up and down for Today, Calendar and Weather)
 
 After 1 minute untouched, the Echo returns to the Clock. It stays put on the Camera face, on the Timers face while a timer runs, and on a recipe.
 
@@ -31,7 +30,9 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 
 | Where | Gesture | Does |
 |---|---|---|
-| Clock: weather pill | Tap | Jumps to Weather. |
+| Clock: time or date | Tap | Opens the calendar page of Weather & Calendar. |
+| Clock: weather pill | Tap | Opens the weather page of Weather & Calendar. |
+| Weather & Calendar | Swipe up / down (or tap the dots on the right) | Moves between Today (date, analog clock, weather, up next), Calendar (month + up next) and Weather (current, hourly, 5-day). |
 | Clock: timer capsule | Tap | Jumps to the Timer face. |
 | Timer face: a timer | Tap | Shows Pause, +1 min and Cancel for 6 seconds. |
 | Clock: top-left corner | Hold 3 seconds | Starts the screensaver (if `screensaver: true`). |

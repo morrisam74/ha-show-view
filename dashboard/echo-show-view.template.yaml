@@ -133,7 +133,7 @@ views:
             - right: '0'
             - text-align: center
         custom_fields:
-          c: '[[[ const st = (states[''sensor.time''] || {}).state || ''''; const d = new Date(); if (/^\d{1,2}:\d{2}$/.test(st)) { const a = st.split('':''); d.setHours(+a[0], +a[1], 0, 0); } const c24 = (states[''input_boolean.echo_show_view_clock_24h''] || {}).state === ''on''; const hh = c24 ? String(d.getHours()).padStart(2,''0'') : (d.getHours() % 12 || 12); const mm = String(d.getMinutes()).padStart(2,''0''); const ap = c24 ? '''' : (d.getHours() < 12 ? ''AM'' : ''PM''); const wi = {''clear-night'':''mdi:weather-night'',''cloudy'':''mdi:weather-cloudy'',''fog'':''mdi:weather-fog'',''hail'':''mdi:weather-hail'',''lightning'':''mdi:weather-lightning'',''lightning-rainy'':''mdi:weather-lightning-rainy'',''partlycloudy'':''mdi:weather-partly-cloudy'',''pouring'':''mdi:weather-pouring'',''rainy'':''mdi:weather-rainy'',''snowy'':''mdi:weather-snowy'',''snowy-rainy'':''mdi:weather-snowy-rainy'',''sunny'':''mdi:weather-sunny'',''windy'':''mdi:weather-windy'',''windy-variant'':''mdi:weather-windy-variant'',''exceptional'':''mdi:alert-circle-outline''}; const wn = {''clear-night'':''Clear'',''partlycloudy'':''Partly cloudy'',''lightning-rainy'':''Thunderstorms'',''snowy-rainy'':''Sleet'',''windy-variant'':''Windy'',''exceptional'':''Alert''}; const w = states[''__WEATHER__''] || {state:'''',attributes:{}}; const day = d.toLocaleDateString(''en-US'',{weekday:''long''}).toUpperCase(); const md = d.toLocaleDateString(''en-US'',{month:''long'', day:''numeric''}).toUpperCase(); const cond = wn[w.state] || (w.state||'''').replace(/-/g,'' '').replace(/^./, c=>c.toUpperCase()); const t = w.attributes.temperature; return `<div style="font-size:3.8vh;font-weight:600;letter-spacing:.45vh;opacity:.92;text-shadow:0 2px 10px rgba(0,0,0,.4)">${day} · ${md}</div><div style="font-size:60vh;font-weight:300;line-height:.82;letter-spacing:-2.2vh;text-shadow:0 6px 30px rgba(0,0,0,.35)">${hh}:${mm}</div><div onpointerup="window.__echoGoFace && window.__echoGoFace(5)" style="pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:1.2vh;margin-top:2vh;padding:1.6vh 3vh;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);font-size:3.8vh;font-weight:500"><ha-icon icon="${wi[w.state]||''mdi:weather-cloudy''}" style="--mdc-icon-size:3.6vh"></ha-icon>${t != null ? Math.round(t) + ''°'' : ''''} <span style="opacity:.85;font-weight:400">${cond}</span></div>`; ]]]'
+          c: '[[[ const st = (states[''sensor.time''] || {}).state || ''''; const d = new Date(); if (/^\d{1,2}:\d{2}$/.test(st)) { const a = st.split('':''); d.setHours(+a[0], +a[1], 0, 0); } const c24 = (states[''input_boolean.echo_show_view_clock_24h''] || {}).state === ''on''; const hh = c24 ? String(d.getHours()).padStart(2,''0'') : (d.getHours() % 12 || 12); const mm = String(d.getMinutes()).padStart(2,''0''); const ap = c24 ? '''' : (d.getHours() < 12 ? ''AM'' : ''PM''); const wi = {''clear-night'':''mdi:weather-night'',''cloudy'':''mdi:weather-cloudy'',''fog'':''mdi:weather-fog'',''hail'':''mdi:weather-hail'',''lightning'':''mdi:weather-lightning'',''lightning-rainy'':''mdi:weather-lightning-rainy'',''partlycloudy'':''mdi:weather-partly-cloudy'',''pouring'':''mdi:weather-pouring'',''rainy'':''mdi:weather-rainy'',''snowy'':''mdi:weather-snowy'',''snowy-rainy'':''mdi:weather-snowy-rainy'',''sunny'':''mdi:weather-sunny'',''windy'':''mdi:weather-windy'',''windy-variant'':''mdi:weather-windy-variant'',''exceptional'':''mdi:alert-circle-outline''}; const wn = {''clear-night'':''Clear'',''partlycloudy'':''Partly cloudy'',''lightning-rainy'':''Thunderstorms'',''snowy-rainy'':''Sleet'',''windy-variant'':''Windy'',''exceptional'':''Alert''}; const w = states[''__WEATHER__''] || {state:'''',attributes:{}}; const day = d.toLocaleDateString(''en-US'',{weekday:''long''}).toUpperCase(); const md = d.toLocaleDateString(''en-US'',{month:''long'', day:''numeric''}).toUpperCase(); const cond = wn[w.state] || (w.state||'''').replace(/-/g,'' '').replace(/^./, c=>c.toUpperCase()); const t = w.attributes.temperature; return `<div onpointerup="window.__echoGoGlance ? window.__echoGoGlance(1) : (window.__echoGoFace && window.__echoGoFace(5))" style="pointer-events:auto;cursor:pointer;display:inline-block;font-size:3.8vh;font-weight:600;letter-spacing:.45vh;opacity:.92;text-shadow:0 2px 10px rgba(0,0,0,.4)">${day} · ${md}</div><div onpointerup="window.__echoGoGlance ? window.__echoGoGlance(1) : (window.__echoGoFace && window.__echoGoFace(5))" style="pointer-events:auto;cursor:pointer;font-size:60vh;font-weight:300;line-height:.82;letter-spacing:-2.2vh;text-shadow:0 6px 30px rgba(0,0,0,.35)">${hh}:${mm}</div><div onpointerup="window.__echoGoGlance ? window.__echoGoGlance(2) : (window.__echoGoFace && window.__echoGoFace(5))" style="pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:1.2vh;margin-top:2vh;padding:1.6vh 3vh;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);font-size:3.8vh;font-weight:500"><ha-icon icon="${wi[w.state]||''mdi:weather-cloudy''}" style="--mdc-icon-size:3.6vh"></ha-icon>${t != null ? Math.round(t) + ''°'' : ''''} <span style="opacity:.85;font-weight:400">${cond}</span></div>`; ]]]'
       - type: vertical-stack
         cards:
         - type: custom:button-card
@@ -329,9 +329,9 @@ views:
           action: none
         hold_action:
           action: none
-        entity: __WEATHER__
         triggers_update:
         - __WEATHER__
+        - sensor.time
         styles:
           card:
           - background: none
@@ -343,115 +343,73 @@ views:
           - overflow: hidden
           - position: relative
           - color: white
-          - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
           custom_fields:
-            now:
+            g:
             - position: absolute
-            - top: 5vh
-            - left: 3%
-            - width: 37%
-            - bottom: 10vh
-            - border-radius: 34px
-            - background: rgba(255,255,255,.14)
-            - backdrop-filter: blur(12px) saturate(170%)
-            - -webkit-backdrop-filter: blur(12px) saturate(170%)
-            - border: 1px solid rgba(255,255,255,.28)
-            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
-            - color: white
-            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
-            - padding: 3.5vh 2.6%
-            - box-sizing: border-box
-            - text-align: left
-            fc:
-            - position: absolute
-            - top: 5vh
-            - right: 3%
-            - width: 56%
-            - bottom: 10vh
-            - border-radius: 34px
-            - background: rgba(255,255,255,.14)
-            - backdrop-filter: blur(12px) saturate(170%)
-            - -webkit-backdrop-filter: blur(12px) saturate(170%)
-            - border: 1px solid rgba(255,255,255,.28)
-            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
-            - color: white
-            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
-            - padding: 2vh 1%
-            - box-sizing: border-box
-            - overflow: hidden
-            - display: flex
-            - align-items: center
+            - top: '0'
+            - left: '0'
+            - right: '0'
+            - bottom: '0'
         custom_fields:
-          now: '[[[ const wi = {''clear-night'':''mdi:weather-night'',''cloudy'':''mdi:weather-cloudy'',''fog'':''mdi:weather-fog'',''hail'':''mdi:weather-hail'',''lightning'':''mdi:weather-lightning'',''lightning-rainy'':''mdi:weather-lightning-rainy'',''partlycloudy'':''mdi:weather-partly-cloudy'',''pouring'':''mdi:weather-pouring'',''rainy'':''mdi:weather-rainy'',''snowy'':''mdi:weather-snowy'',''snowy-rainy'':''mdi:weather-snowy-rainy'',''sunny'':''mdi:weather-sunny'',''windy'':''mdi:weather-windy'',''windy-variant'':''mdi:weather-windy-variant'',''exceptional'':''mdi:alert-circle-outline''}; const wn = {''clear-night'':''Clear'',''partlycloudy'':''Partly cloudy'',''lightning-rainy'':''Thunderstorms'',''snowy-rainy'':''Sleet'',''windy-variant'':''Windy'',''exceptional'':''Alert''}; const a = entity.attributes; const cond = wn[entity.state] || (entity.state||'''').replace(/-/g,'' '').replace(/^./, c=>c.toUpperCase()); const u = a.temperature_unit || ''°''; return `<div style="font-size:2.6vh;letter-spacing:.35vh;opacity:.8;font-weight:700">RIGHT NOW</div><div style="display:flex;align-items:center;gap:2vh;margin-top:1.5vh"><ha-icon icon="${wi[entity.state]||''mdi:weather-cloudy''}" style="--mdc-icon-size:15vh"></ha-icon><div style="font-size:24vh;font-weight:200;line-height:1">${Math.round(a.temperature)}°</div></div><div style="font-size:5.2vh;font-weight:600;margin-top:.6vh">${cond}</div><div style="font-size:3.4vh;opacity:.9;margin-top:2.4vh;line-height:1.65">${a.apparent_temperature!=null?''Feels like ''+Math.round(a.apparent_temperature)+''°<br>'':''''}${a.humidity!=null?''Humidity ''+Math.round(a.humidity)+''%<br>'':''''}${a.wind_speed!=null?''Wind ''+Math.round(a.wind_speed)+'' ''+(a.wind_speed_unit||''''):''''}</div>`; ]]]'
-          fc:
-            card:
-              type: weather-forecast
-              entity: __WEATHER__
-              show_current: false
-              show_forecast: true
-              forecast_type: daily
-              forecast_slots: 7
-              card_mod:
-                style: 'ha-card { background:none !important; border:none !important; box-shadow:none !important; --primary-text-color:white; --secondary-text-color:rgba(255,255,255,.8); color:white; zoom: 1.55; width: 100%; } .forecast { padding: 0 4px; }'
-      - type: custom:button-card
-        show_name: false
-        show_icon: false
-        show_state: false
-        tap_action:
-          action: none
-        hold_action:
-          action: none
-        styles:
-          card:
-          - background: none
-          - border: none
-          - box-shadow: none
-          - height: 100vh
-          - padding: '0'
-          - border-radius: '0'
-          - overflow: hidden
-          - position: relative
-          - color: white
-          - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
-          custom_fields:
-            cal:
-            - position: absolute
-            - top: 5vh
-            - left: 8%
-            - right: 8%
-            - bottom: 10vh
-            - border-radius: 34px
-            - background: rgba(255,255,255,.14)
-            - backdrop-filter: blur(12px) saturate(170%)
-            - -webkit-backdrop-filter: blur(12px) saturate(170%)
-            - border: 1px solid rgba(255,255,255,.28)
-            - box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)
-            - color: white
-            - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
-            - padding: 3vh 3%
-            - box-sizing: border-box
-            - overflow: hidden
-            - text-align: left
-        custom_fields:
-          cal: |-
+          g: |-
             [[[
-            const st = window.__echoCal = window.__echoCal || {ev:null, loading:false, at:0};
-            const self = this; window.__echoCalEl = self;
-            const rer = () => { const el = window.__echoCalEl; if (el && el.requestUpdate) el.requestUpdate('_config'); };
-            const cals = __CALENDARS__;
-            if ((!st.ev || Date.now() - st.at > 3600e3) && !st.loading) { st.loading = true;
-              const s = new Date(); s.setHours(0,0,0,0); const e = new Date(s.getTime() + 120*86400e3);
-              Promise.all(cals.map(([id,col,ic]) => hass.callApi('GET', 'calendars/' + id + '?start=' + s.toISOString() + '&end=' + e.toISOString()).then(r => r.map(x => ({...x, col, ic}))).catch(() => [])))
-                .then(all => { st.ev = all.flat().sort((a,b) => String(a.start.date || a.start.dateTime).localeCompare(String(b.start.date || b.start.dateTime))); st.at = Date.now(); st.loading = false; rer(); }); }
-            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-            let body;
-            if (!st.ev) body = '<div style="opacity:.7;font-size:3vh">Loading…</div>';
-            else if (!st.ev.length) body = '<div style="opacity:.8;font-size:3vh">Nothing coming up</div>';
-            else { const today = new Date(); today.setHours(0,0,0,0);
-              body = st.ev.slice(0, 6).map(x => { const ds = x.start.date || x.start.dateTime; const d = x.start.date ? new Date(x.start.date + 'T00:00:00') : new Date(ds); const days = Math.round((d - today)/86400e3);
-                const rel = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
-                return `<div style="display:flex;align-items:center;gap:2.2vh;padding:1.5vh 0;border-bottom:1px solid rgba(255,255,255,.14)"><div style="width:9vh;text-align:center;flex:none"><div style="font-size:2vh;font-weight:700;letter-spacing:.2vh;opacity:.75">${d.toLocaleDateString('en-US',{month:'short'}).toUpperCase()}</div><div style="font-size:5vh;font-weight:300;line-height:1">${d.getDate()}</div></div><ha-icon icon="${x.ic}" style="--mdc-icon-size:4.2vh;color:${x.col};flex:none"></ha-icon><div style="min-width:0;flex:1"><div style="font-size:3.4vh;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.summary)}</div><div style="font-size:2.3vh;opacity:.75">${d.toLocaleDateString('en-US',{weekday:'long'})} · ${rel}</div></div></div>`; }).join(''); }
-            return `<div style="font-size:2.6vh;letter-spacing:.35vh;opacity:.8;font-weight:700;margin-bottom:1.2vh">COMING UP</div>${body}`;
+            const W = '__WEATHER__'; const CALS = __CALENDARS__;
+            const self = this; window.__echoGlEl = self;
+            const st = window.__echoGl = window.__echoGl || {p: 0, ev: null, at: 0, loading: false, hourly: null, daily: null, sub: false};
+            const rer = () => { const el = window.__echoGlEl; if (el && el.requestUpdate) el.requestUpdate('_config'); };
+            const N = 3;
+            window.__echoGlSet = (p, anim) => { st.p = Math.max(0, Math.min(N - 1, p)); const r = window.__echoGlEl && window.__echoGlEl.shadowRoot; const c = r && r.querySelector('[data-glstack]'); if (c) { c.style.transition = anim === false ? 'none' : 'transform .5s cubic-bezier(.2,.8,.2,1)'; c.style.transform = 'translateY(' + (-st.p * 100) + '%)'; } if (r) r.querySelectorAll('[data-gldot]').forEach(d => { const on = +d.dataset.gldot === st.p; d.style.height = on ? '3.4vh' : '1.2vh'; d.style.opacity = on ? '1' : '.45'; }); };
+            window.__echoGoGlance = (p) => { if (window.__echoMoved) return; window.__echoGlSet(p, false); if (window.__echoGoFace) window.__echoGoFace(5); };
+            window.__echoGlT = (e, ph) => { const t = (e.changedTouches && e.changedTouches[0]) || e; const c = window.__echoGlEl && window.__echoGlEl.shadowRoot && window.__echoGlEl.shadowRoot.querySelector('[data-glstack]'); if (!c) return; if (ph === 1) { st.tx = t.clientX; st.ty = t.clientY; st.v = false; return; } if (st.ty == null) return; const dx = t.clientX - st.tx, dy = t.clientY - st.ty; if (ph === 2) { if (!st.v && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) st.v = true; if (st.v) { const h = c.parentNode.clientHeight || innerHeight; let off = dy; if ((st.p === 0 && dy > 0) || (st.p === N - 1 && dy < 0)) off = dy * 0.3; c.style.transition = 'none'; c.style.transform = 'translateY(calc(' + (-st.p * 100) + '% + ' + off + 'px))'; } return; } const v = st.v; st.ty = null; st.v = false; if (!v) return; window.__echoMoved = true; window.__echoGlSet(st.p + (dy < -60 ? 1 : dy > 60 ? -1 : 0)); };
+            if ((!st.ev || Date.now() - st.at > 1800e3) && !st.loading && CALS.length) { st.loading = true; const s0 = new Date(); s0.setHours(0, 0, 0, 0); const e0 = new Date(s0.getTime() + 120 * 86400e3);
+              Promise.all(CALS.map(([id, col, ic]) => hass.callApi('GET', 'calendars/' + id + '?start=' + s0.toISOString() + '&end=' + e0.toISOString()).then(r => r.map(x => Object.assign({}, x, {col: col, ic: ic}))).catch(() => [])))
+                .then(all => { st.ev = all.flat().sort((a, b) => String(a.start.date || a.start.dateTime).localeCompare(String(b.start.date || b.start.dateTime))); st.at = Date.now(); st.loading = false; rer(); }); }
+            if (!st.sub && hass.connection) { st.sub = true; ['hourly', 'daily'].forEach(ft => { try { hass.connection.subscribeMessage(m => { st[ft] = (m && m.forecast) || []; rer(); }, {type: 'weather/subscribe_forecast', entity_id: W, forecast_type: ft}).catch(() => {}); } catch (x) {} }); }
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+            const wi = {'clear-night': 'mdi:weather-night', 'cloudy': 'mdi:weather-cloudy', 'fog': 'mdi:weather-fog', 'hail': 'mdi:weather-hail', 'lightning': 'mdi:weather-lightning', 'lightning-rainy': 'mdi:weather-lightning-rainy', 'partlycloudy': 'mdi:weather-partly-cloudy', 'pouring': 'mdi:weather-pouring', 'rainy': 'mdi:weather-rainy', 'snowy': 'mdi:weather-snowy', 'snowy-rainy': 'mdi:weather-snowy-rainy', 'sunny': 'mdi:weather-sunny', 'windy': 'mdi:weather-windy', 'windy-variant': 'mdi:weather-windy-variant', 'exceptional': 'mdi:alert-circle-outline'};
+            const wn = {'clear-night': 'Clear', 'partlycloudy': 'Partly Cloudy', 'lightning-rainy': 'Thunderstorms', 'snowy-rainy': 'Sleet', 'windy-variant': 'Windy', 'exceptional': 'Alert'};
+            const w = states[W] || {state: '', attributes: {}}; const wa = w.attributes || {};
+            const cond = s => wn[s] || String(s || '').replace(/-/g, ' ').replace(/\b./g, c => c.toUpperCase());
+            const tnow = wa.temperature != null ? Math.round(wa.temperature) : '--';
+            const daily = st.daily || []; const hourly = st.hourly || [];
+            const d0 = daily[0] || {}; const hi = d0.temperature != null ? Math.round(d0.temperature) : null, lo = d0.templow != null ? Math.round(d0.templow) : null;
+            const hl = hi != null ? 'H:' + hi + '°  L:' + (lo != null ? lo + '°' : '--') : '';
+            const night = w.state === 'clear-night' || (() => { const h = new Date().getHours(); return h < 6 || h >= 19; })();
+            const sky = ({sunny: 'linear-gradient(160deg,#3a8ee6,#7cc0f5)', 'clear-night': 'linear-gradient(160deg,#0d1b3d,#28406e)', partlycloudy: night ? 'linear-gradient(160deg,#1c2a4a,#4a5d7e)' : 'linear-gradient(160deg,#4f86c6,#9bbbdc)', cloudy: 'linear-gradient(160deg,#5b6779,#8d98a8)', fog: 'linear-gradient(160deg,#6d7682,#a3aab3)', rainy: 'linear-gradient(160deg,#3d4c63,#6a7d96)', pouring: 'linear-gradient(160deg,#2c3648,#56657c)', snowy: 'linear-gradient(160deg,#7f93ad,#c5d3e3)', lightning: 'linear-gradient(160deg,#2b2d42,#5b5f7a)', 'lightning-rainy': 'linear-gradient(160deg,#2b2d42,#5b5f7a)'})[w.state] || (night ? 'linear-gradient(160deg,#16213e,#3b4a6b)' : 'linear-gradient(160deg,#4a7fbf,#93b6da)');
+            const now = new Date(); const RED = '#ff453a';
+            const tile = (inner, extra) => '<div style="position:relative;border-radius:34px;overflow:hidden;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.35);' + (extra || 'background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28)') + '">' + inner + '</div>';
+            const hrs = hourly.filter(x => new Date(x.datetime) >= new Date(now.getTime() - 3600e3)).slice(0, 6);
+            const hourRow = (n, fs) => '<div style="display:flex;justify-content:space-between;gap:1vh">' + hrs.slice(0, n).map((x, i) => { const d = new Date(x.datetime); const lab = i === 0 ? 'Now' : (d.getHours() % 12 || 12) + (d.getHours() < 12 ? 'AM' : 'PM'); return '<div style="display:flex;flex-direction:column;align-items:center;gap:.8vh;min-width:0"><div style="font-size:' + fs * 0.62 + 'vh;font-weight:600;opacity:.85">' + lab + '</div><ha-icon icon="' + (wi[x.condition] || 'mdi:weather-cloudy') + '" style="--mdc-icon-size:' + fs + 'vh"></ha-icon><div style="font-size:' + fs * 0.72 + 'vh;font-weight:600">' + (x.temperature != null ? Math.round(x.temperature) + '°' : '') + '</div></div>'; }).join('') + '</div>';
+            const evs = (st.ev || []).filter(x => { const e = x.end && (x.end.date ? new Date(x.end.date + 'T00:00:00') : new Date(x.end.dateTime)); return !e || e > now; });
+            const evDate = x => x.start.date ? new Date(x.start.date + 'T00:00:00') : new Date(x.start.dateTime);
+            const rel = d => { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const dd = new Date(d); dd.setHours(0, 0, 0, 0); const n = Math.round((dd - t0) / 86400e3); return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 7 ? dd.toLocaleDateString('en-US', {weekday: 'long'}) : dd.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); };
+            // analog clock
+            const hA = ((now.getHours() % 12) + now.getMinutes() / 60) * 30, mA = now.getMinutes() * 6;
+            const ticks = Array.from({length: 12}, (_, i) => { const a = i * 30 * Math.PI / 180; return '<line x1="' + (50 + 41 * Math.sin(a)).toFixed(2) + '" y1="' + (50 - 41 * Math.cos(a)).toFixed(2) + '" x2="' + (50 + 46 * Math.sin(a)).toFixed(2) + '" y2="' + (50 - 46 * Math.cos(a)).toFixed(2) + '" stroke="rgba(255,255,255,' + (i % 3 ? '.55' : '.95') + ')" stroke-width="' + (i % 3 ? 1.2 : 2.2) + '" stroke-linecap="round"/>'; }).join('');
+            const nums = [12, 3, 6, 9].map((n, i) => { const a = i * 90 * Math.PI / 180; return '<text x="' + (50 + 33 * Math.sin(a)).toFixed(1) + '" y="' + (50 - 33 * Math.cos(a) + 4.2).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="600" fill="white" font-family="-apple-system, Helvetica Neue, Roboto, sans-serif">' + n + '</text>'; }).join('');
+            const clockSvg = '<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block">' + ticks + nums + '<line x1="50" y1="50" x2="' + (50 + 21 * Math.sin(hA * Math.PI / 180)).toFixed(2) + '" y2="' + (50 - 21 * Math.cos(hA * Math.PI / 180)).toFixed(2) + '" stroke="white" stroke-width="4.2" stroke-linecap="round"/><line x1="50" y1="50" x2="' + (50 + 32 * Math.sin(mA * Math.PI / 180)).toFixed(2) + '" y2="' + (50 - 32 * Math.cos(mA * Math.PI / 180)).toFixed(2) + '" stroke="white" stroke-width="2.8" stroke-linecap="round"/><circle cx="50" cy="50" r="3.2" fill="' + RED + '"/><circle cx="50" cy="50" r="1.3" fill="#111"/></svg>';
+            // page 0: today
+            const upNext = evs[0] ? '<div style="display:flex;align-items:center;gap:1.4vh;margin-top:auto;padding-top:2vh;border-top:1px solid rgba(255,255,255,.22)"><ha-icon icon="' + evs[0].ic + '" style="--mdc-icon-size:3.6vh;color:' + evs[0].col + ';flex:none"></ha-icon><div style="min-width:0"><div style="font-size:2.9vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(evs[0].summary) + '</div><div style="font-size:2.1vh;opacity:.8">' + rel(evDate(evs[0])) + '</div></div></div>' : '';
+            const p0 = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3vh;height:100%">'
+              + tile('<div style="position:absolute;inset:0;padding:4vh 4vh;box-sizing:border-box;display:flex;flex-direction:column"><div style="font-size:3.4vh;font-weight:700;color:' + RED + ';letter-spacing:.2vh">' + now.toLocaleDateString('en-US', {weekday: 'long'}).toUpperCase() + '</div><div style="font-size:6vh;font-weight:700;line-height:1.05">' + now.toLocaleDateString('en-US', {month: 'long', day: 'numeric'}) + '</div><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:2vh"><div style="height:100%;aspect-ratio:1/1;max-width:100%">' + clockSvg + '</div></div></div>', 'background:rgba(20,20,24,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22)')
+              + tile('<div style="position:absolute;inset:0;padding:4vh 4vh 3.4vh;box-sizing:border-box;display:flex;flex-direction:column;color:white"><div style="display:flex;align-items:flex-start;justify-content:space-between"><div><div style="font-size:3.2vh;font-weight:600;opacity:.95">' + cond(w.state) + '</div><div style="font-size:17vh;font-weight:300;line-height:1;letter-spacing:-.6vh">' + tnow + '°</div><div style="font-size:2.8vh;font-weight:600;opacity:.95">' + hl + '</div></div><ha-icon icon="' + (wi[w.state] || 'mdi:weather-cloudy') + '" style="--mdc-icon-size:10vh;filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))"></ha-icon></div><div style="margin-top:2.6vh">' + (hrs.length ? hourRow(5, 4) : '') + '</div>' + upNext + '</div>', 'background:' + sky + ';border:1px solid rgba(255,255,255,.25)')
+              + '</div>';
+            // page 1: calendar month + upcoming
+            const y = now.getFullYear(), mo = now.getMonth(); const first = new Date(y, mo, 1).getDay(); const days = new Date(y, mo + 1, 0).getDate();
+            const evDays = new Set(evs.map(x => { const d = evDate(x); return d.getFullYear() === y && d.getMonth() === mo ? d.getDate() : 0; }));
+            let cells = ''; for (let i = 0; i < first; i++) cells += '<div></div>';
+            for (let d = 1; d <= days; d++) { const today = d === now.getDate(); const wk = (first + d - 1) % 7; cells += '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative"><div style="width:5.6vh;height:5.6vh;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3vh;font-weight:' + (today ? 800 : 600) + ';' + (today ? 'background:' + RED + ';color:white' : (wk === 0 || wk === 6 ? 'color:#8e8e93' : 'color:#1c1c1e')) + '">' + d + '</div>' + (evDays.has(d) && !today ? '<div style="position:absolute;bottom:.1vh;width:.8vh;height:.8vh;border-radius:50%;background:' + RED + '"></div>' : '') + '</div>'; }
+            const month = '<div style="position:absolute;inset:0;padding:3.6vh 3.4vh;box-sizing:border-box;display:flex;flex-direction:column;color:#1c1c1e"><div style="font-size:3.4vh;font-weight:800;color:' + RED + ';letter-spacing:.15vh;margin:0 0 1.6vh 1vh">' + now.toLocaleDateString('en-US', {month: 'long'}).toUpperCase() + ' <span style="color:#8e8e93;font-weight:700">' + y + '</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);font-size:2vh;font-weight:700;color:#8e8e93;text-align:center;margin-bottom:.8vh">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => '<div>' + x + '</div>').join('') + '</div><div style="flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr">' + cells + '</div></div>';
+            const list = !st.ev ? '<div style="opacity:.7;font-size:3vh">Loading…</div>' : !evs.length ? '<div style="opacity:.8;font-size:3vh">Nothing coming up</div>' : evs.slice(0, 5).map(x => { const d = evDate(x); const time = x.start.dateTime ? ' · ' + d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}) : ''; return '<div style="display:flex;gap:1.6vh;padding:1.4vh 0;border-bottom:1px solid rgba(255,255,255,.14)"><div style="width:.7vh;border-radius:999px;background:' + x.col + ';flex:none"></div><div style="min-width:0;flex:1"><div style="font-size:3vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.summary) + '</div><div style="font-size:2.2vh;opacity:.75">' + rel(d) + time + '</div></div></div>'; }).join('');
+            const p1 = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3vh;height:100%">' + tile(month, 'background:#fff') + tile('<div style="position:absolute;inset:0;padding:3.6vh 3.6vh;box-sizing:border-box;overflow:hidden;color:white"><div style="font-size:2.6vh;letter-spacing:.35vh;opacity:.8;font-weight:800;margin-bottom:.6vh">UP NEXT</div>' + list + '</div>', 'background:rgba(20,20,24,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22)') + '</div>';
+            // page 2: weather
+            const dayName = s => { const utc = /T00:00:00(\.0+)?(Z|\+00:00)$/.test(String(s)); return new Date(s).toLocaleDateString('en-US', utc ? {weekday: 'short', timeZone: 'UTC'} : {weekday: 'short'}); };
+            const dl = daily.slice(0, 5); const allLo = Math.min.apply(null, dl.map(x => x.templow != null ? x.templow : x.temperature).concat([99])), allHi = Math.max.apply(null, dl.map(x => x.temperature).concat([-99]));
+            const rows = dl.map((x, i) => { const lo2 = x.templow != null ? x.templow : x.temperature, hi2 = x.temperature; const span = Math.max(1, allHi - allLo); const l = (lo2 - allLo) / span * 100, r = (hi2 - allLo) / span * 100; return '<div style="display:grid;grid-template-columns:9vh 5vh 5vh 1fr 5vh;align-items:center;gap:1.4vh;padding:1.15vh 0;' + (i ? 'border-top:1px solid rgba(255,255,255,.18)' : '') + '"><div style="font-size:2.8vh;font-weight:700">' + (i === 0 ? 'Today' : dayName(x.datetime)) + '</div><ha-icon icon="' + (wi[x.condition] || 'mdi:weather-cloudy') + '" style="--mdc-icon-size:3.6vh"></ha-icon><div style="font-size:2.8vh;opacity:.75;text-align:right">' + Math.round(lo2) + '°</div><div style="height:.9vh;border-radius:999px;background:rgba(255,255,255,.22);position:relative"><div style="position:absolute;top:0;bottom:0;left:' + l.toFixed(1) + '%;right:' + (100 - r).toFixed(1) + '%;border-radius:999px;background:linear-gradient(90deg,#8fd3fe,#ffd36b)"></div></div><div style="font-size:2.8vh;font-weight:700">' + Math.round(hi2) + '°</div></div>'; }).join('');
+            const p2 = tile('<div style="position:absolute;inset:0;padding:4vh 4.4vh;box-sizing:border-box;display:grid;grid-template-columns:1fr 1.15fr;gap:4vh;color:white"><div style="display:flex;flex-direction:column"><div style="font-size:3.4vh;font-weight:700">My Location</div><div style="font-size:24vh;font-weight:200;line-height:.95;letter-spacing:-1vh">' + tnow + '°</div><div style="font-size:3.6vh;font-weight:600">' + cond(w.state) + '</div><div style="font-size:3vh;font-weight:600;opacity:.95;margin-top:.4vh">' + hl + '</div><div style="font-size:2.4vh;opacity:.85;margin-top:1.4vh;line-height:1.5">' + (wa.apparent_temperature != null ? 'Feels like ' + Math.round(wa.apparent_temperature) + '°' : '') + (wa.humidity != null ? ' · Humidity ' + Math.round(wa.humidity) + '%' : '') + (wa.wind_speed != null ? '<br>Wind ' + Math.round(wa.wind_speed) + ' ' + (wa.wind_speed_unit || '') : '') + '</div><div style="margin-top:auto">' + (hrs.length ? hourRow(6, 3.8) : '') + '</div></div><div style="display:flex;flex-direction:column;justify-content:center"><div style="font-size:2.2vh;letter-spacing:.3vh;font-weight:800;opacity:.8;margin-bottom:.6vh">5-DAY FORECAST</div>' + (rows || '<div style="opacity:.75;font-size:2.8vh">Loading…</div>') + '</div></div>', 'height:100%;background:' + sky + ';border:1px solid rgba(255,255,255,.25)');
+            const dots = '<div style="position:absolute;right:1.1%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1.2vh;align-items:center;z-index:2">' + [0, 1, 2].map(i => '<div data-gldot="' + i + '" onpointerup="window.__echoGlSet(' + i + ')" style="width:1.2vh;height:' + (i === st.p ? '3.4vh' : '1.2vh') + ';border-radius:999px;background:white;opacity:' + (i === st.p ? 1 : .45) + ';transition:height .3s ease, opacity .3s ease;cursor:pointer"></div>').join('') + '</div>';
+            const page = (h) => '<div style="height:100%;flex:none;box-sizing:border-box;padding:4.5vh calc(2.4vw + 2vh) 12.5vh calc(2.4vw + 11vh)">' + h + '</div>';
+            return '<div ontouchstart="window.__echoGlT(event, 1)" ontouchmove="window.__echoGlT(event, 2)" ontouchend="window.__echoGlT(event, 3)" style="position:absolute;inset:0;overflow:hidden;font-family:-apple-system, \'SF Pro Display\', Helvetica Neue, Roboto, sans-serif;color:white;text-align:left">' + dots + '<div data-glstack style="height:100%;display:flex;flex-direction:column;transform:translateY(' + (-st.p * 100) + '%);transition:transform .5s cubic-bezier(.2,.8,.2,1)">' + page(p0) + page(p1) + page(p2) + '</div></div>';
             ]]]
       card_mod:
         style: ':host { display:block; height:100vh; position:relative; z-index:1; } .swiper-pagination { bottom: 2.4vh !important; } .swiper-pagination-bullet { background: white !important; opacity: .45 !important; width: 9px; height: 9px; } .swiper-pagination-bullet-active { opacity: 1 !important; }'
@@ -933,7 +891,7 @@ views:
               const sc = find(document,'swipe-card'); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1;
               if (li === 1) { homeBtn.style.display = 'none'; return; }
               const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;
-              homeBtn.style.bottom = (mh > 4 && li !== 4) ? 'calc(' + Math.round(mh) + 'px + 4.4vh)' : '3vh';
+              homeBtn.style.bottom = '3vh';
               homeBtn.style.display = 'flex'; } catch (x) {} };
           setInterval(placeHome, 500); window.addEventListener('location-changed', () => setTimeout(placeHome, 300));
           let drag = null;
@@ -994,7 +952,7 @@ views:
         - left: 50%
         - transform: translateX(-50%)
         - bottom: 2.2vh
-        - width: min(86vw, 880px)
+        - width: min(calc(100vw - 2 * (2.4vw + 11vh)), 880px)
         - background: none
         - border: none
         - box-shadow: none
@@ -1158,11 +1116,11 @@ views:
         - color: white
         - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
         - border-radius: 50%
-        - width: 8vh
-        - height: 8vh
+        - width: 9vh
+        - height: 9vh
         - padding: '0'
         - position: fixed
-        - top: 4vh
+        - bottom: 3vh
         - left: 2.4vw
         - z-index: '20'
         icon:
@@ -1269,11 +1227,11 @@ views:
         - color: white
         - font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Roboto, sans-serif
         - border-radius: 50%
-        - width: 8vh
-        - height: 8vh
+        - width: 9vh
+        - height: 9vh
         - padding: '0'
         - position: fixed
-        - top: 4vh
+        - bottom: 3vh
         - left: 2.4vw
         - z-index: '20'
         icon:
@@ -1400,7 +1358,7 @@ views:
         - left: 50%
         - transform: translateX(-50%)
         - bottom: 2.2vh
-        - width: min(86vw, 880px)
+        - width: min(calc(100vw - 2 * (2.4vw + 11vh)), 880px)
         - background: none
         - border: none
         - box-shadow: none
@@ -1853,7 +1811,7 @@ views:
         - left: 50%
         - transform: translateX(-50%)
         - bottom: 2.2vh
-        - width: min(86vw, 880px)
+        - width: min(calc(100vw - 2 * (2.4vw + 11vh)), 880px)
         - background: none
         - border: none
         - box-shadow: none
