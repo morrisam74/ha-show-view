@@ -44,6 +44,7 @@ input_select:
     icon: mdi:flower-tulip
     options:
       - Auto (by month)
+      - Demo (play all)
       - Plants & birds
       - New Year
       - Valentine's Day

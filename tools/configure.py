@@ -96,7 +96,7 @@ def music_js(s):
     return target_fn(ma, son, grp), ""
 
 
-CHAR_OPTIONS = ["Auto (by month)", "Plants & birds", "New Year", "Valentine's Day", "St. Patrick's Day", "Easter",
+CHAR_OPTIONS = ["Auto (by month)", "Demo (play all)", "Plants & birds", "New Year", "Valentine's Day", "St. Patrick's Day", "Easter",
                 "Mother's Day", "Memorial Day", "Father's Day", "Fourth of July", "Labor Day", "Halloween",
                 "Thanksgiving", "Christmas", "Plants only", "Birds only", "Off"]
 
