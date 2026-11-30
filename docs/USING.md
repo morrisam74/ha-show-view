@@ -79,7 +79,7 @@ Now Playing and the mini player show a progress bar with elapsed and remaining t
 
 ## Things you can automate
 
-- `input_button.echo_show_view_start_screensaver`: press it to start the screensaver.
+- `input_button.echo_show_view_start_screensaver`: press it to start the screensaver (works even when the automatic screensaver is turned off with `screensaver: false`).
 - `input_button.echo_show_view_wake_screen`: press it to wake the screensaver from any automation.
 - `input_button.echo_show_view_show_timers`: press it to jump to the Timer face.
 
