@@ -1,5 +1,5 @@
 BASE={'walk':12,'turn':10,'spin':20,'look':24}
-X={'cheer':24,'rest':22,'water':30,'bloom':26,'hop':30,'pop':28,'fizz':28,'open':28,'sip':24,'drum':24,'sizzle':26,'fix':24,'shine':24,'glow':26,'wave':24,'twinkle':26,'decorate':28,'gobble':24,'strut':24,'midnight':30}
+X={'walk_g':12,'turn_g':10,'cheer':24,'rest':22,'water':30,'bloom':26,'hop':30,'pop':28,'fizz':28,'open':28,'sip':24,'drum':24,'sizzle':26,'fix':24,'shine':24,'glow':26,'wave':24,'twinkle':26,'decorate':28,'gobble':24,'strut':24,'midnight':30}
 PLANT_ACTS=['look','water','bloom','rest','water','bloom','spin']
 CH={
  'turkey':(['gobble','strut'],['gobble','strut','gobble','look','spin']),
@@ -35,12 +35,14 @@ CH={
  'plant_poppy':(['water','bloom','rest'],['water','bloom','rest']),
 }
 for k in ['violet','orchid','spider','cactus']: CH['plant_'+k]=(['water','bloom','rest'],PLANT_ACTS)
+for k in CH:
+  if k.startswith('plant_') or k=='tree': CH[k][0].extend(['walk_g','turn_g'])
 def jobs(names=None):
   out=[]
   for n,(ex,_) in CH.items():
     if names and n not in names: continue
     for a,c in BASE.items(): out.append([n,a,c,a=='walk'])
-    for a in ex: out.append([n,a,X[a],False])
+    for a in ex: out.append([n,a,X[a],a.startswith('walk')])
   return out
 
 CR={}

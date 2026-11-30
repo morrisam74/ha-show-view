@@ -69,6 +69,6 @@ export function anims(THREE) {
       else { const e = ease((t - .75) / .25); ch.root.rotation.y = 2 * PI * e; armsUp(ch, .4 * S(PI * e)); } },
   };
   const API = {G, reset, step, look, armsUp, sit, ease};
-  API.play = (ch, an, t) => (ch.anims && ch.anims[an] ? ch.anims[an](ch, t, API) : G[an] ? G[an](ch, t) : reset(ch));
+  API.play = (ch, an, t) => (ch.grown = /_g$/.test(an), an = an.replace(/_g$/, ''), (ch.anims && ch.anims[an] ? ch.anims[an](ch, t, API) : G[an] ? G[an](ch, t) : reset(ch)));
   return API;
 }

@@ -140,13 +140,13 @@ export function chars(THREE) {
     const cloud = cloudG(); cloud.position.set(0, 2.85, .2); body.add(cloud); cloud.visible = false;
     const P = limbs(body, {hipX: .22, hipY: .54, legLen: .5, shX: .48, shY: .95, armLen: .44});
     return {root, body, parts: {face: f, top, cloud, sprouts, ...P}, h: 2.95,
-      reset: ch => { ch.parts.top.scale.setScalar(1); ch.parts.cloud.visible = false; ch.parts.sprouts.forEach(s => { s.visible = false; s.scale.setScalar(.001); }); const op = ch.parts.top.userData.open; if (op) op(.65); },
+      reset: ch => { ch.parts.top.scale.setScalar(1); ch.parts.cloud.visible = false; ch.parts.sprouts.forEach(s => { s.visible = !!ch.grown; s.scale.setScalar(ch.grown ? .6 : .001); }); const op = ch.parts.top.userData.open; if (op) op(.65); },
       anims: {water: (ch, t, A) => { A.reset(ch); const P = ch.parts, c = P.cloud; const vis = t > .05 && t < .8; c.visible = vis; c.scale.setScalar(Math.min(1, (t - .05) / .1, (.8 - t) / .1));
           c.userData.drops.forEach((d, i) => { const f = (t * 5 + i * .37) % 1; d.position.y = -.2 - f * .75; d.visible = t < .7; });
           A.sit(ch, A.ease(Math.min(1, t / .15, (1 - t) / .12))); A.look(ch, 0); P.face.userData.eyes.forEach(e => e.userData.pupil.position.y = .02 * Math.min(1, t * 5));
           if (t > .72) { const k = S(PI * (t - .72) / .28); A.armsUp(ch, k); P.top.scale.setScalar(1 + .15 * k); } const op = P.top.userData.open; if (op) op(.65 + .45 * A.ease(Math.min(1, Math.max(0, (t - .3) / .5)))); },
         bloom: (ch, t, A) => { A.reset(ch); const P = ch.parts; if (t < .45) { const k = t / .45; ch.body.scale.set(1 + .05 * k, 1 - .08 * k, 1); ch.body.rotation.z = .03 * S(PI * 30 * t) * k; P.top.scale.setScalar(1 - .1 * k); }
-          else { const k = (t - .45) / .55; const b = 1 + .45 * S(PI * Math.min(1, k * 1.3)); P.top.scale.setScalar(Math.max(1, b)); const op = P.top.userData.open; if (op) op(.65 + .45 * S(PI * Math.min(1, k * 1.2))); P.sprouts.forEach((s, i) => { const g = Math.max(0, Math.min(1, (k - .1 - i * .12) / .3)) * (k > .85 ? (1 - k) / .15 : 1); s.visible = g > .01; s.scale.setScalar(Math.max(.001, .6 * (g < 1 ? A.ease(g) * 1.15 : 1))); }); A.armsUp(ch, S(PI * k)); ch.body.position.y = .18 * Math.abs(S(PI * 2 * k)); } }}}; };
+          else { const k = (t - .45) / .55; const b = 1 + .45 * S(PI * Math.min(1, k * 1.3)); P.top.scale.setScalar(Math.max(1, b)); const op = P.top.userData.open; if (op) op(.65 + .45 * S(PI * Math.min(1, k * 1.2))); P.sprouts.forEach((s, i) => { const g = Math.max(0, Math.min(1, (k - .1 - i * .12) / .3)); s.visible = g > .01; s.scale.setScalar(Math.max(.001, .6 * (g < 1 ? A.ease(g) * 1.15 : 1))); }); A.armsUp(ch, S(PI * k)); ch.body.position.y = .18 * Math.abs(S(PI * 2 * k)); } }}}; };
   const P_ = {
     tulip: (g) => { g.add(mesh(cap(.03, .7, 8), M('#2e7d32'), [0, .38, 0])); [-1, 1].forEach(sd => { const l = leaf(.36, .14); l.position.set(sd * .12, .3, 0); l.rotation.z = -sd * .45; g.add(l); });
       const h = group(g, [0, .74, 0]); [['#ec407a', 0, .1, 1], ['#f06292', PI / 3, .16, .92]].forEach(([c, o, tilt, s]) => { for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2 + o; const pv = group(h, [Math.cos(a) * .03, 0, Math.sin(a) * .03], [0, PI / 2 - a, 0]); pv.add(mesh(petal(.36 * s, .15 * s, .25), M(c), null, null, [tilt, 0, 0])); } }); h.add(mesh(sph(.07, 12), M('#fdd835'), [0, .08, 0])); },
@@ -281,10 +281,10 @@ export function chars(THREE) {
     const f = face({y: .92, zf: .42, gap: .15, er: .12, R: .45}); body.add(f); f.rotation.x = -.42;
     const P = limbs(body, {hipX: .22, hipY: .55, legLen: .5, legC: '#c62828', shoeC: '#212121', shX: .7, shY: .85, armLen: .4, armC: '#2e7d32'});
     return {root, body, parts: {face: f, orn, extra, star, ...P}, h: 2.95,
-      reset: ch => { ch.parts.extra.forEach(m => { m.visible = false; m.scale.setScalar(1); }); ch.parts.orn.forEach(m => m.material.emissive.set('#000000')); ch.parts.star.scale.setScalar(1); },
+      reset: ch => { ch.parts.extra.forEach(m => { m.visible = !!ch.grown; m.scale.setScalar(1); }); ch.parts.orn.forEach(m => m.material.emissive.set('#000000')); ch.parts.star.scale.setScalar(1); },
       anims: {twinkle: (ch, t, A) => { A.reset(ch); ch.parts.orn.forEach((m, i) => { const on = Math.floor(t * 10 + i) % 2; m.material.emissive.set(on ? m.material.color : '#000000'); }); ch.parts.star.scale.setScalar(1 + .3 * Math.abs(S(PI * 6 * t))); ch.parts.star.rotation.y = 0; A.armsUp(ch, .6 * Math.min(1, S(PI * t) * 2), .15 * S(PI * 8 * t)); },
         decorate: (ch, t, A) => { A.reset(ch); const P = ch.parts; if (t < .35) { const k = t / .35; ch.body.scale.set(1 + .04 * k, 1 - .06 * k, 1); ch.body.rotation.z = .03 * S(PI * 30 * t) * k; }
-          else { P.extra.forEach((m, i) => { const st = .35 + i * .04; const k = Math.max(0, Math.min(1, (t - st) / .1)), out = t > .9 ? 1 - (t - .9) / .1 : 1; m.visible = k > 0; m.scale.setScalar((k < 1 ? k * 1.3 : 1) * out); }); A.armsUp(ch, Math.min(1, S(PI * (t - .35) / .65) * 1.5)); ch.body.position.y = .1 * Math.abs(S(PI * 4 * t)); } }}}; };
+          else { P.extra.forEach((m, i) => { const st = .35 + i * .04; const k = Math.max(0, Math.min(1, (t - st) / .1)), out = 1; m.visible = k > 0; m.scale.setScalar((k < 1 ? k * 1.3 : 1) * out); }); A.armsUp(ch, Math.min(1, S(PI * (t - .35) / .65) * 1.5)); ch.body.position.y = .1 * Math.abs(S(PI * 4 * t)); } }}}; };
   // ================= non-walking creatures =================
   const BIRDS = {cardinal: {b: '#d32f2f', h: '#d32f2f', belly: '#ef9a9a', w: '#b71c1c', t: '#b71c1c', beak: '#ff9800', crest: true, mask: true},
     bluebird: {b: '#1e6fd9', h: '#1e6fd9', belly: '#ff8a50', w: '#1559b5', t: '#1559b5', beak: '#37474f'},
