@@ -1156,8 +1156,7 @@ views:
             const isTimerSlide = el => !!(el && (/vertical-stack/i.test(el.tagName) || (el.querySelector && el.querySelector('hui-vertical-stack-card'))));
             window.__echoLogical = (s) => { const t = window.__echoTimerSlide; const removed = !(t && t.isConnected); return (removed && s.activeIndex >= 2) ? s.activeIndex + 1 : s.activeIndex; };
             const sync = (s) => { try {
-                const deepHas = (r, x, d = 0) => { if (!r || !x || d > 16) return false; if (r === x) return true; if (r.shadowRoot && deepHas(r.shadowRoot, x, d + 1)) return true; for (const e of (r.querySelectorAll ? r.querySelectorAll('*') : [])) { if (e === x) return true; if (e.shadowRoot && deepHas(e.shadowRoot, x, d + 1)) return true; } return false; };
-                if (s.slides.length === 7) { const el = s.slides[2]; if (el !== window.__echoTimerSlide && (deepHas(el, window.__echoTmrEl) || ((!window.__echoTimerSlide || !window.__echoTimerSlide.isConnected) && isTimerSlide(el)))) window.__echoTimerSlide = el; }
+                { const cand = Array.from(s.slides).find(isTimerSlide); if (cand && cand !== window.__echoTimerSlide) window.__echoTimerSlide = cand; }
                 const t = window.__echoTimerSlide; if (!t) return; const b = busy();
                 const refresh = () => { s.update(); if (s.pagination) { try { s.pagination.render(); s.pagination.update(); } catch (e) {} } };
                 if (!b && t.isConnected) { const onIt = s.slides[s.activeIndex] === t; t.remove(); refresh(); if (onIt) s.slideTo(1, 0); }
