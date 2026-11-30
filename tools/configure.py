@@ -7,6 +7,7 @@
 Needs Python 3.8+ and PyYAML (`pip install pyyaml`; Home Assistant's
 Terminal & SSH / Studio Code Server add-ons already have it).
 """
+import html
 import json
 import re
 import secrets
@@ -124,6 +125,7 @@ def fill(text, s):
         "__VA_SENSOR__": s["view_assist_entity"],
         "__MA_PLAYER__": s["music_player"],
         "__WEATHER__": s["weather_entity"],
+        "__WEATHER_CITY__": html.escape(str(s.get("weather_city") or "My Location")),
         "__CRIT3D_BASE__": "/local/echo-show-view/critters3d/",
         "__CAMERA__": s.get("camera") or "camera.none",
         "__DASH__": s["dashboard_path"],
