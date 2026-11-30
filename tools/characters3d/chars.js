@@ -305,23 +305,25 @@ export function chars(THREE) {
     if (K.big) beakU.add(mesh(new THREE.ConeGeometry(.08, .2, 12), M(K.beak), [0, .2, -.05], null, [PI * .6, 0, 0]));
     const jaw = group(head, [0, -.1, .55]); jaw.add(mesh(new THREE.ConeGeometry(.1, .24, 16), M(K.beak), [0, 0, .12], [1, 1, .7], [PI / 2, 0, 0]));
     const f = face({y: .08, zf: .5, gap: .21, er: .15, R: .55, mouth: false, brows: !K.small}); head.add(f);
-    const wingM = M(K.w); const wings = [-1, 1].map(sd => { const p = group(bd, [sd * .72, 1.4, -.3]); const wm = mesh(sph(.5, 28), wingM, [sd * .05, -.4, -.05], K.big ? [.18, 1.1, 1.2] : [.18, .85, .85]); p.add(wm);
-      if (K.bars) p.add(mesh(sph(.2, 12), M('#fafafa'), [sd * .12, -.42, -.1], [.1, .12, 1.9])); return p; });
+    const wingM = M(K.w); const ws = new THREE.Shape(); [[-.22, 0], [-.3, -.55], [-.12, -1.1], [.06, -.92], [.12, -1.0], [.26, -.78], [.34, -.86], [.44, -.56], [.52, -.62], [.5, -.25], [.3, .04]].forEach(([x, y], i) => i ? ws.lineTo(x, y) : ws.moveTo(x, y)); ws.closePath();
+    const wgeo = new THREE.ExtrudeGeometry(ws, {depth: .05, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 3, curveSegments: 8});
+    const wings = [-1, 1].map(sd => { const p = group(bd, [sd * .7, 1.42, -.1]); const wm = mesh(wgeo, wingM, [sd * .02, 0, 0], K.big ? [1.35, 1.35, 1.35] : null, [0, PI / 2, 0]); p.add(wm); if (K.bars) p.add(mesh(box(.06, .5, .1, .02), M('#fafafa'), [sd * .05, -.55, -.05], null, [.3, 0, 0])); return p; });
     const tail = mesh(sph(.45, 24), M(K.t), [0, 1.0, -1.0], K.big ? [.55, .12, .8] : [.4, .1, .7], [-.55, 0, 0]); bd.add(tail);
     const feetC = M(kind === 'eagle' || kind === 'chick' ? '#fbc02d' : '#8d6e63');
     const legs = [-1, 1].map(sd => { const g = group(bd, [sd * .25, .38, .05]); g.add(mesh(cap(.045, .3, 8), feetC, [0, -.18, 0])); [-.4, 0, .4].forEach(a => g.add(mesh(cap(.035, .16, 6), feetC, [Math.sin(a) * .08, -.36, .1], null, [PI / 2, a, 0]))); return g; });
     const twig = mesh(cap(.035, .9, 6), M('#795548'), [0, -.05, .75], null, [0, 0, PI / 2]); head.add(twig); twig.visible = false;
-    const ch = {root, body, parts: {face: f, head, jaw, wings, legs, twig, tail}, h: 2.95, hc: K.crest ? 2.95 : 2.55 * s,
-      reset: c => { const P = c.parts; P.wings.forEach((w, i) => w.rotation.set(0, 0, 0)); P.legs.forEach(l => { l.scale.set(1, 1, 1); l.rotation.set(0, 0, 0); }); P.jaw.rotation.x = 0; P.head.rotation.set(0, 0, 0); P.twig.visible = false; } };
-    const flap = (c, a) => c.parts.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * a; });
+    const ch = {root, body, parts: {face: f, head, jaw, wings, legs, twig, tail}, h: 2.95, airAnims: ['fly', 'carry', 'soar'], hc: K.crest ? 2.95 : 2.55 * s,
+      reset: c => { const P = c.parts; P.wings.forEach((w, i) => w.rotation.set(1.05, 0, 0)); P.legs.forEach(l => { l.scale.set(1, 1, 1); l.rotation.set(0, 0, 0); }); P.jaw.rotation.x = 0; P.head.rotation.set(0, 0, 0); P.twig.visible = false; } };
+    const flap = (c, a, fold) => c.parts.wings.forEach((w, i) => { w.rotation.set(fold === undefined ? Math.max(.15, 1.05 - a * 1.5) : fold, 0, (i ? 1 : -1) * a); });
     const side = (c) => { c.root.rotation.y = PI / 2; };
-    const flyView = (c) => { c.root.rotation.set(.5, PI / 2 - .45, 0); c.parts.legs.forEach(l => { l.scale.set(1, .4, 1); l.rotation.x = .9; }); c.body.rotation.x = .12; };
+    const flyView = (c) => { c.root.rotation.set(0, PI / 2, 0); c.parts.legs.forEach(l => { l.scale.set(1, .45, 1); l.rotation.x = 1.1; }); c.body.rotation.x = .18; };
     ch.anims = {
       idle: (c, t, A) => { A.reset(c); side(c); c.body.scale.set(1, 1 + .02 * S(2 * PI * t), 1); c.parts.head.rotation.x = .08 * S(2 * PI * t); },
       hop: (c, t, A) => { A.reset(c); side(c); const k = S(PI * t); c.body.position.y = .45 * k; c.parts.legs.forEach(l => l.rotation.x = -.6 * k); flap(c, .5 * k); c.body.rotation.x = -.1 * k; },
-      fly: (c, t, A) => { A.reset(c); flyView(c); flap(c, 1.55 + 1.35 * S(2 * PI * t)); c.body.position.y = .12 * S(2 * PI * t + 1); },
+      fly: (c, t, A) => { A.reset(c); flyView(c); flap(c, 1.6 + 1.35 * S(2 * PI * t), .15); c.body.position.y = .5 + .12 * S(2 * PI * t + 1); },
       carry: (c, t, A) => { ch.anims.fly(c, t, A); c.parts.twig.visible = true; },
-      soar: (c, t, A) => { A.reset(c); flyView(c); flap(c, 1.75 + .18 * S(2 * PI * t)); c.body.position.y = .1 * S(2 * PI * t); c.root.rotation.z = .06 * S(2 * PI * t); },
+      soar: (c, t, A) => { A.reset(c); flyView(c); flap(c, 2.2 + .5 * S(2 * PI * t), .15); c.body.position.y = .5 + .1 * S(2 * PI * t); c.body.rotation.x = .1 + .05 * S(2 * PI * t); },
+      flip: (c, t, A) => { A.reset(c); c.root.rotation.y = PI / 2 - PI * A.ease(t); c.body.position.y = .12 * S(PI * t); },
       sing: (c, t, A) => { A.reset(c); side(c); c.parts.jaw.rotation.x = .55 * Math.abs(S(PI * 4 * t)); c.parts.head.rotation.x = -.3; c.body.position.y = .05 * Math.abs(S(PI * 4 * t)); flap(c, .15 * Math.abs(S(PI * 4 * t))); },
       spin: (c, t, A) => { A.reset(c); const e = A.ease(t); c.root.rotation.y = PI / 2 + 2 * PI * e; c.body.position.y = .3 * S(PI * t); flap(c, .8 * S(PI * t)); }};
     return ch; };

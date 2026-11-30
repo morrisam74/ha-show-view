@@ -29,7 +29,7 @@ const camFor = (c) => { if (c.ortho) { const o = c.ortho; r.setSize(o.px[0], o.p
   r.setSize(SZ, SZ, false); const hh = c.h; const d = (hh * .62) / Math.tan(22 * Math.PI / 360); cam.position.set(0, hh * .52 + .6, d); cam.lookAt(0, hh * .48, 0); return [cam, SZ, SZ]; };
 window.renderSheet = async (name, anim, frames, loop) => {
   if (cur) scene.remove(cur.root); cur = C[name](); scene.add(cur.root);
-  if (STYLE === 'toon') toonify(cur.root); ground.visible = !cur.noShadow;
+  if (STYLE === 'toon') toonify(cur.root); ground.visible = !(cur.noShadow || (cur.airAnims || []).includes(anim));
   const [K, w, h] = camFor(cur); const V = !!cur.vertical;
   const sheet = document.createElement('canvas'); sheet.width = V ? w : w * frames; sheet.height = V ? h * frames : h; const sx = sheet.getContext('2d');
   for (let i = 0; i < frames; i++) { A.play(cur, anim, loop ? i / frames : i / (frames - 1)); (fx || r).render(scene, K); sx.drawImage(cv, V ? 0 : i * w, V ? i * h : 0); }
