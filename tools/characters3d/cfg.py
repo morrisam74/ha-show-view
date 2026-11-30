@@ -59,3 +59,9 @@ for i in range(5): CR['leaf_'+str(i)]={'tumble':24}
 ONESHOT={'spin','stage'}
 def cjobs(names=None):
   return [[n,a,c,a not in ONESHOT] for n,an in CR.items() if not names or n in names for a,c in an.items()]
+
+for col in ['ff5252','ffd740','40c4ff','69f0ae','ff4081','b388ff','e53935','1e88e5']: CR['rocket_'+col]={'fly':6,'spin':16}
+CR['lights']={'twinkle':6}
+CR['bunting']={'flutter':8}
+CR['rainbow']={'grow':24,'happy':12}
+ONESHOT.add('grow')

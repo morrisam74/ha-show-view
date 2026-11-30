@@ -403,6 +403,32 @@ export function chars(THREE) {
     const lf = group(body, [0, 1.2, 0]); lf.add(mesh(extr(s, .03, .03), M(c))); [[0, .35, 0, 1.1], [.3, .2, -.9, .6], [-.3, .2, .9, .6]].forEach(([x, y, r, l]) => lf.add(mesh(cap(.015, l * .6, 4), M('#5d2a12'), [x * .6, y, .05], null, [0, 0, r])));
     lf.add(mesh(cap(.03, .4, 6), M('#5d2a12'), [0, -.45, 0]));
     return {root, body, parts: {lf}, h: 2.95, hc: 2.2, noShadow: true, anims: {tumble: (ch, t, A) => { A.reset(ch); ch.parts.lf.rotation.set(2 * PI * t, .7 * S(2 * PI * t), .4 * S(4 * PI * t)); }}}; }; });
+  // ---- decorations: rockets, string lights, bunting, rainbow ----
+  ['#ff5252', '#ffd740', '#40c4ff', '#69f0ae', '#ff4081', '#b388ff', '#e53935', '#1e88e5'].forEach(col => { C['rocket_' + col.slice(1)] = () => { const {root, body} = mk(); const c = M(col);
+    body.add(mesh(cyl(.32, .32, 1.1, 32), c, [0, 1.15, 0]), mesh(new THREE.ConeGeometry(.32, .55, 32), M('#fafafa'), [0, 1.98, 0]), mesh(tor(.33, .04, PI * 2, 8, 32), M('#fafafa'), [0, .75, 0], null, [PI / 2, 0, 0]));
+    for (let k = 0; k < 3; k++) { const a = k / 3 * PI * 2; const fin = mesh(box(.04, .38, .3, .015), c, [Math.sin(a) * .36, .72, Math.cos(a) * .36], null, [0, a, 0]); body.add(fin); }
+    const fl = group(body, [0, .58, 0]); fl.add(mesh(new THREE.ConeGeometry(.2, .55, 20), M('#ffb300', {emissive: '#ff6f00', emissiveIntensity: .6}), [0, -.25, 0], null, [PI, 0, 0]), mesh(new THREE.ConeGeometry(.11, .32, 16), M('#fff59d', {emissive: '#ffee58', emissiveIntensity: .8}), [0, -.17, .02], null, [PI, 0, 0]));
+    const f = face({y: 1.25, zf: .32, gap: .13, er: .11, R: .32}); body.add(f);
+    return {root, body, parts: {face: f, fl}, h: 2.95, hc: 2.3, noShadow: true, anims: {fly: (ch, t, A) => { A.reset(ch); ch.parts.fl.scale.set(1, .8 + .4 * Math.abs(S(PI * 2 * t)), 1); }}}; }; });
+  C.lights = () => { const {root, body} = mk(); const pts = []; for (let i = 0; i <= 64; i++) { const x = -2 + 4 * i / 64; pts.push(new THREE.Vector3(x, .3 + .1 * Math.cos(PI * x), 0)); }
+    body.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 128, .018, 6), M('#2e4a2e')));
+    const bulbs = [['#ff5252', -1.5], ['#ffd740', -.5], ['#40c4ff', .5], ['#69f0ae', 1.5]].map(([c, x]) => { const g = group(body, [x, .3, 0]); g.add(mesh(cyl(.065, .075, .15, 14), M('#2e4a2e'), [0, -.07, 0])); const b = mesh(sph(.12, 24), M(c, {emissive: c, emissiveIntensity: 0}), [0, -.3, 0], [1, 1.5, 1]); g.add(b); g.rotation.z = (x > 0 ? 1 : -1) * .12; return b; });
+    return {root, body, parts: {bulbs}, h: 2.95, noShadow: true, vertical: true, ortho: {l: -2, r: 2, t: .5, b: -.5, px: [512, 128]},
+      anims: {twinkle: (ch, t, A) => { A.reset(ch); const k = Math.floor(t * 6); ch.parts.bulbs.forEach((b, i) => { const on = (k + i) % 3 !== 0; b.material.emissiveIntensity = on ? .85 : .05; b.material.emissive.copy(b.material.color); }); }}}; };
+  C.bunting = () => { const {root, body} = mk(); const pts = []; for (let i = 0; i <= 64; i++) { const x = -2 + 4 * i / 64; pts.push(new THREE.Vector3(x, .42 + .05 * Math.cos(2 * PI * x / (4 / 3)), 0)); }
+    body.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 128, .016, 6), M('#6d4c41')));
+    const tri = new THREE.Shape(); tri.moveTo(-.48, 0); tri.lineTo(.48, 0); tri.lineTo(0, -.72); tri.closePath(); const tg = new THREE.ExtrudeGeometry(tri, {depth: .02, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2});
+    const flags = [['#e53935', -4 / 3], ['#fafafa', 0], ['#1e5bb8', 4 / 3]].map(([c, x], i) => { const g = group(body, [x, .38, 0]); g.add(mesh(tg, M(c))); if (i === 2) g.add(mesh(extr(starShape(.12, .055), .01, .01), M('#fafafa'), [0, -.25, .04])); return g; });
+    return {root, body, parts: {flags}, h: 2.95, noShadow: true, vertical: true, ortho: {l: -2, r: 2, t: .5, b: -.5, px: [512, 128]},
+      anims: {flutter: (ch, t, A) => { A.reset(ch); ch.parts.flags.forEach((g, i) => { g.rotation.x = .35 * S(2 * PI * t + i * 1.3); g.rotation.z = .06 * S(2 * PI * t + i); }); }}}; };
+  C.rainbow = () => { const {root, body} = mk(); const cols = ['#ef5350', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2']; const bands = cols.map((c, i) => { const m = mesh(new THREE.BufferGeometry(), M(c)); body.add(m); return {m, R: 3.75 - i * .24}; });
+    const cloud = (x) => { const g = group(body, [x, .2, .4]); [[-.45, 0, .42], [.45, 0, .42], [0, .3, .55], [0, -.12, .45]].forEach(([a, b, r]) => g.add(mesh(sph(r, 28), M('#fbfcff'), [a, b, 0], [1, .9, .8]))); const f = face({y: .1, zf: .45, gap: .2, er: .14}); g.add(f); return {g, f}; };
+    const cl = [cloud(-3.2), cloud(3.2)]; cl.forEach(c => c.g.scale.setScalar(1.25));
+    const setArc = (b, a) => { b.m.geometry.dispose(); b.m.geometry = a > .001 ? new THREE.TorusGeometry(b.R, .13, 10, 64, a) : new THREE.BufferGeometry(); b.m.rotation.z = PI - a; };
+    return {root, body, parts: {bands, cl}, h: 2.95, noShadow: true, ortho: {l: -4.8, r: 4.8, t: 4.4, b: -.6, px: [480, 250]},
+      reset: ch => ch.parts.cl.forEach(c => { c.g.position.y = .2; c.f.userData.eyes.forEach(e => e.scale.set(1, 1, 1)); }),
+      anims: {grow: (ch, t, A) => { A.reset(ch); ch.parts.bands.forEach((b, i) => { const k = Math.max(0, Math.min(1, (t - i * .05) / .7)); setArc(b, PI * A.ease(k)); }); },
+        happy: (ch, t, A) => { A.reset(ch); ch.parts.bands.forEach(b => setArc(b, PI)); ch.parts.cl.forEach((c, i) => { c.g.position.y = .2 + .15 * Math.abs(S(2 * PI * t + i * 1.5)); c.f.userData.eyes.forEach(e => e.scale.set(1, .35, 1)); }); }}}; };
   //@@MORE
   return C;
 }
