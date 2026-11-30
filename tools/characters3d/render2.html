@@ -19,21 +19,21 @@ const cache = new Map();
 const toonify = (root) => root.traverse(o => { if (!o.isMesh || o.material.isShadowMaterial) return; const m = o.material; let k = cache.get(m);
   if (!k) { const c = m.color.clone(); const hsl = {}; c.getHSL(hsl);
     if (m.userData.unlit) k = new THREE.MeshBasicMaterial({color: c, transparent: m.transparent, opacity: m.opacity});
-    else k = new THREE.MeshToonMaterial({color: c, emissive: m.emissive ? m.emissive.clone() : 0x000000, gradientMap: g3, transparent: m.transparent, opacity: m.opacity});
-    k.userData.outlineParameters = {thickness: LINE, color: [0.13, 0.09, 0.08], alpha: 1, visible: !m.transparent && LINE > 0};
+    else k = new THREE.MeshToonMaterial({side: m.side, color: c, emissive: m.emissive ? m.emissive.clone() : 0x000000, gradientMap: g3, transparent: m.transparent, opacity: m.opacity});
+    k.userData.outlineParameters = {thickness: LINE, color: [0.13, 0.09, 0.08], alpha: 1, visible: !m.transparent && !m.userData.noLine && m.side !== THREE.DoubleSide && LINE > 0};
     cache.set(m, k); }
   o.material = k; });
 let fx = null;
 window.renderSheet = async (name, anim, frames, loop) => {
   if (cur) scene.remove(cur.root); cur = C[name](); scene.add(cur.root);
-  if (STYLE === 'toon') toonify(cur.root);
+  if (STYLE === 'toon') toonify(cur.root); ground.visible = !cur.noShadow;
   const hh = cur.h; const d = (hh * .62) / Math.tan(22 * Math.PI / 360); cam.position.set(0, hh * .52 + .6, d); cam.lookAt(0, hh * .48, 0);
   const sheet = document.createElement('canvas'); sheet.width = SZ * frames; sheet.height = SZ; const sx = sheet.getContext('2d');
   for (let i = 0; i < frames; i++) { A.play(cur, anim, loop ? i / frames : i / (frames - 1)); (fx || r).render(scene, cam); sx.drawImage(cv, i * SZ, 0); }
   return sheet.toDataURL('image/webp', .86);
 };
 if (STYLE === 'toon') { r.toneMapping = THREE.NoToneMapping; scene.environment = null; sun.intensity = 2.2; rim.intensity = 0; scene.children.filter(x => x.isHemisphereLight).forEach(h => { h.intensity = 1.6; h.groundColor.set(0xb8c0d8); }); if (LINE > 0) fx = new OutlineEffect(r, {defaultThickness: LINE, defaultColor: [0.13, 0.09, 0.08]}); }
-window.renderFrames = async (name, list) => { if (cur) scene.remove(cur.root); cur = C[name](); scene.add(cur.root); if (STYLE === 'toon') toonify(cur.root);
+window.renderFrames = async (name, list) => { if (cur) scene.remove(cur.root); cur = C[name](); scene.add(cur.root); if (STYLE === 'toon') toonify(cur.root); ground.visible = !cur.noShadow;
   const hh = cur.h; const d = (hh * .62) / Math.tan(22 * Math.PI / 360); cam.position.set(0, hh * .52 + .6, d); cam.lookAt(0, hh * .48, 0);
   const out = []; for (const [anim, t] of list) { A.play(cur, anim, t); (fx || r).render(scene, cam); out.push(cv.toDataURL('image/png')); } return out; };
 window.ready = true;

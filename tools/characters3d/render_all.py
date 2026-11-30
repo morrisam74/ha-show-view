@@ -2,7 +2,7 @@ import sys, base64, os, json, time
 sys.path.insert(0,'.'); import cfg
 from playwright.sync_api import sync_playwright
 names=sys.argv[2].split(',') if len(sys.argv)>2 else None
-outdir=sys.argv[1]; J=cfg.jobs(names); t0=time.time()
+outdir=sys.argv[1]; J=(cfg.jobs(names)+cfg.cjobs(names)) if names else (cfg.jobs()+cfg.cjobs()); t0=time.time()
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   pg=b.new_page(viewport={'width':300,'height':300}); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))

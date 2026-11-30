@@ -42,3 +42,20 @@ def jobs(names=None):
     for a,c in BASE.items(): out.append([n,a,c,a=='walk'])
     for a in ex: out.append([n,a,X[a],False])
   return out
+
+CR={}
+for k in ['cardinal','bluebird','chickadee','goldfinch']: CR['bird_'+k]={'idle':12,'hop':10,'fly':8,'carry':8,'sing':16,'spin':20}
+CR['bird_chick']={'idle':12,'hop':10,'spin':20}
+CR['bird_eagle']={'soar':16}
+CR['bat']={'fly':8}
+CR['ghost']={'float':16,'wow':12,'happy':12,'spin':20}
+CR['spider']={'dangle':12,'wow':10,'spin':20}
+CR['hatch']={'idle':1,'wobble':12,'hatched':16,'emptied':1}
+for pre,n in [('egg_',6),('candy_',6),('orn_',5),('beach_',4)]:
+  for i in range(n): CR[pre+str(i)]={'boing':8,'happy':12,'spin':16}
+CR['wreath']={'roll':12,'happy':12,'spin':20}
+CR['nest']={'stage':5}
+for i in range(5): CR['leaf_'+str(i)]={'tumble':24}
+ONESHOT={'spin','stage'}
+def cjobs(names=None):
+  return [[n,a,c,a not in ONESHOT] for n,an in CR.items() if not names or n in names for a,c in an.items()]
