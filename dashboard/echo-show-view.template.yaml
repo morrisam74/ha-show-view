@@ -1230,7 +1230,7 @@ views:
           const cancelHold = () => { clearTimeout(holdT); holdT = null; holdXY = null; };
           const holdStart = (x, y) => { try { if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') return; if (x > innerWidth * 0.2 || y > innerHeight * 0.25) return;
               const sc = find(document,'swipe-card'); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1; if (li !== 1) return;
-              holdXY = [x, y]; clearTimeout(holdT); holdT = setTimeout(() => { holdT = null; holdXY = null; show(); }, 3000); } catch (q) {} };
+              holdXY = [x, y]; clearTimeout(holdT); holdT = setTimeout(() => { holdT = null; holdXY = null; show(true); }, 3000); } catch (q) {} };
           const holdMove = (x, y) => { if (holdXY && Math.hypot(x - holdXY[0], y - holdXY[1]) > 22) cancelHold(); };
           window.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && e.touches.length === 1) holdStart(t.clientX, t.clientY); else cancelHold(); }, {capture:true, passive:true});
           window.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) holdMove(t.clientX, t.clientY); }, {capture:true, passive:true});
