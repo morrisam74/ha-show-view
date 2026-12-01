@@ -34,6 +34,13 @@ calendars:
 # You can switch it any time later with input_boolean.echo_show_view_clock_24h.
 clock_24h: false
 
+# Font for the big clock, the screensaver numbers and the small analog clock.
+#   System, Rounded, Condensed, Block, Digital, Elegant, Modern, Retro
+# These are built in and work offline. You can also put the name of any Google Font
+# (for example: Comfortaa or Space Grotesk); that one is loaded from Google, so the
+# Echo needs internet. Change it any time later with input_select.echo_show_view_clock_font.
+clock_font: System
+
 # Little animated characters that wander across the clock and Weather & Calendar faces.
 #   auto - holiday sets by month (New Year, Valentine's Day, St. Patrick's Day, Easter,
 #          Mother's Day, Memorial Day, Father's Day, Fourth of July, Labor Day, Halloween,

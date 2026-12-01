@@ -79,6 +79,7 @@ Now Playing and the mini player show a progress bar with elapsed and remaining t
 
 ## Things you can automate
 
+- `input_select.echo_show_view_clock_font`: changes the font of the big clock, the screensaver numbers and the small analog clock right away. Built in: System, Rounded, Condensed, Block, Digital, Elegant, Modern and Retro (these work offline). Set the starting font with `clock_font` in `my_settings.yaml`, which can also name any Google Font.
 - `input_boolean.echo_show_view_auto_screensaver`: turn it on or off to choose whether the screensaver starts by itself after 5 minutes without a touch.
 - `input_button.echo_show_view_start_screensaver`: press it to start the screensaver (works even when the automatic screensaver is turned off with `screensaver: false`).
 - `input_button.echo_show_view_wake_screen`: press it to wake the screensaver from any automation.

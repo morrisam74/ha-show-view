@@ -39,6 +39,11 @@ input_text:
     max: 100
     icon: mdi:cog-outline
 input_select:
+  echo_show_view_clock_font:
+    name: Echo Show View clock font
+    icon: mdi:format-font
+    options:
+__CLOCK_FONT_OPTIONS__
   echo_show_view_characters:
     name: Echo Show View characters
     icon: mdi:flower-tulip
@@ -726,6 +731,11 @@ automation:
   - action: input_boolean.__AUTO_SAVER_ACTION__
     target:
       entity_id: input_boolean.echo_show_view_auto_screensaver
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.echo_show_view_clock_font
+    data:
+      option: "__CLOCK_FONT__"
   - action: input_select.select_option
     target:
       entity_id: input_select.echo_show_view_characters

@@ -114,6 +114,24 @@ def characters_option(s):
     raise SystemExit("characters: must be auto, off, or one of: " + ", ".join(CHAR_OPTIONS))
 
 
+CLOCK_FONTS = ["System", "Rounded", "Condensed", "Block", "Digital", "Elegant", "Modern", "Retro"]
+
+
+def clock_font(s):
+    v = str(s.get("clock_font") or "System").strip()
+    for o in CLOCK_FONTS:
+        if o.lower() == v.lower():
+            return o
+    if not re.fullmatch(r"[A-Za-z0-9 ]{1,40}", v):
+        raise SystemExit("clock_font: use one of " + ", ".join(CLOCK_FONTS) + ", or the name of a Google Font (letters, numbers and spaces)")
+    return v
+
+
+def clock_font_options(s):
+    f = clock_font(s)
+    return CLOCK_FONTS + ([f] if f not in CLOCK_FONTS else [])
+
+
 def fill(text, s):
     cals = []
     for c in s.get("calendars") or []:
@@ -140,7 +158,9 @@ def fill(text, s):
         "__SONOS_PLAYER__": s.get("sonos_player") or "media_player.none",
         "__SONOS_GROUP__": s.get("sonos_group") or "media_player.none",
         "__CHARACTERS_OPTION__": characters_option(s),
-        "__SETUP_SIG__": "clock_24h=" + ("true" if s.get("clock_24h", False) else "false") + ";characters=" + characters_option(s) + ";screensaver=" + ("true" if s.get("screensaver", True) else "false"),
+        "__CLOCK_FONT_OPTIONS__": "\n".join("      - " + json.dumps(f) for f in clock_font_options(s)),
+        "__CLOCK_FONT__": clock_font(s),
+        "__SETUP_SIG__": ("clock_24h=" + ("true" if s.get("clock_24h", False) else "false") + ";characters=" + characters_option(s) + ";screensaver=" + ("true" if s.get("screensaver", True) else "false") + ";font=" + clock_font(s))[:100],
     }
     tfn, sjs = music_js(s)
     rep = {"__TARGET_FN_Q__": tfn.replace("'", "''"), "__TARGET_FN__": tfn, "__SONOS_JS__": sjs, **rep}
