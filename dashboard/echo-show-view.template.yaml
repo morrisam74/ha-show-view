@@ -1179,7 +1179,34 @@ views:
             hook(30); setInterval(() => { hook(0); apply(); }, 1000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 300));
           } return ''; ]]]
         saver: |-
-          [[[ if (!window.__echoSaver1 && /Echo Show/.test(navigator.userAgent)) { window.__echoSaver1 = 1;
+          [[[ if (!window.__echoWD && /Echo Show/.test(navigator.userAgent)) { window.__echoWD = 1;
+            const WD_LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
+            const wdHass = () => { const ha = document.querySelector('home-assistant'); return ha && ha.hass; };
+            const wdVisible = () => { let vis = 0; const walk = r => { for (const e of r.querySelectorAll('*')) { if (vis) return; if (e.localName === 'button-card') { const b = e.getBoundingClientRect(); if (b.width > 40 && b.height > 40) { vis = 1; return; } } if (e.shadowRoot) walk(e.shadowRoot); } }; walk(document); return vis; };
+            setTimeout(() => { const why = WD_LS('echoWDreason'); const h = wdHass(); if (why && h) { WD_LS('echoWDreason', null); h.callService('system_log', 'write', { message: 'Echo Show watchdog reloaded the dashboard: ' + why, level: 'warning', logger: 'echo.watchdog' }).catch(() => {}); } }, 20000);
+            let wdBad = 0, wdWhy = '';
+            setInterval(() => {
+              try {
+                if (document.hidden) { wdBad = 0; return; }
+                const h = wdHass();
+                let why = '';
+                if (!h || !h.connection || !h.connection.connected) why = 'lost connection to Home Assistant';
+                else if (/\/__DASH__\/echo-show/.test(location.pathname) && !wdVisible()) why = 'page was blank';
+                if (!why) { wdBad = 0; return; }
+                wdBad++; wdWhy = why;
+                if (wdBad < 5) return;
+                const last = +(WD_LS('echoWDlast') || 0);
+                if (Date.now() - last < 5 * 60000) return;
+                fetch('/manifest.json', { cache: 'no-store' }).then(r => {
+                  if (!r.ok) return;
+                  WD_LS('echoWDlast', String(Date.now()));
+                  WD_LS('echoWDreason', wdWhy + ' for over a minute at ' + new Date().toLocaleTimeString());
+                  location.reload();
+                }).catch(() => {});
+              } catch (e) {}
+            }, 15000);
+          }
+          if (!window.__echoSaver1 && /Echo Show/.test(navigator.userAgent)) { window.__echoSaver1 = 1;
           const SAVER_ENABLED = __SAVER_ENABLED__; const IDLE_MS = 5 * 60 * 1000;
           const COLORS = ['#3f9b5e','#2e8b8b','#2f6fb5','#4b4fb0','#7a4cc2','#c2508f','#d24b4b','#e07a2e','#e8b931','#c9b48a','#8e9aa6','#1c1c1e'];
           const WAKERS = __WAKE_MOTION__; // motion sensors (binary_sensor ids) that wake the screensaver

@@ -84,6 +84,15 @@ Now Playing and the mini player show a progress bar with elapsed and remaining t
 - `input_button.echo_show_view_wake_screen`: press it to wake the screensaver from any automation.
 - `input_button.echo_show_view_show_timers`: press it to jump to the Timer face.
 
+## Recovering from Wi-Fi drops
+
+Two safety nets keep the screen from getting stuck blank:
+
+- The automation **Echo Show - Refresh after connection drop or HA restart** refreshes the dashboard when the Echo comes back after being offline more than 20 seconds, and one minute after Home Assistant restarts.
+- The dashboard has its own watchdog. If the page is blank or has lost its connection to Home Assistant for over a minute, it reloads itself as soon as Home Assistant is reachable again (at most once every 5 minutes). Each time it does, it writes a warning from `echo.watchdog` to the Home Assistant log.
+
+If either one fires often, the Echo's Wi-Fi signal is the thing to fix.
+
 ## About the mic button
 
 The Echo's physical mic button cuts power to the microphones. The View Assist Companion App (tested up to v0.14.1) doesn't reconnect afterwards, so the voice assistant stays deaf until the app restarts.
