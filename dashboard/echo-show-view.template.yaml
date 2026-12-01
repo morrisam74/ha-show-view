@@ -1220,7 +1220,8 @@ views:
             ov.querySelector('#sv-date').textContent = DAYS[n.getDay()] + ' ' + n.getDate(); };
           setInterval(tick, 1000);
           const goClock = () => { try { const h = hass(); if (location.pathname !== '/__DASH__/echo-show') h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:'/__DASH__/echo-show', revert_timeout:0}); else { const sc = find(document,'swipe-card'); const s = sc && sc.swiper; if (s && s.activeIndex !== 1) s.slideTo(1, 0); } } catch (e) {} };
-          const show = (force) => { if ((!SAVER_ENABLED && !force) || window.__saverOn) return; window.__saverOn = 1; photo = (hass().states['input_boolean.echo_show_view_saver_photo_mode'] || {}).state === 'on'; paint(savedColor()); tick(); ov.style.display = 'block'; requestAnimationFrame(() => { ov.style.opacity = '1'; }); };
+          const autoOn = () => { const v = (hass().states['input_boolean.echo_show_view_auto_screensaver'] || {}).state; return v === 'on' ? true : v === 'off' ? false : SAVER_ENABLED; };
+          const show = (force) => { if ((!autoOn() && !force) || window.__saverOn) return; window.__saverOn = 1; photo = (hass().states['input_boolean.echo_show_view_saver_photo_mode'] || {}).state === 'on'; paint(savedColor()); tick(); ov.style.display = 'block'; requestAnimationFrame(() => { ov.style.opacity = '1'; }); };
           const wake = () => { if (!window.__saverOn) return; window.__saverOn = 0; window.__echoLast = Date.now(); window.__saverLast = Date.now(); goClock(); ov.style.opacity = '0'; setTimeout(() => { if (!window.__saverOn) ov.style.display = 'none'; }, 650); };
           window.__echoSaverShow = show; window.__echoSaverWake = wake;
           // go to a home face by its logical number (0 gallery, 1 clock, 2 timers, 3 bird box, 4 now playing, 5 weather, 6 calendar)
@@ -1294,6 +1295,7 @@ views:
               WAKERS.forEach(w => { const v = (st[w] || {}).state; if (prevW[w] === 'off' && v === 'on' && window.__saverOn) wake(); prevW[w] = v; });
               const lux = parseFloat((st['sensor.__VACA___light_level'] || {}).state); if (isFinite(lux)) { if (window.__saverOn) { if (window.__luxBase == null) window.__luxBase = lux; const b = window.__luxBase, diff = Math.abs(lux - b); if (diff > 40 && (lux > b * 1.8 || lux < b * 0.5)) { window.__luxBase = null; wake(); } } else window.__luxBase = null; lastLight = lux; }
               const btn = (st['input_button.echo_show_view_start_screensaver'] || {}).state; if (lastBtn === undefined) lastBtn = btn; else if (btn !== lastBtn) { lastBtn = btn; if (!window.__saverOn) { show(true); return; } }
+              { const ao = autoOn(); if (ao && window.__autoPrev === false) window.__saverLast = Date.now(); window.__autoPrev = ao; }
               if (window.__saverOn) return;
               const p = location.pathname; const sc = find(document,'swipe-card'); const s = sc && sc.swiper; const li = s ? (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex) : 1;
               const blocked = p === '/__DASH__/recipe' || ringing || busyTimer || (p === '/__DASH__/echo-show' && li === 3);

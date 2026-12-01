@@ -75,6 +75,9 @@ input_boolean:
   echo_show_view_clock_24h:
     name: Echo Show View 24-hour clock
     icon: mdi:hours-24
+  echo_show_view_auto_screensaver:
+    name: Echo Show View automatic screensaver
+    icon: mdi:sleep
 input_button:
   echo_show_view_show_timers:
     name: Echo Show View show timers
@@ -696,6 +699,9 @@ automation:
   - action: input_boolean.__CLOCK_24H_ACTION__
     target:
       entity_id: input_boolean.echo_show_view_clock_24h
+  - action: input_boolean.__AUTO_SAVER_ACTION__
+    target:
+      entity_id: input_boolean.echo_show_view_auto_screensaver
   - action: input_select.select_option
     target:
       entity_id: input_select.echo_show_view_characters

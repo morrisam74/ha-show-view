@@ -134,12 +134,13 @@ def fill(text, s):
         "__WAKE_MOTION__": json.dumps(list(s.get("wake_motion_sensors") or [])),
         "__SAVER_ENABLED__": "true" if s.get("screensaver", True) else "false",
         "__CLOCK_24H_ACTION__": "turn_on" if s.get("clock_24h", False) else "turn_off",
+        "__AUTO_SAVER_ACTION__": "turn_on" if s.get("screensaver", True) else "turn_off",
         "__MUSIC_MODE__": (s.get("music_mode") or "echo"),
         "__SONOS_FAVORITES__": s.get("sonos_favorites_sensor") or "sensor.sonos_favorites",
         "__SONOS_PLAYER__": s.get("sonos_player") or "media_player.none",
         "__SONOS_GROUP__": s.get("sonos_group") or "media_player.none",
         "__CHARACTERS_OPTION__": characters_option(s),
-        "__SETUP_SIG__": "clock_24h=" + ("true" if s.get("clock_24h", False) else "false") + ";characters=" + characters_option(s),
+        "__SETUP_SIG__": "clock_24h=" + ("true" if s.get("clock_24h", False) else "false") + ";characters=" + characters_option(s) + ";screensaver=" + ("true" if s.get("screensaver", True) else "false"),
     }
     tfn, sjs = music_js(s)
     rep = {"__TARGET_FN_Q__": tfn.replace("'", "''"), "__TARGET_FN__": tfn, "__SONOS_JS__": sjs, **rep}
