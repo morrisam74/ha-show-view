@@ -36,6 +36,7 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 | Weather & Calendar | Swipe up / down (or tap the dots on the right) | Moves between Today (date, analog clock, weather, up next), Calendar (month + up next) and Weather (current, hourly, 5-day). |
 | Clock: timer capsule | Tap | Jumps to the Timer face. |
 | Timer face: a timer | Tap | Shows Pause, +1 min and Cancel for 6 seconds. |
+| Clock: the big time | Hold about 1 second | Opens the clock font picker. Tap a font to switch, then Done. |
 | Clock: top-left corner | Hold 3 seconds | Starts the screensaver (if `screensaver: true`). |
 | Clock: top-right corner | Hold 3 seconds | Toggles the software mic mute (a red badge shows while muted). |
 | Screensaver: right edge | Swipe up or down | Color wheel, which follows your finger. Tap a color while the wheel is showing to jump to it. |
