@@ -40,6 +40,9 @@ clock_24h: false
 # (for example: Comfortaa or Space Grotesk); that one is loaded from Google, so the
 # Echo needs internet. Change it any time later with input_select.echo_show_view_clock_font.
 clock_font: System
+# Thin, Regular or Bold for the clock font above. Change it later with
+# input_select.echo_show_view_clock_weight, or hold the clock on the Echo.
+clock_font_weight: Regular
 
 # Little animated characters that wander across the clock and Weather & Calendar faces.
 #   auto - holiday sets by month (New Year, Valentine's Day, St. Patrick's Day, Easter,

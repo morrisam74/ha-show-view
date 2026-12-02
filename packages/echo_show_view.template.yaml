@@ -44,6 +44,13 @@ input_select:
     icon: mdi:format-font
     options:
 __CLOCK_FONT_OPTIONS__
+  echo_show_view_clock_weight:
+    name: Echo Show View clock weight
+    icon: mdi:format-bold
+    options:
+      - Thin
+      - Regular
+      - Bold
   echo_show_view_characters:
     name: Echo Show View characters
     icon: mdi:flower-tulip
@@ -736,6 +743,11 @@ automation:
       entity_id: input_select.echo_show_view_clock_font
     data:
       option: "__CLOCK_FONT__"
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.echo_show_view_clock_weight
+    data:
+      option: "__CLOCK_WEIGHT__"
   - action: input_select.select_option
     target:
       entity_id: input_select.echo_show_view_characters

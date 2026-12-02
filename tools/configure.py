@@ -127,6 +127,13 @@ def clock_font(s):
     return v
 
 
+def clock_weight(s):
+    v = str(s.get("clock_font_weight") or "Regular").strip().capitalize()
+    if v not in ("Thin", "Regular", "Bold"):
+        raise SystemExit("clock_font_weight: use Thin, Regular or Bold")
+    return v
+
+
 def clock_font_options(s):
     f = clock_font(s)
     return CLOCK_FONTS + ([f] if f not in CLOCK_FONTS else [])
@@ -160,7 +167,8 @@ def fill(text, s):
         "__CHARACTERS_OPTION__": characters_option(s),
         "__CLOCK_FONT_OPTIONS__": "\n".join("      - " + json.dumps(f) for f in clock_font_options(s)),
         "__CLOCK_FONT__": clock_font(s),
-        "__SETUP_SIG__": ("clock_24h=" + ("true" if s.get("clock_24h", False) else "false") + ";characters=" + characters_option(s) + ";screensaver=" + ("true" if s.get("screensaver", True) else "false") + ";font=" + clock_font(s))[:100],
+        "__CLOCK_WEIGHT__": clock_weight(s),
+        "__SETUP_SIG__": ("clock_24h=" + ("true" if s.get("clock_24h", False) else "false") + ";characters=" + characters_option(s) + ";screensaver=" + ("true" if s.get("screensaver", True) else "false") + ";font=" + clock_font(s) + ";weight=" + clock_weight(s))[-100:],
     }
     tfn, sjs = music_js(s)
     rep = {"__TARGET_FN_Q__": tfn.replace("'", "''"), "__TARGET_FN__": tfn, "__SONOS_JS__": sjs, **rep}

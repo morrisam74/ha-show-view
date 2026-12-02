@@ -36,7 +36,7 @@ After 1 minute untouched, the Echo returns to the Clock. It stays put on the Cam
 | Weather & Calendar | Swipe up / down (or tap the dots on the right) | Moves between Today (date, analog clock, weather, up next), Calendar (month + up next) and Weather (current, hourly, 5-day). |
 | Clock: timer capsule | Tap | Jumps to the Timer face. |
 | Timer face: a timer | Tap | Shows Pause, +1 min and Cancel for 6 seconds. |
-| Clock: the big time | Hold about 1 second | Opens the clock font picker. Tap a font to switch, then Done. |
+| Clock: the big time | Hold about 1 second | Opens the clock font picker. Tap Thin, Regular or Bold and a font to switch, then Done. |
 | Clock: top-left corner | Hold 3 seconds | Starts the screensaver (if `screensaver: true`). |
 | Clock: top-right corner | Hold 3 seconds | Toggles the software mic mute (a red badge shows while muted). |
 | Screensaver: right edge | Swipe up or down | Color wheel, which follows your finger. Tap a color while the wheel is showing to jump to it. |
@@ -80,6 +80,7 @@ Now Playing and the mini player show a progress bar with elapsed and remaining t
 
 ## Things you can automate
 
+- `input_select.echo_show_view_clock_weight`: Thin, Regular or Bold for the clock font (`clock_font_weight` in `my_settings.yaml` sets the starting weight).
 - `input_select.echo_show_view_clock_font`: changes the font of the big clock, the screensaver numbers and the small analog clock right away. Built in: System, Rounded, Condensed, Block, Digital, Elegant, Modern and Retro (these work offline). Set the starting font with `clock_font` in `my_settings.yaml`, which can also name any Google Font.
 - `input_boolean.echo_show_view_auto_screensaver`: turn it on or off to choose whether the screensaver starts by itself after 5 minutes without a touch.
 - `input_button.echo_show_view_start_screensaver`: press it to start the screensaver (works even when the automatic screensaver is turned off with `screensaver: false`).
