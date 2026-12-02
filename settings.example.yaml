@@ -21,6 +21,12 @@ weather_city: ""
 # Optional camera for the camera face (leave empty to show "No camera configured")
 camera:
 
+# Cameras offered when you hold the camera page to pick a layout (1-4 cameras).
+# Leave empty to offer every camera in Home Assistant.
+camera_choices: []
+#  - camera.front_door
+#  - camera.garden
+
 # Calendars for the Calendar face. color and icon are optional.
 calendars:
   - entity: calendar.birthdays

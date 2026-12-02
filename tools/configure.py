@@ -127,6 +127,17 @@ def clock_font(s):
     return v
 
 
+def camera_choices(s):
+    v = s.get("camera_choices") or []
+    if isinstance(v, str):
+        v = [x.strip() for x in v.split(",")]
+    v = [str(x).strip() for x in v if str(x).strip()]
+    for x in v:
+        if not re.fullmatch(r"camera\.[a-z0-9_]+", x):
+            raise SystemExit("camera_choices: " + x + " is not a camera entity id")
+    return ",".join(v)
+
+
 def clock_weight(s):
     v = str(s.get("clock_font_weight") or "Regular").strip().capitalize()
     if v not in ("Thin", "Regular", "Bold"):
@@ -153,6 +164,7 @@ def fill(text, s):
         "__WEATHER_CITY__": html.escape(str(s.get("weather_city") or "My Location")),
         "__CRIT3D_BASE__": "/local/echo-show-view/critters3d/",
         "__CAMERA__": s.get("camera") or "camera.none",
+        "__CAMERA_CHOICES__": camera_choices(s),
         "__DASH__": s["dashboard_path"],
         "__WEBHOOK_ID__": s["webhook_id"],
         "__CALENDARS__": json.dumps(cals),
@@ -209,18 +221,6 @@ def build_package(s):
 def build_dashboard(s):
     text = fill((ROOT / "dashboard" / "echo-show-view.template.yaml").read_text(), s)
     dash = yaml.safe_load(text)
-    if not s.get("camera"):
-        home = next(v for v in dash["views"] if v.get("path") == "echo-show")
-        faces = home["cards"][0]["cards"][1]["cards"]
-        for i, f in enumerate(faces):
-            if "camera.none" in json.dumps(f):
-                faces[i] = {
-                    "type": "custom:button-card", "show_name": False, "show_icon": False, "show_state": False,
-                    "tap_action": {"action": "none"}, "hold_action": {"action": "none"},
-                    "styles": {"card": [{"background": "none"}, {"border": "none"}, {"box-shadow": "none"}, {"height": "100vh"}],
-                               "custom_fields": {"m": [{"position": "absolute"}, {"inset": "0"}, {"display": "flex"}, {"align-items": "center"}, {"justify-content": "center"}]}},
-                    "custom_fields": {"m": "<div style=\"color:white;font-size:4vh;opacity:.8;text-align:center\">No camera configured<br><span style=\"font-size:2.6vh\">Add one in my_settings.yaml</span></div>"},
-                }
     left = re.findall(r"__[A-Z_]+__", json.dumps(dash))
     if left:
         die("unfilled placeholders in dashboard: " + ", ".join(sorted(set(left))))
