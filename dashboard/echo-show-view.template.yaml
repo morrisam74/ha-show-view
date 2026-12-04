@@ -1445,7 +1445,7 @@ views:
           homeBtn.addEventListener('pointerdown', e => { hbXY = [e.clientX, e.clientY]; e.stopPropagation(); }, true);
           homeBtn.addEventListener('pointerup', e => { e.stopPropagation(); if (!hbXY || Math.hypot(e.clientX - hbXY[0], e.clientY - hbXY[1]) > 18) { hbXY = null; return; } hbXY = null; window.__echoLast = Date.now(); window.__saverLast = Date.now(); const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const sw = sc && sc.swiper; if (sw) sw.slideTo(1, 450); }, true);
           ['click','touchstart','touchend','mousedown','mouseup'].forEach(ev => homeBtn.addEventListener(ev, e => e.stopPropagation(), true));
-          const placeHome = () => { try { window.__esvPH = (window.__esvPH || 0) + 1; window.__esvHB = homeBtn; if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') { window.__esvPHr = 'off'; homeBtn.style.display = 'none'; return; }
+          window.__esvTpl = '__BUILD__'; const placeHome = () => { try { window.__esvPH = (window.__esvPH || 0) + 1; window.__esvHB = homeBtn; if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') { window.__esvPHr = 'off'; homeBtn.style.display = 'none'; return; }
               const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1;
               window.__esvPHr = 'li' + li; if (li === 1) { homeBtn.style.display = 'none'; return; }
               const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;

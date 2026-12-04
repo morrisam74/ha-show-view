@@ -10,6 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '__ESV_VERSION__';
+const ESV_BUILD = '__ESV_BUILD__';
 const T = /*__TEMPLATES__*/null;
 let ESV_BASE = '/hacsfiles/ha-show-view/';
 try { ESV_BASE = new URL('./', import.meta.url).pathname; } catch (e) { /* loaded without a module URL */ }
@@ -85,6 +86,9 @@ function esvValues(s, hass) {
     ['__TIMER_SOUND__', hassUrl + ESV_BASE + 'sounds/echo_timer_alert_b.wav'],
     ['__DAILY_PICTURE__', s.daily_picture === false ? 'false' : 'true'],
     ['__BING_MARKET__', s.bing_market || 'en-US'],
+    ['__ECHO_ID__', s.slug],
+    ['__SHARE_DEFAULT__', s.android_share === false ? 'false' : 'true'],
+    ['__BUILD__', ESV_BUILD],
   ];
 }
 
@@ -149,7 +153,7 @@ class EchoShowViewStrategy extends HTMLElement {
           const hb = document.getElementById('echo-home-btn');
           const v = 'p=' + location.pathname + ' ua' + (/Echo Show|; wv\)/.test(navigator.userAgent) ? 1 : 0) + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' tf' + f('__echoTimerFace7') + ' sv' + f('__echoSaver1') + ' wd' + f('__echoWD')
             + ' on' + f('__saverOn') + (window.__esvSaverOv ? '(' + window.__esvSaverOv.style.display + '/' + window.__esvSaverOv.style.opacity + ')' : '') + ' hb' + (hb ? hb.style.display || 'set' : 0) + ' i' + (sw ? sw.activeIndex : '-') + '/' + (sw ? sw.slides.length : '-') + ' L' + (window.__echoLogical && sw ? window.__echoLogical(sw) : '-')
-            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' g' + (window.__esvGen || 0) + ' t:' + (sw ? Array.from(sw.slides).map((x) => (x.tagName || '').toLowerCase().replace('hui-', '').replace('-card', '').slice(0, 6)).join(',') : '') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' PH' + (window.__esvPH || 0) + ':' + (window.__esvPHr || '') + (window.__esvHB ? (window.__esvHB === hb ? '=' : '!') + window.__esvHB.style.display : '') + ' nHB' + document.querySelectorAll('#echo-home-btn').length + ' AP' + (window.__esvAP || 0) + ' SY' + (window.__esvSY || 0) + ':' + (window.__esvSYc || '') + (window.__esvFE ? ' FE:' + window.__esvFE.join(' | ') : '') + (window.__esvSaverErr ? ' sverr:' + window.__esvSaverErr : '') + ' e:' + errs.slice(-2).join(' | ');
+            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' g' + (window.__esvGen || 0) + ' t:' + (sw ? Array.from(sw.slides).map((x) => (x.tagName || '').toLowerCase().replace('hui-', '').replace('-card', '').slice(0, 6)).join(',') : '') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' tpl' + (window.__esvTpl || '-').split('.').pop() + '/' + ESV_BUILD.split('.').pop() + ' PH' + (window.__esvPH || 0) + ':' + (window.__esvPHr || '') + (window.__esvHB ? (window.__esvHB === hb ? '=' : '!') + window.__esvHB.style.display : '') + ' nHB' + document.querySelectorAll('#echo-home-btn').length + ' AP' + (window.__esvAP || 0) + ' SY' + (window.__esvSY || 0) + ':' + (window.__esvSYc || '') + (window.__esvFE ? ' FE:' + window.__esvFE.join(' | ') : '') + (window.__esvSaverErr ? ' sverr:' + window.__esvSaverErr : '') + ' e:' + errs.slice(-2).join(' | ');
           h.callService('input_text', 'set_value', { entity_id: vpId, value: v.slice(0, 255) }).catch(() => null);
         } catch (x) { /* ignore */ } }, 3000);
       }
@@ -298,12 +302,22 @@ class EchoShowViewSetup extends HTMLElement {
   <div class="row"><div><label class="f">Daily picture (Bing) as "Auto"</label><select data-k="daily_picture">${opt([['true', 'On'], ['false', 'Off']], String(s.daily_picture !== false))}</select></div>
    <div><label class="f">Picture region</label><input type="text" data-k="bing_market" value="${esvEsc(s.bing_market || 'en-US')}"></div></div>
  </section>
+ <section><h2>7. Sharing recipes from a phone</h2>
+  ${s.webhook_id ? `<label class="f">This Echo's share address (iPhone Shortcut)</label>
+   <div style="display:flex;gap:10px"><input type="text" readonly id="esv-hook" value="${esvEsc(((h.auth && h.auth.data && h.auth.data.hassUrl) || location.origin) + '/api/webhook/' + s.webhook_id)}"><button id="esv-copy" type="button" style="flex:none;padding:8px 14px;font-size:14px">Copy</button></div>
+   <div class="hint">Use this address in a Shortcut named after this Echo (for example "Show on ${esvEsc(s.label || 'Echo')}"). Each Echo has its own address, so a recipe only goes to the Echo you pick. Keep it private. See docs/PHONE_SHARING.md.</div>`
+    : '<div class="hint">The share address appears here after the first save.</div>'}
+  <label class="f">Android "Share → Home Assistant" goes to this Echo</label><select data-k="android_share">${opt([['true', 'Yes'], ['false', 'No']], String(s.android_share !== false))}</select>
+  <div class="hint">Android's share button doesn't say which Echo. Set Yes on the Echo that should get those shares (usually the kitchen) and No on the others.</div>
+ </section>
  <section><button id="esv-save" ${echos.length ? '' : 'disabled'}>${s.installed ? 'Save changes' : 'Create everything'}</button>
   <pre id="esv-log" style="display:none"></pre></section>
 </div>`;
     this.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('change', () => this._read(el)));
     this.querySelectorAll('[data-list]').forEach((el) => el.addEventListener('change', () => this._readList(el.dataset.list)));
     this.querySelector('#esv-save').addEventListener('click', () => this._save());
+    const cp = this.querySelector('#esv-copy');
+    if (cp) cp.addEventListener('click', () => { const i = this.querySelector('#esv-hook'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } cp.textContent = 'Copied'; });
     const chk = this.querySelector('#esv-check');
     if (chk) chk.addEventListener('click', () => this._checkFolder());
   }
@@ -335,7 +349,7 @@ class EchoShowViewSetup extends HTMLElement {
       this._render();
       return;
     }
-    if (['clock_24h', 'screensaver', 'daily_picture'].includes(k)) this._s[k] = v === 'true';
+    if (['clock_24h', 'screensaver', 'daily_picture', 'android_share'].includes(k)) this._s[k] = v === 'true';
     else if (k === 'slug') this._s.slug = esvSlug(v);
     else if (k === 'icon') {
       this._s.icon = v.trim();

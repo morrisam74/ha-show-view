@@ -547,6 +547,8 @@ automation:
   conditions:
   - condition: template
     value_template: '{{ trigger.platform != ''conversation'' or trigger.device_id == device_id(''assist_satellite.__VACA__'') }}'
+  - condition: template
+    value_template: '{{ trigger.platform != ''event'' or (trigger.event.data.echo | default('''') | string | lower) in [''__ECHO_ID__'', ''__VA_SENSOR__''] or ((trigger.event.data.echo | default('''')) == '''' and __SHARE_DEFAULT__) }}'
   actions:
   - choose:
     - conditions:
