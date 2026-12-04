@@ -149,11 +149,12 @@ class EchoShowViewStrategy extends HTMLElement {
           const hb = document.getElementById('echo-home-btn');
           const v = 'p=' + location.pathname + ' ua' + (/Echo Show|; wv\)/.test(navigator.userAgent) ? 1 : 0) + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' tf' + f('__echoTimerFace7') + ' sv' + f('__echoSaver1') + ' wd' + f('__echoWD')
             + ' on' + f('__saverOn') + ' hb' + (hb ? hb.style.display || 'set' : 0) + ' i' + (sw ? sw.activeIndex : '-') + '/' + (sw ? sw.slides.length : '-') + ' L' + (window.__echoLogical && sw ? window.__echoLogical(sw) : '-')
-            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' e:' + errs.slice(-2).join(' | ');
+            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' g' + (window.__esvGen || 0) + ' t:' + (sw ? Array.from(sw.slides).map((x) => (x.tagName || '').toLowerCase().replace('hui-', '').replace('-card', '').slice(0, 6)).join(',') : '') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' e:' + errs.slice(-2).join(' | ');
           h.callService('input_text', 'set_value', { entity_id: vpId, value: v.slice(0, 255) }).catch(() => null);
         } catch (x) { /* ignore */ } }, 3000);
       }
     } catch (e) { /* ignore */ }
+    window.__esvGen = (window.__esvGen || 0) + 1;
     const dash = esvFill(T.dash, s, hass);
     const views = dash.views || [];
     views.push(Object.assign(esvSetupView(), { subview: true }));
