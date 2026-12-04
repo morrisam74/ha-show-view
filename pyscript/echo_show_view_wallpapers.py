@@ -26,6 +26,20 @@ DEF_SENSOR = "sensor.echo_show_view_wallpapers"
 DEF_VERSION = "input_text.echo_show_view_daily_version"
 
 
+def _get(entity):
+    try:
+        return state.get(entity)
+    except Exception:
+        return None
+
+
+def _attrs(entity):
+    try:
+        return dict(state.getattr(entity) or {})
+    except Exception:
+        return {}
+
+
 def _ok_path(p, default, need_www=False):
     p = str(p or "").strip().rstrip("/")
     if not p.startswith("/") or ".." in p:
@@ -132,7 +146,7 @@ def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None):
     cache = _ok_path(cache, DEF_CACHE, need_www=True)
     sensor = sensor if sensor and str(sensor).startswith("sensor.") else DEF_SENSOR
     files, made = task.executor(_scan, src, cache)
-    attrs = dict(state.getattr(sensor) or {})
+    attrs = _attrs(sensor)
     attrs.update({"files": files or [], "source": src, "cache": cache, "icon": "mdi:image-multiple",
                   "message": "" if files is not None else "Folder not found: " + src})
     state.set(sensor, len(files or []), new_attributes=attrs)
@@ -165,7 +179,7 @@ def echo_show_view_daily_refresh(cache=None, sensor=None, version=None, market="
     cache = _ok_path(cache, DEF_CACHE, need_www=True)
     sensor = sensor if sensor and str(sensor).startswith("sensor.") else DEF_SENSOR
     version = version if version and str(version).startswith("input_text.") else DEF_VERSION
-    last = state.getattr(sensor) or {}
+    last = _attrs(sensor)
     try:
         url, title, credit, changed = task.executor(_bing, str(market or "en-US"), cache + "/daily.jpg", last.get("daily_url", ""))
     except Exception as err:
@@ -173,7 +187,9 @@ def echo_show_view_daily_refresh(cache=None, sensor=None, version=None, market="
         return
     attrs = dict(last)
     attrs.update({"daily_url": url, "daily_title": title, "daily_credit": credit})
-    cur = state.get(sensor) if state.get(sensor) not in (None, "unknown") else 0
+    cur = _get(sensor)
+    if cur in (None, "unknown", "unavailable"):
+        cur = 0
     state.set(sensor, cur, new_attributes=attrs)
     if changed:
         input_text.set_value(entity_id=version, value=str(int(datetime.now().timestamp())))
