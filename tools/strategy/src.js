@@ -216,7 +216,8 @@ class EchoShowViewSetup extends HTMLElement {
   <div class="hint">Best: the Echo's own <b>Music Assistant</b> player (add the Echo as a player in Music Assistant first). The plain "Echo speaker (VACA)" player works, but voice "play …" and the music library need Music Assistant.</div>
   <label class="f">Music mode</label><select data-k="music_mode">${opt([['echo', 'Echo speaker (Music Assistant)'], ['sonos', 'Sonos remote']], s.music_mode)}</select>
   ${s.music_mode === 'sonos' ? `<label class="f">Sonos speaker in this room</label><select data-k="sonos_player">${opt(players(['sonos'], s.sonos_player), s.sonos_player, 'Choose…')}</select>
-   <label class="f">Sonos speakers to list (blank = all)</label><input type="text" data-k="sonos_speakers" value="${esvEsc(esvList(s.sonos_speakers).join(', '))}">
+   <label class="f">Sonos speakers in the Echo's Speakers panel</label>${checks('sonos_speakers', this._ids('media_player').filter((id) => ((h.entities || {})[id] || {}).platform === 'sonos'), esvList(s.sonos_speakers))}
+   <div class="hint">Tick the speakers this Echo should list and group. If you have Sonos in more than one home, tick only this home's. None ticked = every Sonos speaker.</div>
    <label class="f">Sonos favorites sensor</label><input type="text" data-k="sonos_favorites" value="${esvEsc(s.sonos_favorites || 'sensor.sonos_favorites')}">`
     : `<label class="f">Speaker group (optional)</label><select data-k="sonos_group">${opt(players(['music_assistant'], s.sonos_group), s.sonos_group, 'None')}</select>
    <div class="hint">A Music Assistant group that includes this Echo. Leave it on None if you don't have one.</div>`}
