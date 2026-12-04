@@ -109,6 +109,14 @@ class EchoShowViewStrategy extends HTMLElement {
     if (!T) return { views: [esvSetupView('The Echo Show View file did not load correctly. Reinstall it from the Marketplace.')] };
     const s = config || {};
     if (!s.vaca || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
+    try {
+      // Diagnostic: report what browser an Echo uses (desktop browsers and the phone app are skipped).
+      const ua = navigator.userAgent;
+      if (!window.__esvUA && !/Windows NT|Macintosh|iPhone|iPad|Home ?Assistant\//i.test(ua)) {
+        window.__esvUA = 1;
+        setTimeout(() => { try { const h = document.querySelector('home-assistant').hass; h.callService('input_text', 'set_value', { entity_id: 'input_text.' + esvPrefix(s.slug) + 'viewport', value: ('UA ' + ua).slice(0, 255) }).catch(() => null); } catch (x) { /* not in a page */ } }, 2500);
+      }
+    } catch (e) { /* ignore */ }
     const dash = esvFill(T.dash, s, hass);
     const views = dash.views || [];
     views.push(Object.assign(esvSetupView(), { subview: true }));

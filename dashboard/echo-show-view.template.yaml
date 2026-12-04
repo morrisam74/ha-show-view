@@ -24,7 +24,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'
@@ -94,7 +94,7 @@ views:
             const tiles = [tile('AUTO', '__WALL__daily.jpg?v=' + ver, 'Auto (daily)')].concat(files.map(f => tile(f, '__WALL__thumbs/' + encodeURIComponent(f) + '.jpg', ''))).join('');
             return '<div style="position:absolute;inset:0;border-radius:32px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);color:white;padding:2.2vh 1.6vw;box-sizing:border-box;display:flex;flex-direction:column;font-family:-apple-system,\'SF Pro Display\',\'Helvetica Neue\',Roboto,sans-serif">'
               + '<div style="font-size:3.6vh;font-weight:600;margin:0 .6vw 1.4vh">Wallpapers <span style="font-size:2.2vh;font-weight:400;opacity:.7">· ' + (files.length + 1) + '</span></div>'
-              + '<div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vh;align-content:start" ontouchstart="event.stopPropagation()">' + tiles + '</div></div>';
+              + '<div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vh;align-content:start" ontouchstart="event.stopPropagation()">' + tiles + (states['sensor.echo_show_view_wallpapers'] ? '' : '<div style="grid-column:1/-1;margin-top:2vh;padding:2vh 2.4vh;border-radius:18px;background:rgba(0,0,0,.35);font-size:2.4vh;line-height:1.4;opacity:.9">Your own pictures and the daily picture need the Echo Show View <b>Extras</b> (see docs/EXTRAS.md in the repository).</div>') + '</div></div>';
             ]]]
       - type: custom:button-card
         show_name: false
@@ -1262,7 +1262,7 @@ views:
         action: none
       custom_fields:
         x: |-
-          [[[ if (!window.__vpSent && /Echo Show/.test(navigator.userAgent)) { window.__vpSent = 1; setTimeout(() => { try {
+          [[[ if (!window.__vpSent && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__vpSent = 1; setTimeout(() => { try {
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const sc = find(document,'swipe-card'); const s = sc && sc.swiper; let np = '';
             if (s) { const slide = s.slides[4]; const bc = slide && slide.querySelector('button-card'); const host = bc || (slide && slide.firstElementChild);
@@ -1272,7 +1272,7 @@ views:
             document.querySelector('home-assistant').hass.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: (innerWidth + 'x' + innerHeight + np).slice(0,250)});
           } catch (e) { document.querySelector('home-assistant').hass.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: 'ERR ' + String(e).slice(0,200)}); } }, 6000); } return ''; ]]]
         idle: |-
-          [[[ if (!window.__echoIdleOn && /Echo Show/.test(navigator.userAgent)) { window.__echoIdleOn = 1; window.__echoLast = Date.now();
+          [[[ if (!window.__echoIdleOn && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoIdleOn = 1; window.__echoLast = Date.now();
             ['pointerdown','touchstart','touchmove','wheel','keydown','mousedown'].forEach(ev => window.addEventListener(ev, () => { window.__echoLast = Date.now(); }, {capture:true, passive:true}));
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             setInterval(() => { try { if (Date.now() - window.__echoLast < 60000) return; const h = document.querySelector('home-assistant').hass; const st = h.states;
@@ -1282,7 +1282,7 @@ views:
               const sc = find(document,'swipe-card'); const s = sc && sc.swiper; if (s) { const li = (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex); if (li !== 1 && li !== 3 && !(li === 2 && busyTimer)) s.slideTo(1, 600); } window.__echoLast = Date.now(); } catch (e) {} }, 5000); }
             return ''; ]]]
         startclock: |-
-          [[[ if (!window.__echoStartClock && /Echo Show/.test(navigator.userAgent)) { window.__echoStartClock = 1;
+          [[[ if (!window.__echoStartClock && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoStartClock = 1;
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const toClock = (tries) => { if (location.pathname !== '/__DASH__/echo-show') return; const sc = find(document,'swipe-card'); const s = sc && sc.swiper;
               if (s && s.slides && s.slides.length > 1) { if (s.activeIndex !== 1) s.slideTo(1, 0); } else if (tries > 0) setTimeout(() => toClock(tries - 1), 400); };
@@ -1291,7 +1291,7 @@ views:
             window.addEventListener('popstate', () => setTimeout(() => toClock(10), 300));
           } return ''; ]]]
         minihide: |-
-          [[[ if (!window.__echoMiniHide && /Echo Show/.test(navigator.userAgent)) { window.__echoMiniHide = 1;
+          [[[ if (!window.__echoMiniHide && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoMiniHide = 1;
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const apply = () => { try { const sc = find(document,'swipe-card'); const s = sc && sc.swiper; const mini = find(document,'[data-echo-mini]'); if (!mini) return; const host = mini.getRootNode().host;
                 const hide = location.pathname === '/__DASH__/echo-show' && s && (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex) === 4; if (host) host.style.visibility = hide ? 'hidden' : ''; } catch (e) {} };
@@ -1299,7 +1299,7 @@ views:
             hook(20); setInterval(() => { hook(0); apply(); }, 2000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 400));
           } return ''; ]]]
         timerface: |-
-          [[[ if (!window.__echoTimerFace7 && /Echo Show/.test(navigator.userAgent)) { window.__echoTimerFace7 = 1;
+          [[[ if (!window.__echoTimerFace7 && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoTimerFace7 = 1;
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const findAll = (r,s,acc=[],d=0)=>{if(!r||d>16)return acc; if(r.querySelectorAll){ r.querySelectorAll(s).forEach(e=>acc.push(e)); r.querySelectorAll('*').forEach(e=>{ if(e.shadowRoot) findAll(e.shadowRoot,s,acc,d+1); }); } return acc;};
             const busy = () => { const st = document.querySelector('home-assistant').hass.states; return ['1','2','3'].some(i => ['active','paused'].includes((st['timer.echo_show_view_timer_' + i]||{}).state)) || (st['input_boolean.echo_show_view_timer_ringing']||{}).state === 'on'; };
@@ -1329,7 +1329,7 @@ views:
             hook(30); setInterval(() => { hook(0); apply(); }, 1000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 300));
           } return ''; ]]]
         saver: |-
-          [[[ if (!window.__echoWD && /Echo Show/.test(navigator.userAgent)) { window.__echoWD = 1;
+          [[[ if (!window.__echoWD && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoWD = 1;
             const WD_LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
             const wdHass = () => { const ha = document.querySelector('home-assistant'); return ha && ha.hass; };
             const wdVisible = () => { let vis = 0; const walk = r => { for (const e of r.querySelectorAll('*')) { if (vis) return; if (e.localName === 'button-card') { const b = e.getBoundingClientRect(); if (b.width > 40 && b.height > 40) { vis = 1; return; } } if (e.shadowRoot) walk(e.shadowRoot); } }; walk(document); return vis; };
@@ -1356,7 +1356,7 @@ views:
               } catch (e) {}
             }, 15000);
           }
-          if (!window.__echoSaver1 && /Echo Show/.test(navigator.userAgent)) { window.__echoSaver1 = 1;
+          if (!window.__echoSaver1 && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoSaver1 = 1;
           const SAVER_ENABLED = __SAVER_ENABLED__; const IDLE_MS = 5 * 60 * 1000;
           const COLORS = ['#3f9b5e','#2e8b8b','#2f6fb5','#4b4fb0','#7a4cc2','#c2508f','#d24b4b','#e07a2e','#e8b931','#c9b48a','#8e9aa6','#1c1c1e'];
           const WAKERS = __WAKE_MOTION__; // motion sensors (binary_sensor ids) that wake the screensaver
@@ -1587,7 +1587,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'
@@ -1750,7 +1750,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'
@@ -1982,7 +1982,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "'')"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'
