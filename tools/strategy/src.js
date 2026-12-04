@@ -113,17 +113,6 @@ class EchoShowViewStrategy extends HTMLElement {
     if (!T) return { views: [esvSetupView('The Echo Show View file did not load correctly. Reinstall it from the Marketplace.')] };
     const s = config || {};
     if (!s.vaca || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
-    try {
-      // The Echo-only scripts start once per page and are tied to the dashboard that started them.
-      // If View Assist switched this page here from another Echo dashboard, reload once so ours start.
-      const mine = s.dash || esvDash();
-      const ran = window.__vpSent || window.__echoIdleOn || window.__echoWD || window.__echoSaver1;
-      if (ran && window.__esvDash !== mine && location.pathname.split('/')[1] === mine) {
-        window.__esvDash = mine;
-        setTimeout(() => location.reload(), 300);
-      }
-      window.__esvDash = mine;
-    } catch (e) { /* ignore */ }
     // The swipe card on screen. Home Assistant can keep a previous dashboard's page loaded but hidden,
     // so the first swipe card in the page is not always the one you're looking at.
     window.__esvSC = () => {
