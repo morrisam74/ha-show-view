@@ -214,3 +214,48 @@ def echo_show_view_daily_refresh(cache=None, sensor=None, version=None, market="
     state.set(sensor, cur, new_attributes=attrs)
     if changed:
         input_text.set_value(entity_id=version, value=str(int(datetime.now().timestamp())))
+
+
+@pyscript_compile
+def _move(src, names, back):
+    import os, shutil
+    hidden = os.path.join(src, "Hidden")
+    os.makedirs(hidden, exist_ok=True)
+    moved = 0
+    for n in names:
+        n = os.path.basename(str(n))
+        a, b = (os.path.join(hidden, n), os.path.join(src, n)) if back else (os.path.join(src, n), os.path.join(hidden, n))
+        if os.path.isfile(a) and not os.path.exists(b):
+            shutil.move(a, b)
+            moved += 1
+    return moved
+
+
+@service
+def echo_show_view_hide_wallpapers(source=None, files=None, unhide=False):
+    """yaml
+    name: Echo Show View - hide wallpapers
+    description: Move pictures into a Hidden folder inside the background folder so the gallery skips them (nothing is deleted). Set unhide to move them back.
+    fields:
+      source:
+        description: Background folder (the same text as on the setup page; {month} etc. work)
+        example: /media/{month}
+        selector:
+          text:
+      files:
+        description: File names to hide, as a list or comma separated
+        example: summer1.jpg, beach.jpg
+        selector:
+          object:
+      unhide:
+        description: Move them back out of Hidden
+        selector:
+          boolean:
+    """
+    src = _ok_path(_expand(source), "")
+    if not src:
+        log.warning("echo_show_view: hide_wallpapers needs a folder")
+        return
+    names = files if isinstance(files, list) else [x.strip() for x in str(files or "").split(",") if x.strip()]
+    n = task.executor(_move, src, names, bool(unhide))
+    log.info(f"echo_show_view: {'unhid' if unhide else 'hid'} {n} pictures in {src}")

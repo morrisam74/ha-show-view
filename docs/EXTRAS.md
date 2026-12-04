@@ -47,6 +47,10 @@ Put these in the folder path and they're filled in each time the folder is read:
 
 For example `/config/www/{month}` reads `/config/www/December` now and `/config/www/January` from the 1st. `/media/photos/{year}/{month}` works the same way. Use **Check folder** on the setup page to see how many pictures it finds.
 
+### Hiding pictures
+
+To keep a picture out of the gallery without deleting it, move it into a folder called `Hidden` inside the background folder. The `pyscript.echo_show_view_hide_wallpapers` action does this for you (`unhide: true` moves them back).
+
 Every 10 minutes the folder is read again. Screen-sized copies and thumbnails go into `/config/www/echo-show-view/<short id>/`, which is where the Echo loads them from, so your originals are never changed. To read the folder right away, pull down on the Wallpapers face on the Echo.
 
 `.jpg`, `.png`, `.webp`, `.gif` and `.bmp` pictures are used. Photos are turned the right way up automatically.
