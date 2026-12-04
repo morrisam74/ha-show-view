@@ -1307,15 +1307,15 @@ views:
             const busy = () => { const st = document.querySelector('home-assistant').hass.states; return ['1','2','3'].some(i => ['active','paused'].includes((st['timer.echo_show_view_timer_' + i]||{}).state)) || (st['input_boolean.echo_show_view_timer_ringing']||{}).state === 'on'; };
             const isTimerSlide = el => !!(el && (/vertical-stack/i.test(el.tagName) || (el.querySelector && el.querySelector('hui-vertical-stack-card'))));
             window.__echoLogical = (s) => { const t = window.__echoTimerSlide; const removed = !(t && t.isConnected); return (removed && s.activeIndex >= 2) ? s.activeIndex + 1 : s.activeIndex; };
-            const sync = (s) => { try {
-                { const cand = Array.from(s.slides).find(isTimerSlide); if (cand && cand !== window.__echoTimerSlide) window.__echoTimerSlide = cand; }
+            const sync = (s) => { try { window.__esvSY = (window.__esvSY || 0) + 1;
+                { const cand = Array.from(s.slides).find(isTimerSlide); window.__esvSYc = cand ? (cand === window.__echoTimerSlide ? 'same' : 'new') : 'none'; if (cand && cand !== window.__echoTimerSlide) window.__echoTimerSlide = cand; }
                 const t = window.__echoTimerSlide; if (!t) return; const b = busy();
                 const refresh = () => { s.update(); if (s.pagination) { try { s.pagination.render(); s.pagination.update(); } catch (e) {} } };
                 if (!b && t.isConnected) { const onIt = s.slides[s.activeIndex] === t; t.remove(); refresh(); if (onIt) s.slideTo(1, 0); }
                 else if (b && !t.isConnected) { const cur = s.activeIndex; const clock = s.slides[1]; if (clock) { clock.after(t); refresh(); if (cur >= 2) s.slideTo(cur + 1, 0); } }
               } catch (e) {} };
             const caps = () => findAll(document,'hui-horizontal-stack-card').find(e => { const r = e.getRootNode(); return r && r.host && !r.host.closest('swipe-card') && /layout/i.test(r.host.tagName); });
-            const apply = () => { try { if (location.pathname !== '/__DASH__/echo-show') return; const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (!s) return; sync(s);
+            const apply = () => { try { window.__esvAP = (window.__esvAP || 0) + 1; if (location.pathname !== '/__DASH__/echo-show') return; const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (!s) return; sync(s);
                 const cap = caps(); if (cap) { const idx = window.__echoLogical(s); cap.style.zIndex = '995'; cap.style.pointerEvents = 'auto';
                   cap.style.visibility = idx === 1 ? '' : 'hidden';
                   if (idx === 1) { const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;
@@ -1445,12 +1445,12 @@ views:
           homeBtn.addEventListener('pointerdown', e => { hbXY = [e.clientX, e.clientY]; e.stopPropagation(); }, true);
           homeBtn.addEventListener('pointerup', e => { e.stopPropagation(); if (!hbXY || Math.hypot(e.clientX - hbXY[0], e.clientY - hbXY[1]) > 18) { hbXY = null; return; } hbXY = null; window.__echoLast = Date.now(); window.__saverLast = Date.now(); const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const sw = sc && sc.swiper; if (sw) sw.slideTo(1, 450); }, true);
           ['click','touchstart','touchend','mousedown','mouseup'].forEach(ev => homeBtn.addEventListener(ev, e => e.stopPropagation(), true));
-          const placeHome = () => { try { if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') { homeBtn.style.display = 'none'; return; }
+          const placeHome = () => { try { window.__esvPH = (window.__esvPH || 0) + 1; window.__esvHB = homeBtn; if (window.__saverOn || location.pathname !== '/__DASH__/echo-show') { window.__esvPHr = 'off'; homeBtn.style.display = 'none'; return; }
               const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1;
-              if (li === 1) { homeBtn.style.display = 'none'; return; }
+              window.__esvPHr = 'li' + li; if (li === 1) { homeBtn.style.display = 'none'; return; }
               const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;
               homeBtn.style.bottom = '3vh';
-              homeBtn.style.display = 'flex'; } catch (x) {} };
+              homeBtn.style.display = 'flex'; window.__esvPHr = 'flex'; } catch (x) { window.__esvPHr = 'err ' + String(x && x.message).slice(0, 40); } };
           setInterval(placeHome, 500); window.addEventListener('location-changed', () => setTimeout(placeHome, 300));
           let drag = null;
            ov.addEventListener('pointerdown', e => { e.stopPropagation(); const visible = strip.style.opacity === '1'; const right = !photo && e.clientX > innerWidth * (visible ? 0.74 : 0.8); drag = {x: e.clientX, y: e.clientY, right, visible, moved: false};
