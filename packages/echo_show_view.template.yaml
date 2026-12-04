@@ -140,7 +140,9 @@ automation:
     command:
     - play [some] {station} [radio]
     - play [the] {station} station
-  conditions: []
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.platform != ''conversation'' or trigger.device_id == device_id(''assist_satellite.__VACA__'') }}'
   actions:
   - variables:
       mode: __MUSIC_MODE__
@@ -210,7 +212,9 @@ automation:
     - open [the] music [player]
     - what's playing
     id: voice_show
-  conditions: []
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.platform != ''conversation'' or trigger.device_id == device_id(''assist_satellite.__VACA__'') }}'
   actions:
   - choose:
     - conditions:
@@ -266,7 +270,9 @@ automation:
     - stop
     - enough
     - ok stop
-  conditions: []
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.platform != ''conversation'' or trigger.device_id == device_id(''assist_satellite.__VACA__'') }}'
   actions:
   - choose:
     - conditions:
@@ -441,7 +447,7 @@ automation:
         target:
           entity_id: assist_satellite.__VACA__
         data:
-          media_id: media-source://media_source/local/echo-show-view/echo_timer_alert_b.wav
+          media_id: __TIMER_SOUND__
           preannounce: false
         continue_on_error: true
       - if:
@@ -538,7 +544,9 @@ automation:
     - GET
     local_only: true
     id: share
-  conditions: []
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.platform != ''conversation'' or trigger.device_id == device_id(''assist_satellite.__VACA__'') }}'
   actions:
   - choose:
     - conditions:
@@ -569,6 +577,7 @@ automation:
         - action: pyscript.echo_show_view_fetch_recipe
           data:
             url: '{{ u }}'
+            sensor: sensor.echo_show_view_recipe
             payload: '{% if trigger.platform == ''webhook'' %}{% set j = trigger.json if trigger.json is mapping else {} %}{% set q = trigger.query if trigger.query is mapping else {} %}{{ j.get(''payload'') or q.get(''payload'') or '''' }}{% endif %}'
           continue_on_error: true
         else:
@@ -609,6 +618,7 @@ automation:
           - action: pyscript.echo_show_view_fetch_recipe
             data:
               url: '{{ states(''input_text.echo_show_view_recipe_url'') }}'
+              sensor: sensor.echo_show_view_recipe
             continue_on_error: true
         else:
         - if:
@@ -697,7 +707,7 @@ automation:
   - delay:
       seconds: 2
   - variables:
-      bg: '{% set sel = states(''input_text.echo_show_view_background'') %}{% if sel not in [''AUTO'',''unknown'',''unavailable'',''''] %}/local/echo-show-view/wallpapers/{{ sel | urlencode }}{% else %}/local/echo-show-view/daily.jpg?v={{ states(''input_text.echo_show_view_daily_version'') }}{% endif %}'
+      bg: '{% set sel = states(''input_text.echo_show_view_background'') %}{% if sel not in [''AUTO'',''unknown'',''unavailable'',''''] %}__WALL__{{ sel | urlencode }}.jpg{% else %}__WALL__daily.jpg?v={{ states(''input_text.echo_show_view_daily_version'') }}{% endif %}'
   - condition: template
     value_template: '{{ state_attr(''__VA_SENSOR__'',''background'') != bg }}'
   - action: view_assist.set_state
@@ -706,6 +716,45 @@ automation:
     data:
       background: '{{ bg }}'
   mode: restart
+- id: echo_show_view_wallpapers
+  alias: Echo Show - Wallpapers and daily picture
+  description: Reads the background folder, makes screen-sized copies and thumbnails, and fetches the daily picture (needs the Pyscript extras).
+  triggers:
+  - trigger: homeassistant
+    event: start
+    id: start
+  - trigger: time_pattern
+    minutes: /10
+    id: scan
+  - trigger: time_pattern
+    minutes: 5
+    id: daily
+  conditions: []
+  actions:
+  - if:
+    - condition: trigger
+      id: start
+    then:
+    - delay:
+        seconds: 20
+  - action: pyscript.echo_show_view_scan_wallpapers
+    data:
+      source: __BG_SOURCE__
+      cache: __BG_CACHE__
+      sensor: sensor.echo_show_view_wallpapers
+    continue_on_error: true
+  - if:
+    - condition: template
+      value_template: '{{ __DAILY_PICTURE__ and trigger.id in [''start'', ''daily''] }}'
+    then:
+    - action: pyscript.echo_show_view_daily_refresh
+      data:
+        cache: __BG_CACHE__
+        sensor: sensor.echo_show_view_wallpapers
+        version: input_text.echo_show_view_daily_version
+        market: __BING_MARKET__
+      continue_on_error: true
+  mode: queued
 - id: echo_show_view_wake_on_lights
   alias: Echo Show - Wake screensaver on lights
   description: Wakes the Echo screensaver when one of the listed lights turns on/off or a listed button event fires.

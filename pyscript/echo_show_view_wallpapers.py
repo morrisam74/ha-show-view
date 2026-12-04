@@ -1,77 +1,92 @@
 """Echo Show View - wallpapers and the daily picture.
 
-* Scans /config/www/echo-show-view/wallpapers for images, makes small thumbnails
-  for the Wallpapers face, and publishes the list as sensor.echo_show_view_wallpapers.
-* Downloads the Bing picture of the day to /config/www/echo-show-view/daily.jpg and
-  bumps input_text.echo_show_view_daily_version only after the new file is saved,
-  so the Echo never caches a half-updated picture.
+Each Echo has its own background folder, which can be anywhere Home Assistant can
+read: /config/www/..., /media/... (a NAS share added under Settings > System >
+Storage, or a mounted Google Drive), /share/...
 
-Settings live in pyscript config (configuration.yaml):
+* echo_show_view_scan_wallpapers(source, cache, sensor)
+  Reads the pictures in `source`, saves screen-sized copies (<name>.jpg) and
+  thumbnails (thumbs/<name>.jpg) into `cache` (a folder under /config/www so the
+  Echo can load them), and publishes the list on `sensor`.
+* echo_show_view_daily_refresh(cache, sensor, version, market)
+  Downloads the Bing picture of the day to <cache>/daily.jpg and bumps the
+  `version` input_text only after the new file is saved.
+
+Each Echo's "Wallpapers and daily picture" automation calls these every 10 minutes.
+Needs in configuration.yaml:
 
     pyscript:
       allow_all_imports: true
-      apps:
-        echo_show_view:
-          bing_market: en-US      # optional, e.g. en-GB, de-DE
-          daily_picture: true     # set false to skip the Bing download
 """
 from datetime import datetime
 
-WWW = "/config/www/echo-show-view"
-WALL = WWW + "/wallpapers"
-THUMBS = WALL + "/thumbs"
-DAILY = WWW + "/daily.jpg"
-LIST_SENSOR = "sensor.echo_show_view_wallpapers"
-VERSION = "input_text.echo_show_view_daily_version"
+DEF_SOURCE = "/config/www/echo-show-view/wallpapers"
+DEF_CACHE = "/config/www/echo-show-view/cache"
+DEF_SENSOR = "sensor.echo_show_view_wallpapers"
+DEF_VERSION = "input_text.echo_show_view_daily_version"
 
 
-def _cfg(key, default):
-    try:
-        return ((pyscript.config or {}).get("apps", {}).get("echo_show_view", {}) or {}).get(key, default)
-    except Exception:
+def _ok_path(p, default, need_www=False):
+    p = str(p or "").strip().rstrip("/")
+    if not p.startswith("/") or ".." in p:
         return default
+    if need_www and not p.startswith("/config/www/"):
+        return default
+    return p
 
 
 @pyscript_compile
-def _scan(wall, thumbs):
-    import os
+def _scan(src, cache):
+    import os, shutil
+    thumbs = os.path.join(cache, "thumbs")
     os.makedirs(thumbs, exist_ok=True)
-    files = sorted(f for f in os.listdir(wall)
-                   if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and not f.startswith("."))
-    made = 0
+    if not os.path.isdir(src):
+        return None, 0
+    files = sorted(f for f in os.listdir(src)
+                   if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")) and not f.startswith(".") and os.path.isfile(os.path.join(src, f)))
     try:
-        from PIL import Image
+        from PIL import Image, ImageOps
     except Exception:
         Image = None
+    made = 0
     for f in files:
-        src = os.path.join(wall, f)
-        dst = os.path.join(thumbs, f + ".jpg")
-        if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
-            continue
-        if Image is None:
+        s = os.path.join(src, f)
+        big = os.path.join(cache, f + ".jpg")
+        small = os.path.join(thumbs, f + ".jpg")
+        mt = os.path.getmtime(s)
+        if os.path.exists(big) and os.path.exists(small) and os.path.getmtime(big) >= mt and os.path.getmtime(small) >= mt:
             continue
         try:
-            with Image.open(src) as im:
-                im = im.convert("RGB")
-                im.thumbnail((480, 300))
-                im.save(dst, "JPEG", quality=80)
-                made += 1
+            if Image is None:
+                shutil.copyfile(s, big)
+                shutil.copyfile(s, small)
+            else:
+                with Image.open(s) as im:
+                    im = ImageOps.exif_transpose(im).convert("RGB")
+                    b = im.copy()
+                    b.thumbnail((1920, 1200))
+                    b.save(big, "JPEG", quality=85)
+                    im.thumbnail((480, 300))
+                    im.save(small, "JPEG", quality=80)
+            made += 1
         except Exception:
             pass
-    # remove thumbnails whose source was deleted
     keep = {f + ".jpg" for f in files}
-    for t in os.listdir(thumbs):
-        if t not in keep:
-            try:
-                os.remove(os.path.join(thumbs, t))
-            except Exception:
-                pass
+    for folder, extra in ((cache, {"daily.jpg"}), (thumbs, set())):
+        for x in os.listdir(folder):
+            p = os.path.join(folder, x)
+            if os.path.isfile(p) and x.endswith(".jpg") and x not in keep and x not in extra:
+                try:
+                    os.remove(p)
+                except Exception:
+                    pass
     return files, made
 
 
 @pyscript_compile
 def _bing(market, dest, last_url):
     import json, os, urllib.request
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
     req = urllib.request.Request(
         "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=" + market,
         headers={"User-Agent": "Mozilla/5.0"})
@@ -92,52 +107,73 @@ def _bing(market, dest, last_url):
 
 
 @service
-def echo_show_view_scan_wallpapers():
+def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None):
     """yaml
     name: Echo Show View - scan wallpapers
-    description: Re-read the wallpapers folder and rebuild thumbnails.
+    description: Re-read a background folder and rebuild the Echo's copies and thumbnails.
+    fields:
+      source:
+        description: Folder with your pictures (any folder Home Assistant can read)
+        example: /media/echo-backgrounds
+        selector:
+          text:
+      cache:
+        description: Folder under /config/www where the Echo's copies go
+        example: /config/www/echo-show-view/kitchen
+        selector:
+          text:
+      sensor:
+        description: Sensor that lists the pictures
+        example: sensor.echo_show_view_kitchen_wallpapers
+        selector:
+          text:
     """
-    files, made = task.executor(_scan, WALL, THUMBS)
-    attrs = dict(state.getattr(LIST_SENSOR) or {})
-    attrs.update({"files": files, "friendly_name": "Echo Show View wallpapers", "icon": "mdi:image-multiple"})
-    state.set(LIST_SENSOR, len(files), new_attributes=attrs)
-    log.info(f"echo_show_view: {len(files)} wallpapers, {made} new thumbnails")
+    src = _ok_path(source, DEF_SOURCE)
+    cache = _ok_path(cache, DEF_CACHE, need_www=True)
+    sensor = sensor if sensor and str(sensor).startswith("sensor.") else DEF_SENSOR
+    files, made = task.executor(_scan, src, cache)
+    attrs = dict(state.getattr(sensor) or {})
+    attrs.update({"files": files or [], "source": src, "cache": cache, "icon": "mdi:image-multiple",
+                  "message": "" if files is not None else "Folder not found: " + src})
+    state.set(sensor, len(files or []), new_attributes=attrs)
+    log.info(f"echo_show_view: {src}: {len(files or [])} pictures, {made} new copies")
 
 
 @service
-def echo_show_view_daily_refresh():
+def echo_show_view_daily_refresh(cache=None, sensor=None, version=None, market="en-US"):
     """yaml
     name: Echo Show View - refresh daily picture
-    description: Download today's Bing picture if it changed.
+    description: Download today's Bing picture into the Echo's folder if it changed.
+    fields:
+      cache:
+        example: /config/www/echo-show-view/kitchen
+        selector:
+          text:
+      sensor:
+        example: sensor.echo_show_view_kitchen_wallpapers
+        selector:
+          text:
+      version:
+        example: input_text.echo_show_view_kitchen_daily_version
+        selector:
+          text:
+      market:
+        example: en-US
+        selector:
+          text:
     """
-    if not _cfg("daily_picture", True):
-        return
-    last = state.getattr(LIST_SENSOR) or {}
+    cache = _ok_path(cache, DEF_CACHE, need_www=True)
+    sensor = sensor if sensor and str(sensor).startswith("sensor.") else DEF_SENSOR
+    version = version if version and str(version).startswith("input_text.") else DEF_VERSION
+    last = state.getattr(sensor) or {}
     try:
-        url, title, credit, changed = task.executor(_bing, _cfg("bing_market", "en-US"), DAILY, last.get("daily_url", ""))
+        url, title, credit, changed = task.executor(_bing, str(market or "en-US"), cache + "/daily.jpg", last.get("daily_url", ""))
     except Exception as err:
         log.warning(f"echo_show_view: daily picture failed: {err}")
         return
     attrs = dict(last)
     attrs.update({"daily_url": url, "daily_title": title, "daily_credit": credit})
-    state.set(LIST_SENSOR, state.get(LIST_SENSOR) if state.get(LIST_SENSOR) not in (None, "unknown") else 0, new_attributes=attrs)
+    cur = state.get(sensor) if state.get(sensor) not in (None, "unknown") else 0
+    state.set(sensor, cur, new_attributes=attrs)
     if changed:
-        input_text.set_value(entity_id=VERSION, value=str(int(datetime.now().timestamp())))
-
-
-@time_trigger("startup")
-def _esv_startup():
-    task.sleep(15)
-    echo_show_view_scan_wallpapers()
-    echo_show_view_daily_refresh()
-
-
-@time_trigger("cron(*/10 * * * *)")
-def _esv_rescan():
-    echo_show_view_scan_wallpapers()
-
-
-@time_trigger("cron(5 * * * *)")
-def _esv_daily():
-    # Bing's picture changes around midnight Pacific; an hourly check catches it.
-    echo_show_view_daily_refresh()
+        input_text.set_value(entity_id=version, value=str(int(datetime.now().timestamp())))

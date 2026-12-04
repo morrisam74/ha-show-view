@@ -150,6 +150,13 @@ def clock_font_options(s):
     return CLOCK_FONTS + ([f] if f not in CLOCK_FONTS else [])
 
 
+def bg_folder(s):
+    v = str(s.get("background_folder") or "/config/www/echo-show-view/wallpapers").strip().rstrip("/")
+    if not re.fullmatch(r"/[A-Za-z0-9 _./-]+", v) or ".." in v:
+        raise SystemExit("background_folder: use a full folder path such as /media/echo-backgrounds")
+    return v
+
+
 def fill(text, s):
     cals = []
     for c in s.get("calendars") or []:
@@ -166,6 +173,12 @@ def fill(text, s):
         "__CAMERA__": s.get("camera") or "camera.none",
         "__CAMERA_CHOICES__": camera_choices(s),
         "__DASH__": s["dashboard_path"],
+        "__WALL__": "/local/echo-show-view/cache/",
+        "__BG_SOURCE__": bg_folder(s),
+        "__BG_CACHE__": "/config/www/echo-show-view/cache",
+        "__TIMER_SOUND__": "media-source://media_source/local/echo-show-view/echo_timer_alert_b.wav",
+        "__DAILY_PICTURE__": "true" if s.get("daily_picture", True) else "false",
+        "__BING_MARKET__": str(s.get("bing_market") or "en-US"),
         "__WEBHOOK_ID__": s["webhook_id"],
         "__CALENDARS__": json.dumps(cals),
         "__WAKE_MOTION__": json.dumps(list(s.get("wake_motion_sensors") or [])),
@@ -246,7 +259,8 @@ def main():
     for p in (ROOT / "media").glob("*.wav"):
         shutil.copy(p, BUILD / "media" / "echo-show-view" / p.name)
     (BUILD / "www" / "echo-show-view" / "wallpapers" / "PUT_WALLPAPERS_HERE.txt").write_text(
-        "Drop .jpg/.png/.webp wallpapers in this folder (copied to /config/www/echo-show-view/wallpapers).\n")
+        "Drop .jpg/.png/.webp wallpapers in this folder (copied to /config/www/echo-show-view/wallpapers),\n"
+        "or set background_folder in my_settings.yaml to any other folder Home Assistant can read.\n")
     print(f"Done. Copy the contents of {BUILD} into Home Assistant - see docs/INSTALL.md.")
     print(f"Phone sharing webhook id: {s['webhook_id']}")
 

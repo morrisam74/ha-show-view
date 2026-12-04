@@ -2,7 +2,7 @@
 Echo Show View recipe extractor (pyscript).
 
 Service:  pyscript.echo_show_view_fetch_recipe(url="https://...")
-Result:   sensor.echo_show_view_recipe
+Result:   sensor.echo_show_view_recipe (or the sensor you pass in)
             state       -> "ok" | "not_found" | "error" | "loading"
             attributes  -> url, title, image, yield, prep, cook, total,
                            ingredients (list), steps (list), source, message
@@ -17,7 +17,7 @@ import re
 import html as htmlmod
 import urllib.request
 
-SENSOR = "sensor.echo_show_view_recipe"
+DEFAULT_SENSOR = "sensor.echo_show_view_recipe"
 UA = (
     "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36"
@@ -488,7 +488,7 @@ def _from_phone(payload, url):
 
 
 @service
-def echo_show_view_fetch_recipe(url=None, payload=None):
+def echo_show_view_fetch_recipe(url=None, payload=None, sensor=None):
     """yaml
     name: Echo Show View - fetch recipe
     description: Fetch a recipe page and store its ingredients and steps in sensor.echo_show_view_recipe.
@@ -504,7 +504,14 @@ def echo_show_view_fetch_recipe(url=None, payload=None):
         required: false
         selector:
           text:
+      sensor:
+        description: Sensor to store the recipe in (one per Echo)
+        example: sensor.echo_show_view_kitchen_recipe
+        required: false
+        selector:
+          text:
     """
+    SENSOR = sensor if sensor and str(sensor).startswith("sensor.") else DEFAULT_SENSOR
     if not url or not str(url).startswith("http"):
         state.set(SENSOR, "error", new_attributes={"url": url or "", "message": "No valid URL"})
         return

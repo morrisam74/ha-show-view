@@ -1,0 +1,441 @@
+/* Echo Show View - dashboard strategy and setup wizard for Echo Show displays.
+ *
+ * Install from the Home Assistant Marketplace (category Dashboard), make a new
+ * dashboard, open its raw configuration editor and paste:
+ *
+ *   strategy:
+ *     type: custom:echo-show-view
+ *
+ * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
+ * not dist/ha-show-view.js.
+ */
+const ESV_VERSION = '__ESV_VERSION__';
+const T = /*__TEMPLATES__*/null;
+let ESV_BASE = '/hacsfiles/ha-show-view/';
+try { ESV_BASE = new URL('./', import.meta.url).pathname; } catch (e) { /* loaded without a module URL */ }
+
+const CARDS = [
+  ['button-card', 'button-card', 'Button Card'],
+  ['layout-card', 'layout-card', 'Layout Card'],
+  ['swipe-card', 'swipe-card', 'Swipe Card'],
+  ['card-mod', 'card-mod', 'card-mod'],
+];
+const CAL_COLORS = ['#80deea', '#ffb74d', '#a5d6a7', '#ce93d8', '#f48fb1', '#fff59d', '#90caf9', '#bcaaa4'];
+const HELPER_FIELDS = {
+  input_text: ['min', 'max', 'initial', 'icon', 'mode', 'pattern'],
+  input_select: ['options', 'initial', 'icon'],
+  input_boolean: ['initial', 'icon'],
+  input_button: ['icon'],
+  timer: ['duration', 'icon', 'restore'],
+};
+
+const esvSlug = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+const esvEsc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esvPrefix = (slug) => 'echo_show_view_' + slug + '_';
+const esvTitle = (objid) => objid.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+const esvList = (v) => (Array.isArray(v) ? v : String(v || '').split(/[\s,]+/)).map((x) => String(x).trim()).filter(Boolean);
+const esvDash = () => (location.pathname.split('/')[1] || 'lovelace');
+
+/* Entity ids in the templates use echo_show_view_<thing>; each Echo gets echo_show_view_<slug>_<thing>. */
+function esvRename(text, P) {
+  return text.replace(/\b(input_text|input_select|input_boolean|input_button|timer|sensor|automation)\.echo_show_view_/g, (m, d) => d + '.' + P);
+}
+
+function esvValues(s, hass) {
+  const ma = s.music_player;
+  const son = s.sonos_player || 'media_player.none';
+  const grp = s.sonos_group || 'media_player.none';
+  let tfn;
+  let sjs = '';
+  if ((s.music_mode || 'echo') === 'sonos') {
+    tfn = T.sonosTarget.split('@@MA@@').join(ma).split('@@ROOM@@').join(son);
+    sjs = T.sonosJs.split('["@@SPK@@"]').join(JSON.stringify(esvList(s.sonos_speakers))).split('@@ROOM@@').join(son);
+  } else {
+    tfn = T.target.split('@@MA@@').join(ma).split('@@SON@@').join(son).split('@@GRP@@').join(grp);
+  }
+  const hassUrl = ((hass && hass.auth && hass.auth.data && hass.auth.data.hassUrl) || location.origin).replace(/\/$/, '');
+  const cams = esvList(s.cameras);
+  return [
+    ['__TARGET_FN_Q__', tfn],
+    ['__TARGET_FN__', tfn],
+    ['__SONOS_JS__', sjs],
+    ['__VACA__', s.vaca],
+    ['__VA_SENSOR__', s.va_sensor],
+    ['__MA_PLAYER__', ma],
+    ['__WEATHER_CITY__', esvEsc(s.weather_city || 'My Location')],
+    ['__WEATHER__', s.weather],
+    ['__CRIT3D_BASE__', ESV_BASE + 'critters3d/'],
+    ['__CAMERA_CHOICES__', cams.join(',')],
+    ['__CAMERA__', cams[0] || 'camera.none'],
+    ['__DASH__', s.dash || esvDash()],
+    ['__WEBHOOK_ID__', s.webhook_id || 'echo-show-view-unset'],
+    ['__CALENDARS__', JSON.stringify((s.calendars || []).map((c, i) => [c.entity, c.color || CAL_COLORS[i % CAL_COLORS.length], c.icon || 'mdi:calendar']))],
+    ['__WAKE_MOTION__', JSON.stringify(esvList(s.wake_motion))],
+    ['__SAVER_ENABLED__', s.screensaver === false ? 'false' : 'true'],
+    ['__MUSIC_MODE__', s.music_mode || 'echo'],
+    ['__SONOS_FAVORITES__', s.sonos_favorites || 'sensor.sonos_favorites'],
+    ['__SONOS_PLAYER__', son],
+    ['__SONOS_GROUP__', grp],
+    ['__CLOCK_FONT__', s.clock_font || 'System'],
+    ['__CLOCK_WEIGHT__', s.clock_weight || 'Regular'],
+    ['__WALL__', '/local/echo-show-view/' + s.slug + '/'],
+    ['__BG_SOURCE__', s.bg_source || '/config/www/echo-show-view/wallpapers'],
+    ['__BG_CACHE__', '/config/www/echo-show-view/' + s.slug],
+    ['__TIMER_SOUND__', hassUrl + ESV_BASE + 'sounds/echo_timer_alert_b.wav'],
+    ['__DAILY_PICTURE__', s.daily_picture === false ? 'false' : 'true'],
+    ['__BING_MARKET__', s.bing_market || 'en-US'],
+  ];
+}
+
+/* Fill a JSON-encoded template: every value is escaped for use inside a JSON string. */
+function esvFill(obj, s, hass) {
+  let text = esvRename(JSON.stringify(obj), esvPrefix(s.slug));
+  for (const [k, v] of esvValues(s, hass)) text = text.split(k).join(JSON.stringify(String(v)).slice(1, -1));
+  const left = text.match(/__[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*__/g);
+  if (left) console.warn('Echo Show View: unfilled', [...new Set(left)]);
+  return JSON.parse(text);
+}
+
+function esvSetupView(message) {
+  return {
+    path: 'setup', title: 'Setup', panel: true,
+    cards: [{ type: 'custom:echo-show-view-setup', message: message || '' }],
+  };
+}
+
+class EchoShowViewStrategy extends HTMLElement {
+  static async generate(config, hass) {
+    if (!T) return { views: [esvSetupView('The Echo Show View file did not load correctly. Reinstall it from the Marketplace.')] };
+    const s = config || {};
+    if (!s.vaca || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
+    const dash = esvFill(T.dash, s, hass);
+    const views = dash.views || [];
+    views.push(Object.assign(esvSetupView(), { subview: true }));
+    return { title: s.label ? 'Echo Show - ' + s.label : 'Echo Show View', views };
+  }
+}
+customElements.get('ll-strategy-dashboard-echo-show-view') || customElements.define('ll-strategy-dashboard-echo-show-view', EchoShowViewStrategy);
+
+/* ------------------------------------------------------------------ setup wizard */
+class EchoShowViewSetup extends HTMLElement {
+  setConfig(c) { this._cfg = c || {}; }
+  getCardSize() { return 12; }
+  set hass(h) {
+    this._hass = h;
+    if (!this._started) { this._started = true; this._load(); }
+  }
+
+  async _load() {
+    this.innerHTML = '<div style="padding:24px;font-family:var(--paper-font-body1_-_font-family, Roboto, sans-serif)">Loading setup…</div>';
+    try {
+      const r = await this._hass.callWS({ type: 'lovelace/config', url_path: esvDash() === 'lovelace' ? null : esvDash() });
+      this._saved = (r && r.strategy) || {};
+    } catch (e) { this._saved = {}; }
+    this._s = Object.assign({ cameras: [], calendars: [], clock_font: 'System', clock_weight: 'Regular', clock_24h: false,
+      characters: 'Auto (by month)', screensaver: true, music_mode: 'echo', daily_picture: true, bing_market: 'en-US',
+      bg_source: '/config/www/echo-show-view/wallpapers' }, this._saved);
+    await Promise.race([Promise.all(CARDS.map(([el]) => customElements.whenDefined(el))), new Promise((r) => setTimeout(r, 2500))]);
+    this._render();
+  }
+
+  _echos() {
+    const h = this._hass;
+    return Object.values(h.entities || {})
+      .filter((e) => e.platform === 'vaca' && e.entity_id.startsWith('assist_satellite.'))
+      .map((e) => {
+        const sat = e.entity_id;
+        const va = Object.keys(h.states).find((id) => id.startsWith('sensor.') && (h.states[id].attributes || {}).mic_device === sat) || '';
+        const dev = (h.devices || {})[e.device_id] || {};
+        const vname = va ? String(h.states[va].attributes.friendly_name || '') : '';
+        const label = (vname.includes(' - ') ? vname.split(' - ').pop() : (dev.name_by_user || dev.name || sat.split('.')[1])).replace(/^VACA[_ ]*/i, '');
+        return { sat, vaca: sat.split('.')[1], va, label, name: vname || dev.name_by_user || dev.name || sat };
+      });
+  }
+
+  _ids(domain) { return Object.keys(this._hass.states).filter((id) => id.startsWith(domain + '.')).sort(); }
+  _fname(id) { const st = this._hass.states[id]; return (st && st.attributes.friendly_name) || id; }
+
+  _render() {
+    const h = this._hass;
+    const s = this._s;
+    const echos = this._echos();
+    if (!s.vaca && echos.length === 1) this._pick(echos[0]);
+    const missing = CARDS.filter(([el]) => !customElements.get(el));
+    const pys = (h.services || {}).pyscript || {};
+    const extras = !!(pys.echo_show_view_scan_wallpapers && pys.echo_show_view_fetch_recipe);
+    const opt = (list, cur, blank) => (blank ? '<option value="">' + esvEsc(blank) + '</option>' : '') + list.map((v) => {
+      const [val, lab] = Array.isArray(v) ? v : [v, v];
+      return '<option value="' + esvEsc(val) + '"' + (val === cur ? ' selected' : '') + '>' + esvEsc(lab) + '</option>';
+    }).join('');
+    const ents = (d) => this._ids(d).map((id) => [id, this._fname(id) + '  (' + id + ')']);
+    const checks = (name, ids, chosen) => '<div class="esv-checks">' + ids.map((id) => '<label><input type="checkbox" data-list="' + name + '" value="' + esvEsc(id) + '"' + (chosen.includes(id) ? ' checked' : '') + '> ' + esvEsc(this._fname(id)) + '</label>').join('') + '</div>';
+    const calIds = (s.calendars || []).map((c) => c.entity);
+    const fonts = T.clockFonts.concat(s.clock_font && !T.clockFonts.includes(s.clock_font) ? [s.clock_font] : []);
+    this.innerHTML = `
+<style>
+ .esv{max-width:900px;margin:0 auto;padding:20px 20px 60px;font-family:var(--paper-font-body1_-_font-family, Roboto, sans-serif);color:var(--primary-text-color)}
+ .esv h1{font-size:26px;margin:4px 0 4px}.esv .sub{opacity:.75;margin-bottom:18px}
+ .esv section{background:var(--card-background-color, #1c1c1e);border-radius:14px;padding:16px 18px;margin:14px 0;box-shadow:var(--ha-card-box-shadow, none);border:1px solid var(--divider-color, #333)}
+ .esv h2{font-size:18px;margin:0 0 10px}.esv label.f{display:block;margin:10px 0 4px;font-weight:500}
+ .esv select,.esv input[type=text]{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--divider-color, #555);background:var(--secondary-background-color, #2a2a2e);color:inherit;font-size:15px}
+ .esv .hint{font-size:13px;opacity:.7;margin-top:4px}.esv .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .esv .esv-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 14px;max-height:220px;overflow:auto;padding:4px 0}
+ .esv .ok{color:#66bb6a}.esv .bad{color:#ef5350}.esv .warn{color:#ffb74d}
+ .esv button{background:var(--primary-color, #03a9f4);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer}
+ .esv button[disabled]{opacity:.5}.esv pre{white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.25);padding:10px;border-radius:8px;max-height:260px;overflow:auto}
+</style>
+<div class="esv">
+ <h1>Echo Show View setup</h1>
+ <div class="sub">${s.installed ? 'Change the settings for this Echo, then save. Open this page again any time at <b>/' + esvEsc(esvDash()) + '/setup</b>.' : 'Answer these questions and save. Everything else is created for you.'}</div>
+ ${this._cfg.message ? '<section class="bad">' + esvEsc(this._cfg.message) + '</section>' : ''}
+ <section><h2>1. Required cards</h2>
+  ${CARDS.map(([el, , name]) => '<div class="' + (customElements.get(el) ? 'ok">✓ ' : 'bad">✗ ') + esvEsc(name) + '</div>').join('')}
+  ${missing.length ? '<div class="hint">Install the missing ones from <b>Settings → Marketplace</b> (Dashboard), then reload this page.</div>' : ''}
+  <div style="margin-top:8px" class="${extras ? 'ok' : 'warn'}">${extras ? '✓ Pyscript extras found (recipe reader, background folder, daily picture)' : '○ Pyscript extras not found. Recipes, background folders and the daily picture need them (see docs/EXTRAS.md). Everything else works without them.'}</div>
+ </section>
+ <section><h2>2. Which Echo</h2>
+  ${echos.length ? '' : '<div class="bad">No VACA (View Assist Companion App) devices found. Add the Echo to Home Assistant first.</div>'}
+  <label class="f">Echo Show</label><select data-k="vaca">${opt(echos.map((e) => [e.vaca, e.name]), s.vaca, 'Choose…')}</select>
+  <div class="row"><div><label class="f">Name for this Echo</label><input type="text" data-k="label" value="${esvEsc(s.label || '')}">
+   <div class="hint">Used in helper and automation names.</div></div>
+   <div><label class="f">Short id</label><input type="text" data-k="slug" value="${esvEsc(s.slug || '')}" ${s.installed ? 'disabled' : ''}>
+   <div class="hint">Entities become <b>…echo_show_view_${esvEsc(s.slug || 'id')}_…</b>${s.installed ? ' (fixed after the first save)' : ''}</div></div></div>
+  <label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>
+ </section>
+ <section><h2>3. Music and weather</h2>
+  <label class="f">Music player for this Echo</label><select data-k="music_player">${opt(ents('media_player'), s.music_player, 'Choose…')}</select>
+  <div class="hint">Usually the Music Assistant player for the Echo.</div>
+  <label class="f">Music mode</label><select data-k="music_mode">${opt([['echo', 'Echo speaker (Music Assistant)'], ['sonos', 'Sonos remote']], s.music_mode)}</select>
+  ${s.music_mode === 'sonos' ? `<label class="f">Sonos speaker in this room</label><select data-k="sonos_player">${opt(ents('media_player'), s.sonos_player, 'Choose…')}</select>
+   <label class="f">Sonos speakers to list (blank = all)</label><input type="text" data-k="sonos_speakers" value="${esvEsc(esvList(s.sonos_speakers).join(', '))}">
+   <label class="f">Sonos favorites sensor</label><input type="text" data-k="sonos_favorites" value="${esvEsc(s.sonos_favorites || 'sensor.sonos_favorites')}">`
+    : `<label class="f">Speaker group (optional)</label><select data-k="sonos_group">${opt(ents('media_player'), s.sonos_group, 'None')}</select>`}
+  <div class="row"><div><label class="f">Weather</label><select data-k="weather">${opt(ents('weather'), s.weather, 'Choose…')}</select></div>
+   <div><label class="f">Town name shown</label><input type="text" data-k="weather_city" value="${esvEsc(s.weather_city || '')}" placeholder="My Location"></div></div>
+ </section>
+ <section><h2>4. Cameras and calendars</h2>
+  <label class="f">Cameras you can pick on the camera page</label>${checks('cameras', this._ids('camera'), esvList(s.cameras))}
+  <div class="hint">The first one ticked shows first.</div>
+  <label class="f">Calendars</label>${checks('calendars', this._ids('calendar'), calIds)}
+ </section>
+ <section><h2>5. Clock and screensaver</h2>
+  <div class="row"><div><label class="f">Clock font</label><select data-k="clock_font">${opt(fonts, s.clock_font)}</select></div>
+   <div><label class="f">Weight</label><select data-k="clock_weight">${opt(['Thin', 'Regular', 'Bold'], s.clock_weight)}</select></div></div>
+  <div class="row"><div><label class="f">Clock</label><select data-k="clock_24h">${opt([['false', '12-hour'], ['true', '24-hour']], String(!!s.clock_24h))}</select></div>
+   <div><label class="f">Characters</label><select data-k="characters">${opt(T.charOptions, s.characters)}</select></div></div>
+  <label class="f">Screensaver after 5 minutes</label><select data-k="screensaver">${opt([['true', 'On'], ['false', 'Off']], String(s.screensaver !== false))}</select>
+  <label class="f">Lights that wake it (entity ids, comma separated)</label><input type="text" data-k="wake_lights" value="${esvEsc(esvList(s.wake_lights).join(', '))}">
+  <label class="f">Buttons that wake it (event entities)</label><input type="text" data-k="wake_events" value="${esvEsc(esvList(s.wake_events).join(', '))}">
+  <label class="f">Motion sensors that wake it</label><input type="text" data-k="wake_motion" value="${esvEsc(esvList(s.wake_motion).join(', '))}">
+ </section>
+ <section><h2>6. Backgrounds</h2>
+  <label class="f">Background folder</label><input type="text" data-k="bg_source" value="${esvEsc(s.bg_source)}">
+  <div class="hint">Any folder Home Assistant can read: <b>/config/www/…</b>, <b>/media/…</b> (a NAS share added under Settings → System → Storage, or a mounted Google Drive). Screen-sized copies are made for the Echo. Needs the Pyscript extras.</div>
+  <div class="row"><div><label class="f">Daily picture (Bing) as "Auto"</label><select data-k="daily_picture">${opt([['true', 'On'], ['false', 'Off']], String(s.daily_picture !== false))}</select></div>
+   <div><label class="f">Picture region</label><input type="text" data-k="bing_market" value="${esvEsc(s.bing_market || 'en-US')}"></div></div>
+ </section>
+ <section><button id="esv-save" ${echos.length ? '' : 'disabled'}>${s.installed ? 'Save changes' : 'Create everything'}</button>
+  <pre id="esv-log" style="display:none"></pre></section>
+</div>`;
+    this.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('change', () => this._read(el)));
+    this.querySelectorAll('[data-list]').forEach((el) => el.addEventListener('change', () => this._readList(el.dataset.list)));
+    this.querySelector('#esv-save').addEventListener('click', () => this._save());
+  }
+
+  _pick(e) {
+    const h = this._hass;
+    const s = this._s;
+    s.vaca = e.vaca;
+    s.va_sensor = e.va;
+    if (!s.installed) {
+      s.label = e.label;
+      s.slug = esvSlug(e.label) || esvSlug(e.vaca);
+    }
+    const va = (h.states[e.va] || {}).attributes || {};
+    if (!s.music_player) {
+      const ma = this._ids('media_player').find((id) => ((h.entities || {})[id] || {}).platform === 'music_assistant'
+        && esvSlug(this._fname(id)).includes(esvSlug(e.label)));
+      s.music_player = ma || va.musicplayer_device || '';
+    }
+    if (!s.weather) s.weather = va.weather_entity || this._ids('weather')[0] || '';
+  }
+
+  _read(el) {
+    const k = el.dataset.k;
+    const v = el.value;
+    if (k === 'vaca') {
+      const e = this._echos().find((x) => x.vaca === v);
+      if (e) { this._s.music_player = ''; this._pick(e); }
+      this._render();
+      return;
+    }
+    if (['clock_24h', 'screensaver', 'daily_picture'].includes(k)) this._s[k] = v === 'true';
+    else if (k === 'slug') this._s.slug = esvSlug(v);
+    else this._s[k] = v;
+    if (k === 'music_mode') this._render();
+  }
+
+  _readList(name) {
+    const vals = [...this.querySelectorAll('[data-list="' + name + '"]:checked')].map((x) => x.value);
+    if (name === 'calendars') {
+      const old = this._s.calendars || [];
+      this._s.calendars = vals.map((e, i) => old.find((c) => c.entity === e) || { entity: e, color: CAL_COLORS[i % CAL_COLORS.length], icon: 'mdi:calendar' });
+    } else this._s[name] = vals;
+  }
+
+  _log(msg, cls) {
+    const el = this.querySelector('#esv-log');
+    el.style.display = 'block';
+    el.innerHTML += (cls ? '<span class="' + cls + '">' : '') + esvEsc(msg) + (cls ? '</span>' : '') + '\n';
+    el.scrollTop = el.scrollHeight;
+  }
+
+  async _save() {
+    const btn = this.querySelector('#esv-save');
+    const s = this._s;
+    const need = [['vaca', 'Echo Show'], ['va_sensor', 'View Assist display'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']];
+    const miss = need.filter(([k]) => !s[k]).map(([, n]) => n);
+    if (s.music_mode === 'sonos' && !s.sonos_player) miss.push('Sonos speaker');
+    if (miss.length) { this._log('Please choose: ' + miss.join(', '), 'bad'); return; }
+    if (!/^\/[A-Za-z0-9 _./-]+$/.test(s.bg_source || '') || s.bg_source.includes('..')) { this._log('Background folder should be a full path such as /media/echo-backgrounds', 'bad'); return; }
+    btn.disabled = true;
+    try {
+      await esvInstall(this._hass, s, this._saved, (m, c) => this._log(m, c));
+      this._log('All done. Opening the dashboard…', 'ok');
+      setTimeout(() => { location.href = '/' + esvDash() + '/echo-show'; }, 2500);
+    } catch (e) {
+      this._log('Stopped: ' + ((e && (e.message || e.code)) || e), 'bad');
+      btn.disabled = false;
+    }
+  }
+}
+customElements.get('echo-show-view-setup') || customElements.define('echo-show-view-setup', EchoShowViewSetup);
+
+/* ------------------------------------------------------------------ installer */
+async function esvWaitState(hass, id, ms) {
+  const end = Date.now() + (ms || 6000);
+  while (Date.now() < end) {
+    const h = document.querySelector('home-assistant');
+    if (((h && h.hass) || hass).states[id]) return true;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return false;
+}
+
+async function esvInstall(hass, s, prev, log) {
+  const P = esvPrefix(s.slug);
+  const label = s.label || s.slug;
+  const first = !prev || !prev.installed;
+  if (!s.webhook_id) s.webhook_id = 'echo-show-view-' + Array.from(crypto.getRandomValues(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, '0')).join('');
+  s.dash = esvDash();
+  if (s.dash === 'lovelace') throw new Error('Make a separate dashboard for the Echo (Settings → Dashboards → Add dashboard), not the default Overview.');
+
+  // 1. helpers
+  log('Helpers…');
+  const fonts = T.clockFonts.concat(s.clock_font && !T.clockFonts.includes(s.clock_font) ? [s.clock_font] : []);
+  let made = 0;
+  for (const [domain, items] of Object.entries(T.helpers)) {
+    let stored = null;
+    for (const [key, spec] of Object.entries(items)) {
+      const objid = key.replace(/^echo_show_view_/, P);
+      const eid = domain + '.' + objid;
+      const data = { name: esvTitle(objid) };
+      for (const f of HELPER_FIELDS[domain]) if (spec[f] !== undefined && spec[f] !== null) data[f] = spec[f];
+      if (key === 'echo_show_view_clock_font') data.options = fonts;
+      if (domain === 'input_select') data.options = data.options.map(String);
+      if (!hass.states[eid]) {
+        const r = await hass.callWS(Object.assign({ type: domain + '/create' }, data));
+        if (r && r.id !== objid) log('  note: ' + eid + ' was created as ' + domain + '.' + r.id, 'warn');
+        made += 1;
+      } else if (domain === 'input_select') {
+        stored = stored || await hass.callWS({ type: domain + '/list' }).catch(() => []);
+        const it = stored.find((x) => x.id === objid);
+        if (it && JSON.stringify(it.options) !== JSON.stringify(data.options)) {
+          await hass.callWS(Object.assign({ type: domain + '/update', [domain + '_id']: objid }, data));
+        }
+      }
+    }
+  }
+  log('  ' + made + ' created', 'ok');
+  await esvWaitState(hass, 'input_select.' + P + 'clock_font');
+
+  // 2. starting values
+  const live = () => document.querySelector('home-assistant').hass;
+  const sel = (id, opt) => live().callService('input_select', 'select_option', { entity_id: id, option: opt });
+  const changed = (k) => first || JSON.stringify(prev[k]) !== JSON.stringify(s[k]);
+  log('Settings…');
+  if (changed('clock_font')) await sel('input_select.' + P + 'clock_font', s.clock_font || 'System');
+  if (changed('clock_weight')) await sel('input_select.' + P + 'clock_weight', s.clock_weight || 'Regular');
+  if (changed('characters')) await sel('input_select.' + P + 'characters', s.characters || 'Auto (by month)');
+  if (changed('clock_24h')) await live().callService('input_boolean', s.clock_24h ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'clock_24h' });
+  if (changed('screensaver')) await live().callService('input_boolean', s.screensaver !== false ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'auto_screensaver' });
+  if (changed('cameras')) {
+    const cams = esvList(s.cameras);
+    await live().callService('input_text', 'set_value', { entity_id: 'input_text.' + P + 'cameras', value: cams.slice(0, 1).join(',') || ' ' });
+    await sel('input_select.' + P + 'camera_layout', '1');
+  }
+  if (first && (live().states['input_text.' + P + 'background'] || {}).state !== 'AUTO') {
+    await live().callService('input_text', 'set_value', { entity_id: 'input_text.' + P + 'background', value: 'AUTO' });
+  }
+
+  // 3. now-playing sensor (a template helper)
+  const np = 'sensor.' + P + 'now_playing';
+  const npState = T.nowPlaying.split('__MA_PLAYER__').join(s.music_player);
+  const ent = await hass.callWS({ type: 'config/entity_registry/get', entity_id: np }).catch(() => null);
+  if (!ent) {
+    log('Now-playing sensor…');
+    let f = await hass.callApi('POST', 'config/config_entries/flow', { handler: 'template', show_advanced_options: false });
+    if (f.type === 'menu') f = await hass.callApi('POST', 'config/config_entries/flow/' + f.flow_id, { next_step_id: 'sensor' });
+    await hass.callApi('POST', 'config/config_entries/flow/' + f.flow_id, { name: P + 'now_playing', state: npState });
+  } else if (changed('music_player') && ent.config_entry_id) {
+    const f = await hass.callApi('POST', 'config/config_entries/options/flow', { handler: ent.config_entry_id });
+    await hass.callApi('POST', 'config/config_entries/options/flow/' + f.flow_id, { state: npState });
+  }
+
+  // 4. automations
+  log('Automations…');
+  const pys = (live().services || {}).pyscript || {};
+  const autos = esvFill(T.autos, s, hass);
+  const want = [];
+  const drop = [];
+  for (const a of autos) {
+    const base = a.id;
+    a.id = base.replace(/^echo_show_view_/, P);
+    a.alias = String(a.alias).replace(/^Echo Show -/, 'Echo Show View (' + label + ') -');
+    if (base === 'echo_show_view_wake_on_lights') {
+      const lights = esvList(s.wake_lights);
+      const events = esvList(s.wake_events);
+      a.triggers = a.triggers.filter((t) => (t.entity_id === '__WAKE_LIGHTS__' && lights.length) || (t.entity_id === '__WAKE_EVENTS__' && events.length))
+        .map((t) => Object.assign(t, { entity_id: t.entity_id === '__WAKE_LIGHTS__' ? lights : events }));
+      if (!a.triggers.length || s.screensaver === false) { drop.push(a.id); continue; }
+    }
+    if (base === 'echo_show_view_wallpapers' && !pys.echo_show_view_scan_wallpapers) { drop.push(a.id); continue; }
+    want.push(a);
+  }
+  for (const a of want) {
+    await hass.callApi('POST', 'config/automation/config/' + a.id, a);
+    log('  ✓ ' + a.alias);
+  }
+  for (const id of drop) {
+    const exists = Object.values(live().states).some((x) => x.entity_id.startsWith('automation.') && x.attributes.id === id);
+    if (exists) { await hass.callApi('DELETE', 'config/automation/config/' + id).catch(() => null); log('  removed ' + id); }
+  }
+
+  // 5. kick the background folder once
+  if (pys.echo_show_view_scan_wallpapers) {
+    live().callService('pyscript', 'echo_show_view_scan_wallpapers', { source: s.bg_source, cache: '/config/www/echo-show-view/' + s.slug, sensor: 'sensor.' + P + 'wallpapers' }).catch(() => null);
+    if (s.daily_picture !== false && pys.echo_show_view_daily_refresh) {
+      live().callService('pyscript', 'echo_show_view_daily_refresh', { cache: '/config/www/echo-show-view/' + s.slug, sensor: 'sensor.' + P + 'wallpapers', version: 'input_text.' + P + 'daily_version', market: s.bing_market || 'en-US' }).catch(() => null);
+    }
+  }
+
+  // 6. save the dashboard
+  log('Saving the dashboard…');
+  const cfg = Object.assign({}, s, { type: 'custom:echo-show-view', installed: ESV_VERSION });
+  await hass.callWS({ type: 'lovelace/config/save', url_path: s.dash, config: { strategy: cfg } });
+  log('Show it on the Echo: View Assist → this display → Configure → set the home screen / dashboard to /' + s.dash + '/echo-show', 'warn');
+}
+
+window.customCards = window.customCards || [];
+console.info('%c ECHO-SHOW-VIEW %c ' + ESV_VERSION + ' ', 'color:#fff;background:#1e88e5;font-weight:700', 'color:#1e88e5');

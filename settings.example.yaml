@@ -105,6 +105,14 @@ sonos_favorites_sensor: sensor.sonos_favorites
 #   groups are not sample-synced, so use it for speakers in different rooms.
 sonos_group:
 
+# Background pictures. Any folder Home Assistant can read works: /config/www/...,
+# /media/... (a NAS share added under Settings > System > Storage, or a mounted
+# Google Drive folder). Screen-sized copies are made automatically. Needs Pyscript.
+background_folder: /config/www/echo-show-view/wallpapers
+# Bing picture of the day as the "Auto" background (true/false), and its region
+daily_picture: true
+bing_market: en-US
+
 # Dashboard URL path (must contain a dash)
 dashboard_path: echo-show-view
 
