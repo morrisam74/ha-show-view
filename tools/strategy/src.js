@@ -69,8 +69,9 @@ function esvShowQR(s, hass) {
   d.addEventListener('pointerup', (e) => { e.stopPropagation(); d.remove(); }, true);
   document.body.appendChild(d);
   const ru = 'input_text.' + esvPrefix(s.slug) + 'recipe_url';
-  d.__esvRecipe = ((hass && hass.states[ru]) || {}).last_changed || '';
-  d.__esvRecipeId = ru;
+  const rs = 'sensor.' + esvPrefix(s.slug) + 'recipe';
+  d.__esvRecipeSig = (st) => ((st[ru] || {}).last_changed || '') + '|' + ((st[rs] || {}).last_updated || '');
+  d.__esvRecipe = d.__esvRecipeSig((hass && hass.states) || {});
   window.__echoLast = Date.now();
   clearTimeout(window.__esvQRT);
   window.__esvQRT = setTimeout(() => { if (d.isConnected) d.remove(); }, 180000);
@@ -196,7 +197,7 @@ class EchoShowViewStrategy extends HTMLElement {
         if (location.pathname.split('/')[1] !== (s.dash || esvDash())) return;
         const st = document.querySelector('home-assistant').hass.states;
         const qr = document.getElementById('esv-qr');
-        if (qr && qr.__esvRecipeId && ((st[qr.__esvRecipeId] || {}).last_changed || '') !== qr.__esvRecipe) qr.remove();
+        if (qr && qr.__esvRecipeSig && qr.__esvRecipeSig(st) !== qr.__esvRecipe) qr.remove();
         const v = (st[btn] || {}).state;
         if (seen === undefined) { seen = v; return; }
         if (v !== seen) { seen = v; window.__esvShowQR(); }
