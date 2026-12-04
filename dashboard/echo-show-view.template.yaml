@@ -1264,7 +1264,7 @@ views:
         action: none
       custom_fields:
         x: |-
-          [[[ if (!window.__vpSent && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__vpSent = 1; setTimeout(() => { try {
+          [[[ if (!window.__vpSent && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__vpSent = 1; try { setTimeout(() => { try {
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; let np = '';
             if (s) { const slide = s.slides[4]; const bc = slide && slide.querySelector('button-card'); const host = bc || (slide && slide.firstElementChild);
@@ -1272,36 +1272,36 @@ views:
               const r = cont ? cont.getBoundingClientRect() : null; const sr = slide ? slide.getBoundingClientRect() : null;
               np = ' sw' + s.width + ' slide' + (sr ? Math.round(sr.width) + 'x' + Math.round(sr.height) : '?') + ' np' + (r ? [r.left,r.top,r.width,r.height].map(Math.round).join(',') : '?') + ' sh' + (cont ? cont.scrollHeight : '?'); }
             document.querySelector('home-assistant').hass.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: (innerWidth + 'x' + innerHeight + np).slice(0,250)});
-          } catch (e) { document.querySelector('home-assistant').hass.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: 'ERR ' + String(e).slice(0,200)}); } }, 6000); } return ''; ]]]
+          } catch (e) { document.querySelector('home-assistant').hass.callService('input_text','set_value',{entity_id:'input_text.echo_show_view_viewport', value: 'ERR ' + String(e).slice(0,200)}); } }, 6000);  } catch (e) { (window.__esvFE = window.__esvFE || []).push('__vpSent:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
         idle: |-
-          [[[ if (!window.__echoIdleOn && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoIdleOn = 1; window.__echoLast = Date.now();
+          [[[ if (!window.__echoIdleOn && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoIdleOn = 1; try { window.__echoLast = Date.now();
             ['pointerdown','touchstart','touchmove','wheel','keydown','mousedown'].forEach(ev => window.addEventListener(ev, () => { window.__echoLast = Date.now(); }, {capture:true, passive:true}));
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             setInterval(() => { try { if (Date.now() - window.__echoLast < 60000) return; const h = document.querySelector('home-assistant').hass; const st = h.states;
               const busyTimer = ['1','2','3'].some(i => ['active','paused'].includes((st['timer.echo_show_view_timer_' + i]||{}).state)) || (st['input_boolean.echo_show_view_timer_ringing']||{}).state === 'on';
               const p = location.pathname;
               if (p === '/__DASH__/recipe') return; if (p !== '/__DASH__/echo-show') { if (p === '/__DASH__/timer' && busyTimer) return; h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:'/__DASH__/echo-show', revert_timeout: 0}); window.__echoLast = Date.now(); return; }
-              const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s) { const li = (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex); if (li !== 1 && li !== 3 && !(li === 2 && busyTimer)) s.slideTo(1, 600); } window.__echoLast = Date.now(); } catch (e) {} }, 5000); }
+              const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s) { const li = (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex); if (li !== 1 && li !== 3 && !(li === 2 && busyTimer)) s.slideTo(1, 600); } window.__echoLast = Date.now(); } catch (e) {} }, 5000);  } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoIdleOn:' + String((e && e.message) || e).slice(0, 60)); } }
             return ''; ]]]
         startclock: |-
-          [[[ if (!window.__echoStartClock && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoStartClock = 1;
+          [[[ if (!window.__echoStartClock && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoStartClock = 1; try {
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const toClock = (tries) => { if (location.pathname !== '/__DASH__/echo-show') return; const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper;
               if (s && s.slides && s.slides.length > 1) { if (s.activeIndex !== 1) s.slideTo(1, 0); } else if (tries > 0) setTimeout(() => toClock(tries - 1), 400); };
             [300, 1200, 3000].forEach(t => setTimeout(() => toClock(10), t));
             window.addEventListener('location-changed', () => setTimeout(() => toClock(10), 300));
             window.addEventListener('popstate', () => setTimeout(() => toClock(10), 300));
-          } return ''; ]]]
+           } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoStartClock:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
         minihide: |-
-          [[[ if (!window.__echoMiniHide && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoMiniHide = 1;
+          [[[ if (!window.__echoMiniHide && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoMiniHide = 1; try {
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const apply = () => { try { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; const mini = find(document,'[data-echo-mini]'); if (!mini) return; const host = mini.getRootNode().host;
                 const hide = location.pathname === '/__DASH__/echo-show' && s && (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex) === 4; if (host) host.style.visibility = hide ? 'hidden' : ''; } catch (e) {} };
             const hook = (tries) => { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s && !s.__echoMiniHook) { s.__echoMiniHook = 1; s.on('slideChange', apply); s.on('transitionEnd', apply); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 500); };
             hook(20); setInterval(() => { hook(0); apply(); }, 2000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 400));
-          } return ''; ]]]
+           } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoMiniHide:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
         timerface: |-
-          [[[ if (!window.__echoTimerFace7 && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoTimerFace7 = 1;
+          [[[ if (!window.__echoTimerFace7 && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoTimerFace7 = 1; try {
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
             const findAll = (r,s,acc=[],d=0)=>{if(!r||d>16)return acc; if(r.querySelectorAll){ r.querySelectorAll(s).forEach(e=>acc.push(e)); r.querySelectorAll('*').forEach(e=>{ if(e.shadowRoot) findAll(e.shadowRoot,s,acc,d+1); }); } return acc;};
             const busy = () => { const st = document.querySelector('home-assistant').hass.states; return ['1','2','3'].some(i => ['active','paused'].includes((st['timer.echo_show_view_timer_' + i]||{}).state)) || (st['input_boolean.echo_show_view_timer_ringing']||{}).state === 'on'; };
@@ -1329,9 +1329,9 @@ views:
             setInterval(() => { try { const st = document.querySelector('home-assistant').hass.states['input_button.echo_show_view_show_timers']; const val = st ? st.state : ''; if (window.__echoBtnSeen === undefined) { window.__echoBtnSeen = val; return; } if (val !== window.__echoBtnSeen) { window.__echoBtnSeen = val; if (location.pathname === '/__DASH__/echo-show') { setTimeout(() => { apply(); goTimer(12); }, 700); } } if (location.pathname === '/__DASH__/timer') { history.replaceState(null, '', '/__DASH__/echo-show'); window.dispatchEvent(new CustomEvent('location-changed', {detail:{replace:true}})); setTimeout(() => { apply(); goTimer(12); }, 900); } } catch (e) {} }, 400);
             const hook = (tries) => { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s && !s.__echoTimerHook2) { s.__echoTimerHook2 = 1; s.on('slideChange', apply); s.on('transitionEnd', apply); apply(); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 300); };
             hook(30); setInterval(() => { hook(0); apply(); }, 1000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 300));
-          } return ''; ]]]
+           } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoTimerFace7:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
         saver: |-
-          [[[ if (!window.__echoWD && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoWD = 1;
+          [[[ if (!window.__echoWD && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoWD = 1; try {
             const WD_LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
             const wdHass = () => { const ha = document.querySelector('home-assistant'); return ha && ha.hass; };
             const wdVisible = () => { let vis = 0; const walk = r => { for (const e of r.querySelectorAll('*')) { if (vis) return; if (e.localName === 'button-card') { const b = e.getBoundingClientRect(); if (b.width > 40 && b.height > 40) { vis = 1; return; } } if (e.shadowRoot) walk(e.shadowRoot); } }; walk(document); return vis; };
@@ -1357,8 +1357,8 @@ views:
                 }).catch(() => {});
               } catch (e) {}
             }, 15000);
-          }
-          if (!window.__echoSaver1 && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoSaver1 = 1;
+           } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoWD:' + String((e && e.message) || e).slice(0, 60)); } }
+          if (!window.__echoSaver1 && (/Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent))) { window.__echoSaver1 = 1; try {
           const SAVER_ENABLED = __SAVER_ENABLED__; const IDLE_MS = 5 * 60 * 1000;
           const COLORS = ['#3f9b5e','#2e8b8b','#2f6fb5','#4b4fb0','#7a4cc2','#c2508f','#d24b4b','#e07a2e','#e8b931','#c9b48a','#8e9aa6','#1c1c1e'];
           const WAKERS = __WAKE_MOTION__; // motion sensors (binary_sensor ids) that wake the screensaver
@@ -1480,7 +1480,7 @@ views:
               const blocked = p === '/__DASH__/recipe' || ringing || busyTimer || (p === '/__DASH__/echo-show' && li === 3);
               if (blocked) window.__saverLast = Math.max(window.__saverLast, Date.now() - IDLE_MS + 60000); else if (Date.now() - window.__saverLast > IDLE_MS) show();
             } catch (e) {} }, 2000);
-          } return ''; ]]]
+           } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoSaver1:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
       styles:
         card:
         - position: fixed
