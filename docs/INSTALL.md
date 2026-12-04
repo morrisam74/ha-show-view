@@ -16,15 +16,15 @@ This guide takes you from a working View Assist Echo to the full Echo Show View 
 
 ## Part 1 – Prerequisites
 
-Install these first. Most come from **HACS**.
+Install these first. Most come from the **Marketplace** (**Settings → Marketplace**), which replaced HACS in Home Assistant 2026.11. If you installed any of these through HACS before upgrading, they moved over to the Marketplace on their own, so you can skip them.
 
 | # | What | Where | Notes |
 |---|---|---|---|
-| 1 | **View Assist** integration | HACS → Integrations | Follow the View Assist docs to add your Echo as a display. |
-| 2 | **View Assist Companion App**, the app **and** the integration | APK on the Echo, plus HACS → Integrations | The integration is the step people most often skip. |
+| 1 | **View Assist** integration | Settings → Marketplace (integration) | Follow the View Assist docs to add your Echo as a display. |
+| 2 | **View Assist Companion App**, the app **and** the integration | APK on the Echo, plus Settings → Marketplace (integration) | The integration is the step people most often skip. |
 | 3 | **Music Assistant** | Add-on/app + integration | Add your music providers, then confirm the Echo shows up as a Music Assistant player. |
-| 4 | **Pyscript** | HACS → Integrations | Add it under **Settings → Devices & services**. |
-| 5 | **button-card**, **layout-card**, **swipe-card**, **card-mod** | HACS → Frontend | Reload the browser after installing. |
+| 4 | **Pyscript** | Settings → Marketplace (integration) | Add it under **Settings → Devices & services**. |
+| 5 | **button-card**, **layout-card**, **swipe-card**, **card-mod** | Settings → Marketplace (dashboard cards) | Reload the browser after installing. |
 | 6 | A **weather** integration | Settings → Devices & services | Open-Meteo works well and needs no account. |
 
 Add these to `configuration.yaml`. Skip any block you already have:

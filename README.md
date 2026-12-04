@@ -50,8 +50,8 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 | Home Assistant 2025.x or newer | The template, timer and webhook features used here. |
 | [View Assist](https://dinki.github.io/View-Assist/) + [View Assist Companion App](https://github.com/msp1974/ViewAssist_Companion_App) (app **and** integration) | Runs the Echo as a display and voice satellite. |
 | [Music Assistant](https://music-assistant.io/) | Voice music, Now Playing and the library. |
-| [Pyscript](https://github.com/custom-components/pyscript) (HACS) | Recipe reader, crash-safe timers, wallpapers and the daily picture. |
-| HACS frontend cards: **button-card**, **layout-card**, **swipe-card**, **card-mod** | The dashboard. |
+| [Pyscript](https://github.com/custom-components/pyscript) (Marketplace) | Recipe reader, crash-safe timers, wallpapers and the daily picture. |
+| Marketplace dashboard cards: **button-card**, **layout-card**, **swipe-card**, **card-mod** | The dashboard. |
 | A weather integration (e.g. Open-Meteo) | The Weather & Calendar face and the clock's weather pill. |
 
 ## Install in short

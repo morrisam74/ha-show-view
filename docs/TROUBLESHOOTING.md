@@ -1,7 +1,7 @@
 # Troubleshooting
 
 ### Red "Custom element doesn't exist" cards
-A HACS card is missing: **button-card**, **layout-card**, **swipe-card** or **card-mod**. Install it, then reload the Echo with its Refresh button.
+A Marketplace dashboard card is missing: **button-card**, **layout-card**, **swipe-card** or **card-mod**. Install it from **Settings → Marketplace**, then reload the Echo with its Refresh button.
 
 ### Brief blue flashes between screens
 Set the Echo user's Home Assistant theme to a dark one (Profile → Theme, on the Echo).
