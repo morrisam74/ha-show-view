@@ -209,6 +209,10 @@ class EchoShowViewSetup extends HTMLElement {
    <div class="hint">Used in helper and automation names.</div></div>
    <div><label class="f">Short id</label><input type="text" data-k="slug" value="${esvEsc(s.slug || '')}" ${s.installed ? 'disabled' : ''}>
    <div class="hint">Entities become <b>…echo_show_view_${esvEsc(s.slug || 'id')}_…</b>${s.installed ? ' (fixed after the first save)' : ''}</div></div></div>
+  <label class="f">Sidebar icon</label>
+  <div style="display:flex;gap:10px;align-items:center"><ha-icon id="esv-icon-prev" icon="${esvEsc(s.icon || 'mdi:tablet-dashboard')}" style="--mdc-icon-size:32px"></ha-icon>
+   <input type="text" data-k="icon" value="${esvEsc(s.icon || 'mdi:tablet-dashboard')}" placeholder="mdi:tablet-dashboard"></div>
+  <div class="hint">Any icon from <b>pictogrammers.com/library/mdi</b>, written as mdi:name. For example mdi:tablet-dashboard, mdi:tablet, mdi:monitor-speaker, mdi:chef-hat.</div>
   <label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>
  </section>
  <section><h2>3. Music and weather</h2>
@@ -282,6 +286,11 @@ class EchoShowViewSetup extends HTMLElement {
     }
     if (['clock_24h', 'screensaver', 'daily_picture'].includes(k)) this._s[k] = v === 'true';
     else if (k === 'slug') this._s.slug = esvSlug(v);
+    else if (k === 'icon') {
+      this._s.icon = v.trim();
+      const pv = this.querySelector('#esv-icon-prev');
+      if (pv) pv.setAttribute('icon', this._s.icon || 'mdi:tablet-dashboard');
+    }
     else this._s[k] = v;
     if (k === 'music_mode') this._render();
   }
@@ -444,6 +453,14 @@ async function esvInstall(hass, s, prev, log) {
   log('Saving the dashboard…');
   const cfg = Object.assign({}, s, { type: 'custom:echo-show-view', installed: ESV_VERSION });
   await hass.callWS({ type: 'lovelace/config/save', url_path: s.dash, config: { strategy: cfg } });
+
+  // 6b. sidebar icon
+  try {
+    const icon = /^mdi:[a-z0-9-]+$/.test(s.icon || '') ? s.icon : 'mdi:tablet-dashboard';
+    const ds = await hass.callWS({ type: 'lovelace/dashboards/list' });
+    const d = ds.find((x) => x.url_path === s.dash);
+    if (d && d.icon !== icon) { await hass.callWS({ type: 'lovelace/dashboards/update', dashboard_id: d.id, icon }); log('Sidebar icon set to ' + icon); }
+  } catch (e) { log('Could not set the sidebar icon: ' + ((e && e.message) || e), 'warn'); }
 
   // 7. point View Assist at this dashboard (keeps every other View Assist option as it was)
   try {
