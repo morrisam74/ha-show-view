@@ -75,14 +75,14 @@ def _snapshot():
         "input_text.echo_show_view_timer_1_name", "input_text.echo_show_view_timer_2_name", "input_text.echo_show_view_timer_3_name",
     ],
 )
-def echo_timers_save(**kwargs):
+def echo_show_view_timers_save(**kwargs):
     if not READY:
         return
     task.executor(_write, FILE, _snapshot())
 
 
 @time_trigger("startup")
-def echo_timers_restore():
+def echo_show_view_timers_restore():
     global READY
     READY = False
     task.sleep(20)  # let Home Assistant restore its own timer state first

@@ -566,7 +566,7 @@ automation:
             device: __VA_SENSOR__
             path: /__DASH__/recipe
             revert_timeout: 0
-        - action: pyscript.echo_fetch_recipe
+        - action: pyscript.echo_show_view_fetch_recipe
           data:
             url: '{{ u }}'
             payload: '{% if trigger.platform == ''webhook'' %}{% set j = trigger.json if trigger.json is mapping else {} %}{% set q = trigger.query if trigger.query is mapping else {} %}{{ j.get(''payload'') or q.get(''payload'') or '''' }}{% endif %}'
@@ -606,7 +606,7 @@ automation:
           - condition: template
             value_template: '{{ state_attr(''sensor.echo_show_view_recipe'',''url'') != states(''input_text.echo_show_view_recipe_url'') or states(''sensor.echo_show_view_recipe'') in [''error'',''unknown'',''unavailable''] }}'
           then:
-          - action: pyscript.echo_fetch_recipe
+          - action: pyscript.echo_show_view_fetch_recipe
             data:
               url: '{{ states(''input_text.echo_show_view_recipe_url'') }}'
             continue_on_error: true

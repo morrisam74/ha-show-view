@@ -1,7 +1,7 @@
 """
 Echo Show View recipe extractor (pyscript).
 
-Service:  pyscript.echo_fetch_recipe(url="https://...")
+Service:  pyscript.echo_show_view_fetch_recipe(url="https://...")
 Result:   sensor.echo_show_view_recipe
             state       -> "ok" | "not_found" | "error" | "loading"
             attributes  -> url, title, image, yield, prep, cook, total,
@@ -488,7 +488,7 @@ def _from_phone(payload, url):
 
 
 @service
-def echo_fetch_recipe(url=None, payload=None):
+def echo_show_view_fetch_recipe(url=None, payload=None):
     """yaml
     name: Echo Show View - fetch recipe
     description: Fetch a recipe page and store its ingredients and steps in sensor.echo_show_view_recipe.

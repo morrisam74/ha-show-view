@@ -69,8 +69,8 @@ The full step-by-step walkthrough is in **[docs/INSTALL.md](docs/INSTALL.md)**. 
 ```
 dashboard/   echo-show-view.template.yaml    the dashboard, with placeholders
 packages/    echo_show_view.template.yaml    helpers, a template sensor, 8 automations
-pyscript/    echo_recipe.py                  recipe reader (JSON-LD, plugins, plain blogs)
-             echo_timers.py                  saves timers and restores them after a crash
+pyscript/    echo_show_view_recipe.py        recipe reader (JSON-LD, plugins, plain blogs)
+             echo_show_view_timers.py        saves timers and restores them after a crash
              echo_show_view_wallpapers.py    wallpaper gallery and daily picture
 media/       (generated)                     original alert sounds, created by tools/make_sounds.py during configure
 tools/       find_my_entities.jinja          suggests your settings
