@@ -259,3 +259,51 @@ def echo_show_view_hide_wallpapers(source=None, files=None, unhide=False):
     names = files if isinstance(files, list) else [x.strip() for x in str(files or "").split(",") if x.strip()]
     n = task.executor(_move, src, names, bool(unhide))
     log.info(f"echo_show_view: {'unhid' if unhide else 'hid'} {n} pictures in {src}")
+
+
+@pyscript_compile
+def _move_to(src, dest, names):
+    import os, shutil
+    os.makedirs(dest, exist_ok=True)
+    moved, skipped = 0, []
+    for n in names:
+        n = os.path.basename(str(n))
+        a, b = os.path.join(src, n), os.path.join(dest, n)
+        if os.path.isfile(a) and not os.path.exists(b):
+            shutil.move(a, b)
+            moved += 1
+        else:
+            skipped.append(n)
+    return moved, skipped
+
+
+@service
+def echo_show_view_move_wallpapers(source=None, dest=None, files=None):
+    """yaml
+    name: Echo Show View - move wallpapers
+    description: Move pictures from one background folder to another (for example a summer picture from /media/December to /media/July). Nothing is deleted or overwritten.
+    fields:
+      source:
+        description: Folder the pictures are in
+        example: /media/December
+        selector:
+          text:
+      dest:
+        description: Folder to move them to (created if needed)
+        example: /media/July
+        selector:
+          text:
+      files:
+        description: File names, as a list or comma separated
+        example: beach.jpg, lake.jpg
+        selector:
+          object:
+    """
+    src = _ok_path(_expand(source), "")
+    dst = _ok_path(_expand(dest), "")
+    if not src or not dst:
+        log.warning("echo_show_view: move_wallpapers needs both folders")
+        return
+    names = files if isinstance(files, list) else [x.strip() for x in str(files or "").split(",") if x.strip()]
+    moved, skipped = task.executor(_move_to, src, dst, names)
+    log.info(f"echo_show_view: moved {moved} pictures {src} -> {dst}" + (f"; skipped {skipped}" if skipped else ""))
