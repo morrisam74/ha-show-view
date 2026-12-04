@@ -4,7 +4,7 @@ A glass-style smart-display experience for an **Amazon Echo Show running the Vie
 
 Swipe between full-screen faces, run up to three voice timers with a tick-ring countdown, send recipes from your phone and cook step by step, and let the display fall into an analog-clock screensaver when nobody is using it.
 
-> **Status:** early release, private. See [docs/INSTALL.md](docs/INSTALL.md) for the full walkthrough.
+> **Install:** add `morrisam74/ha-show-view` in **Settings → Marketplace → Add from link** (type Dashboard), make a new dashboard with `strategy: type: custom:echo-show-view`, and answer the setup questions. See [docs/INSTALL.md](docs/INSTALL.md).
 
 ## What you get
 
@@ -27,14 +27,14 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 **Timers:**
 - "Set a pizza timer for 12 minutes" starts a timer, up to three at once.
 - An original alert sound plays, music pauses during the alarm and resumes after you press **Stop**, and a glowing border pulses.
-- Running timers survive a Home Assistant crash or restart.
+- Running timers survive a Home Assistant restart.
 
 **Recipes from your phone** ([iPhone and Android setup](docs/PHONE_SHARING.md)):
 - Share a recipe page from Android (Home Assistant app) or iPhone (a Shortcut).
 - The Echo shows a photo cover, an ingredient checklist and a one-step-at-a-time **Cook** mode.
 - The reader handles schema.org recipes, common recipe plugins and plain blog posts.
 
-**Screensaver** (optional, after 5 minutes idle; turn it on or off with `screensaver:` in `my_settings.yaml`):
+**Screensaver** (optional, after 5 minutes idle; turn it on or off on the setup page):
 - An analog clock with big numerals.
 - Swipe up or down on the right edge to pick a color from a color wheel, or swipe left or right for photo mode.
 - Wakes on touch, a voice request, a timer alert, or a sharp change in the room's light level. You can add lights, buttons or motion sensors as wake triggers.
@@ -47,35 +47,42 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 
 | Needed | Why |
 |---|---|
-| Home Assistant 2025.x or newer | The template, timer and webhook features used here. |
+| Home Assistant 2026.11 or newer | The built-in Marketplace and the features used here. |
 | [View Assist](https://dinki.github.io/View-Assist/) + [View Assist Companion App](https://github.com/msp1974/ViewAssist_Companion_App) (app **and** integration) | Runs the Echo as a display and voice satellite. |
 | [Music Assistant](https://music-assistant.io/) | Voice music, Now Playing and the library. |
-| [Pyscript](https://github.com/custom-components/pyscript) (Marketplace) | Recipe reader, crash-safe timers, wallpapers and the daily picture. |
+| [Pyscript](https://github.com/custom-components/pyscript) (Marketplace), optional | The [Extras](docs/EXTRAS.md): recipe reader, background folders and the daily picture. |
 | Marketplace dashboard cards: **button-card**, **layout-card**, **swipe-card**, **card-mod** | The dashboard. |
 | A weather integration (e.g. Open-Meteo) | The Weather & Calendar face and the clock's weather pill. |
 
 ## Install in short
 
 1. Install the requirements above.
-2. In **Developer tools → Template**, paste [`tools/find_my_entities.jinja`](tools/find_my_entities.jinja). Save the output as `my_settings.yaml` and check it.
-3. Run `python3 tools/configure.py`. It writes a ready-to-copy `build/` folder.
-4. Copy `build/` into Home Assistant, restart, and paste `build/dashboard.yaml` into a new dashboard.
-5. Point View Assist at the new dashboard and refresh the Echo.
+2. **Settings → Marketplace → Add from link**: `morrisam74/ha-show-view`, type **Dashboard**. Download it and reload the page.
+3. **Settings → Dashboards → Add dashboard** (one per Echo). In its raw configuration editor, paste:
+   ```yaml
+   strategy:
+     type: custom:echo-show-view
+   ```
+4. Reload. The setup screen asks which Echo, music, weather, cameras, calendars, clock and backgrounds, then creates the helpers and automations and points View Assist at the dashboard.
 
-The full step-by-step walkthrough is in **[docs/INSTALL.md](docs/INSTALL.md)**. Phone sharing setup is in **[docs/PHONE_SHARING.md](docs/PHONE_SHARING.md)**, and every gesture and voice command is in **[docs/USING.md](docs/USING.md)**.
+The step-by-step guide is in **[docs/INSTALL.md](docs/INSTALL.md)**. Optional extras (recipes, background folders, daily picture) are in **[docs/EXTRAS.md](docs/EXTRAS.md)**, phone sharing is in **[docs/PHONE_SHARING.md](docs/PHONE_SHARING.md)**, and every gesture and voice command is in **[docs/USING.md](docs/USING.md)**. To install from the files by hand instead, see [docs/MANUAL_INSTALL.md](docs/MANUAL_INSTALL.md).
 
 ## Repository layout
 
 ```
+dist/        ha-show-view.js                 the Marketplace download: dashboard strategy + setup screen
+             critters3d/, sounds/            characters and timer sounds it uses
+hacs.json                                    Marketplace details
 dashboard/   echo-show-view.template.yaml    the dashboard, with placeholders
 packages/    echo_show_view.template.yaml    helpers, a template sensor, 8 automations
 pyscript/    echo_show_view_recipe.py        recipe reader (JSON-LD, plugins, plain blogs)
              echo_show_view_timers.py        saves timers and restores them after a crash
              echo_show_view_wallpapers.py    wallpaper gallery and daily picture
 media/       (generated)                     original alert sounds, created by tools/make_sounds.py during configure
-tools/       find_my_entities.jinja          suggests your settings
+tools/       build_strategy.py               builds dist/ from the templates (run after editing them)
+             find_my_entities.jinja          suggests your settings (manual install)
              configure.py                    fills the templates and writes build/
-docs/        INSTALL, PHONE_SHARING, USING, TROUBLESHOOTING
+docs/        INSTALL, EXTRAS, MANUAL_INSTALL, PHONE_SHARING, USING, TROUBLESHOOTING
 ```
 
 ## Licence

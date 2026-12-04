@@ -434,7 +434,50 @@ async function esvInstall(hass, s, prev, log) {
   log('Saving the dashboard…');
   const cfg = Object.assign({}, s, { type: 'custom:echo-show-view', installed: ESV_VERSION });
   await hass.callWS({ type: 'lovelace/config/save', url_path: s.dash, config: { strategy: cfg } });
-  log('Show it on the Echo: View Assist → this display → Configure → set the home screen / dashboard to /' + s.dash + '/echo-show', 'warn');
+
+  // 7. point View Assist at this dashboard (keeps every other View Assist option as it was)
+  try {
+    await esvPointViewAssist(hass, s);
+    log('View Assist now opens /' + s.dash + '/echo-show on this Echo', 'ok');
+    const btn = 'button.' + s.vaca + '_refresh';
+    if (live().states[btn]) await live().callService('button', 'press', { entity_id: btn });
+  } catch (e) {
+    log('Could not set View Assist (' + ((e && (e.message || e.code)) || e) + '). Set it by hand: View Assist → this display → Configure → Dashboard options → home screen /' + s.dash + '/echo-show', 'warn');
+  }
+}
+
+function esvSuggested(schema) {
+  const out = {};
+  for (const f of schema || []) {
+    if (f.type === 'expandable') out[f.name] = esvSuggested(f.schema);
+    else if (f.description && f.description.suggested_value !== undefined && f.description.suggested_value !== null) out[f.name] = f.description.suggested_value;
+    else if (f.default !== undefined) out[f.name] = f.default;
+  }
+  return out;
+}
+
+async function esvPointViewAssist(hass, s) {
+  const reg = await hass.callWS({ type: 'config/entity_registry/get', entity_id: s.va_sensor });
+  const entry = reg && reg.config_entry_id;
+  if (!entry) throw new Error('no View Assist entry for ' + s.va_sensor);
+  let f = await hass.callApi('POST', 'config/config_entries/options/flow', { handler: entry, show_advanced_options: true });
+  try {
+    if (f.type === 'menu') {
+      if (!(f.menu_options || []).includes('dashboard_options')) throw new Error('this View Assist version has no dashboard options');
+      f = await hass.callApi('POST', 'config/config_entries/options/flow/' + f.flow_id, { next_step_id: 'dashboard_options' });
+    }
+    const names = (f.data_schema || []).map((x) => x.name);
+    if (!names.includes('home')) throw new Error('no home screen option');
+    const data = esvSuggested(f.data_schema);
+    data.dashboard = '/' + s.dash;
+    data.home = '/' + s.dash + '/echo-show';
+    if (names.includes('music')) data.music = '/' + s.dash + '/echo-show';
+    const r = await hass.callApi('POST', 'config/config_entries/options/flow/' + f.flow_id, data);
+    if (r.type !== 'create_entry') throw new Error((r.errors && JSON.stringify(r.errors)) || r.type);
+  } catch (e) {
+    await hass.callApi('DELETE', 'config/config_entries/options/flow/' + f.flow_id).catch(() => null);
+    throw e;
+  }
 }
 
 window.customCards = window.customCards || [];
