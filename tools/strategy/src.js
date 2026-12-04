@@ -117,6 +117,17 @@ class EchoShowViewStrategy extends HTMLElement {
         setTimeout(() => { try { const h = document.querySelector('home-assistant').hass; h.callService('input_text', 'set_value', { entity_id: 'input_text.' + esvPrefix(s.slug) + 'viewport', value: ('UA ' + ua).slice(0, 255) }).catch(() => null); } catch (x) { /* not in a page */ } }, 2500);
       }
     } catch (e) { /* ignore */ }
+    try {
+      // The Echo-only scripts start once per page and are tied to the dashboard that started them.
+      // If View Assist switched this page here from another Echo dashboard, reload once so ours start.
+      const mine = s.dash || esvDash();
+      const ran = window.__vpSent || window.__echoIdleOn || window.__echoWD || window.__echoSaver1;
+      if (ran && window.__esvDash !== mine && location.pathname.split('/')[1] === mine) {
+        window.__esvDash = mine;
+        setTimeout(() => location.reload(), 300);
+      }
+      window.__esvDash = mine;
+    } catch (e) { /* ignore */ }
     const dash = esvFill(T.dash, s, hass);
     const views = dash.views || [];
     views.push(Object.assign(esvSetupView(), { subview: true }));
