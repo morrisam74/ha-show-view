@@ -107,3 +107,9 @@ Use the **top-right hold** instead. It mutes through the app, and voice comes ba
 ## Sharing a recipe from a guest's phone
 
 Say **"show the recipe code"** (or tap **QR** on the Recipe page). Guests scan it with their camera, paste a recipe link and tap Send. See [PHONE_SHARING.md](PHONE_SHARING.md#guests-scan-a-qr-code-no-app-no-setup).
+
+## Hidden corners on the Clock
+
+- **Top-left corner, hold 3 seconds:** start the screensaver.
+- **Top-right corner, hold:** turn the microphone off or on.
+- Holding the clock digits anywhere else opens the clock font picker.
