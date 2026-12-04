@@ -169,6 +169,14 @@ class EchoShowViewSetup extends HTMLElement {
       return '<option value="' + esvEsc(val) + '"' + (val === cur ? ' selected' : '') + '>' + esvEsc(lab) + '</option>';
     }).join('');
     const ents = (d) => this._ids(d).map((id) => [id, this._fname(id) + '  (' + id + ')']);
+    const SRC = { music_assistant: 'Music Assistant', sonos: 'Sonos', vaca: 'Echo speaker (VACA)', cast: 'Chromecast' };
+    const players = (platforms, cur) => this._ids('media_player').filter((id) => {
+      const p = ((h.entities || {})[id] || {}).platform;
+      return id === cur || (platforms.includes(p) && h.states[id].state !== 'unavailable');
+    }).map((id) => {
+      const p = ((h.entities || {})[id] || {}).platform;
+      return [id, this._fname(id) + ' — ' + (SRC[p] || p || 'other') + '  (' + id + ')'];
+    }).sort((a, b) => (a[0].includes(s.vaca || '#') ? -1 : 0) - (b[0].includes(s.vaca || '#') ? -1 : 0) || a[1].localeCompare(b[1]));
     const checks = (name, ids, chosen) => '<div class="esv-checks">' + ids.map((id) => '<label><input type="checkbox" data-list="' + name + '" value="' + esvEsc(id) + '"' + (chosen.includes(id) ? ' checked' : '') + '> ' + esvEsc(this._fname(id)) + '</label>').join('') + '</div>';
     const calIds = (s.calendars || []).map((c) => c.entity);
     const fonts = T.clockFonts.concat(s.clock_font && !T.clockFonts.includes(s.clock_font) ? [s.clock_font] : []);
@@ -204,13 +212,14 @@ class EchoShowViewSetup extends HTMLElement {
   <label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>
  </section>
  <section><h2>3. Music and weather</h2>
-  <label class="f">Music player for this Echo</label><select data-k="music_player">${opt(ents('media_player'), s.music_player, 'Choose…')}</select>
-  <div class="hint">Usually the Music Assistant player for the Echo.</div>
+  <label class="f">Music player for this Echo</label><select data-k="music_player">${opt(players(['music_assistant', 'vaca'], s.music_player), s.music_player, 'Choose…')}</select>
+  <div class="hint">Best: the Echo's own <b>Music Assistant</b> player (add the Echo as a player in Music Assistant first). The plain "Echo speaker (VACA)" player works, but voice "play …" and the music library need Music Assistant.</div>
   <label class="f">Music mode</label><select data-k="music_mode">${opt([['echo', 'Echo speaker (Music Assistant)'], ['sonos', 'Sonos remote']], s.music_mode)}</select>
-  ${s.music_mode === 'sonos' ? `<label class="f">Sonos speaker in this room</label><select data-k="sonos_player">${opt(ents('media_player'), s.sonos_player, 'Choose…')}</select>
+  ${s.music_mode === 'sonos' ? `<label class="f">Sonos speaker in this room</label><select data-k="sonos_player">${opt(players(['sonos'], s.sonos_player), s.sonos_player, 'Choose…')}</select>
    <label class="f">Sonos speakers to list (blank = all)</label><input type="text" data-k="sonos_speakers" value="${esvEsc(esvList(s.sonos_speakers).join(', '))}">
    <label class="f">Sonos favorites sensor</label><input type="text" data-k="sonos_favorites" value="${esvEsc(s.sonos_favorites || 'sensor.sonos_favorites')}">`
-    : `<label class="f">Speaker group (optional)</label><select data-k="sonos_group">${opt(ents('media_player'), s.sonos_group, 'None')}</select>`}
+    : `<label class="f">Speaker group (optional)</label><select data-k="sonos_group">${opt(players(['music_assistant'], s.sonos_group), s.sonos_group, 'None')}</select>
+   <div class="hint">A Music Assistant group that includes this Echo. Leave it on None if you don't have one.</div>`}
   <div class="row"><div><label class="f">Weather</label><select data-k="weather">${opt(ents('weather'), s.weather, 'Choose…')}</select></div>
    <div><label class="f">Town name shown</label><input type="text" data-k="weather_city" value="${esvEsc(s.weather_city || '')}" placeholder="My Location"></div></div>
  </section>
