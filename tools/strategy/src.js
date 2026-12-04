@@ -120,6 +120,19 @@ class EchoShowViewStrategy extends HTMLElement {
       }
       window.__esvDash = mine;
     } catch (e) { /* ignore */ }
+    // The swipe card on screen. Home Assistant can keep a previous dashboard's page loaded but hidden,
+    // so the first swipe card in the page is not always the one you're looking at.
+    window.__esvSC = () => {
+      const ok = (e) => { if (!e || !e.isConnected) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+      if (ok(window.__esvSCc)) return window.__esvSCc;
+      const all = [];
+      const walk = (r, d) => { if (!r || d > 18) return; if (r.querySelectorAll) { r.querySelectorAll('swipe-card').forEach((e) => all.push(e)); r.querySelectorAll('*').forEach((e) => { if (e.shadowRoot) walk(e.shadowRoot, d + 1); }); } };
+      walk(document, 0);
+      window.__esvSCn = all.length;
+      const v = all.find(ok);
+      if (v) window.__esvSCc = v;
+      return v || all[0] || null;
+    };
     try {
       // Troubleshooting ping: set input_text.<prefix>viewport to "?" and the Echo answers with its status.
       if (!window.__esvPing) {
@@ -132,11 +145,11 @@ class EchoShowViewStrategy extends HTMLElement {
           if (!h || (h.states[vpId] || {}).state !== '?') return;
           const f = (k) => (window[k] ? 1 : 0);
           const fd = (r, sel, d = 0) => { if (!r || d > 16) return null; const x = r.querySelector && r.querySelector(sel); if (x) return x; for (const e of (r.querySelectorAll ? r.querySelectorAll('*') : [])) { if (e.shadowRoot) { const y = fd(e.shadowRoot, sel, d + 1); if (y) return y; } } return null; };
-          const sc = fd(document, 'swipe-card'); const sw = sc && sc.swiper;
+          const sc = window.__esvSC(); const sw = sc && sc.swiper;
           const hb = document.getElementById('echo-home-btn');
           const v = 'p=' + location.pathname + ' ua' + (/Echo Show|; wv\)/.test(navigator.userAgent) ? 1 : 0) + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' tf' + f('__echoTimerFace7') + ' sv' + f('__echoSaver1') + ' wd' + f('__echoWD')
             + ' on' + f('__saverOn') + ' hb' + (hb ? hb.style.display || 'set' : 0) + ' i' + (sw ? sw.activeIndex : '-') + '/' + (sw ? sw.slides.length : '-') + ' L' + (window.__echoLogical && sw ? window.__echoLogical(sw) : '-')
-            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' e:' + errs.slice(-2).join(' | ');
+            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' e:' + errs.slice(-2).join(' | ');
           h.callService('input_text', 'set_value', { entity_id: vpId, value: v.slice(0, 255) }).catch(() => null);
         } catch (x) { /* ignore */ } }, 3000);
       }
