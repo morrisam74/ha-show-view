@@ -120,6 +120,27 @@ class EchoShowViewStrategy extends HTMLElement {
       }
       window.__esvDash = mine;
     } catch (e) { /* ignore */ }
+    try {
+      // Troubleshooting ping: set input_text.<prefix>viewport to "?" and the Echo answers with its status.
+      if (!window.__esvPing) {
+        window.__esvPing = 1;
+        const errs = [];
+        window.addEventListener('error', (ev) => errs.push(String(ev.message || '?').slice(0, 70) + '@' + String(ev.filename || '').split('/').pop().split('?')[0] + ':' + ev.lineno));
+        const vpId = 'input_text.' + esvPrefix(s.slug) + 'viewport';
+        setInterval(() => { try {
+          const h = document.querySelector('home-assistant').hass;
+          if (!h || (h.states[vpId] || {}).state !== '?') return;
+          const f = (k) => (window[k] ? 1 : 0);
+          const fd = (r, sel, d = 0) => { if (!r || d > 16) return null; const x = r.querySelector && r.querySelector(sel); if (x) return x; for (const e of (r.querySelectorAll ? r.querySelectorAll('*') : [])) { if (e.shadowRoot) { const y = fd(e.shadowRoot, sel, d + 1); if (y) return y; } } return null; };
+          const sc = fd(document, 'swipe-card'); const sw = sc && sc.swiper;
+          const hb = document.getElementById('echo-home-btn');
+          const v = 'p=' + location.pathname + ' ua' + (/Echo Show|; wv\)/.test(navigator.userAgent) ? 1 : 0) + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' tf' + f('__echoTimerFace7') + ' sv' + f('__echoSaver1') + ' wd' + f('__echoWD')
+            + ' on' + f('__saverOn') + ' hb' + (hb ? hb.style.display || 'set' : 0) + ' i' + (sw ? sw.activeIndex : '-') + '/' + (sw ? sw.slides.length : '-') + ' L' + (window.__echoLogical && sw ? window.__echoLogical(sw) : '-')
+            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' e:' + errs.slice(-2).join(' | ');
+          h.callService('input_text', 'set_value', { entity_id: vpId, value: v.slice(0, 255) }).catch(() => null);
+        } catch (x) { /* ignore */ } }, 3000);
+      }
+    } catch (e) { /* ignore */ }
     const dash = esvFill(T.dash, s, hass);
     const views = dash.views || [];
     views.push(Object.assign(esvSetupView(), { subview: true }));
