@@ -255,8 +255,11 @@ class EchoShowViewSetup extends HTMLElement {
   <label class="f">Motion sensors that wake it</label><input type="text" data-k="wake_motion" value="${esvEsc(esvList(s.wake_motion).join(', '))}">
  </section>
  <section><h2>6. Backgrounds</h2>
-  <label class="f">Background folder</label><input type="text" data-k="bg_source" value="${esvEsc(s.bg_source)}">
-  <div class="hint">Any folder Home Assistant can read: <b>/config/www/…</b>, <b>/media/…</b> (a NAS share added under Settings → System → Storage, or a mounted Google Drive). Screen-sized copies are made for the Echo. Needs the Pyscript extras.</div>
+  <label class="f">Background folder</label>
+  <div style="display:flex;gap:10px"><input type="text" data-k="bg_source" value="${esvEsc(s.bg_source)}"><button id="esv-check" type="button" style="flex:none;padding:8px 14px;font-size:14px" ${extras ? '' : 'disabled'}>Check folder</button></div>
+  <div id="esv-check-out" class="hint"></div>
+  <div class="hint">Any folder Home Assistant can read: <b>/config/www/…</b>, <b>/media/…</b> (a NAS share added under Settings → System → Storage, or a mounted Google Drive).
+   To change pictures with the calendar, use <b>{month}</b> (December), <b>{month_lower}</b>, <b>{mon}</b> (Dec), <b>{month_num}</b> (12) or <b>{year}</b>, for example <b>/config/www/{month}</b> or <b>/media/photos/{year}/{month}</b>. Screen-sized copies are made for the Echo. Needs the Pyscript extras.</div>
   <div class="row"><div><label class="f">Daily picture (Bing) as "Auto"</label><select data-k="daily_picture">${opt([['true', 'On'], ['false', 'Off']], String(s.daily_picture !== false))}</select></div>
    <div><label class="f">Picture region</label><input type="text" data-k="bing_market" value="${esvEsc(s.bing_market || 'en-US')}"></div></div>
  </section>
@@ -266,6 +269,8 @@ class EchoShowViewSetup extends HTMLElement {
     this.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('change', () => this._read(el)));
     this.querySelectorAll('[data-list]').forEach((el) => el.addEventListener('change', () => this._readList(el.dataset.list)));
     this.querySelector('#esv-save').addEventListener('click', () => this._save());
+    const chk = this.querySelector('#esv-check');
+    if (chk) chk.addEventListener('click', () => this._checkFolder());
   }
 
   _pick(e) {
@@ -314,6 +319,22 @@ class EchoShowViewSetup extends HTMLElement {
     } else this._s[name] = vals;
   }
 
+  async _checkFolder() {
+    const out = this.querySelector('#esv-check-out');
+    const s = this._s;
+    if (!s.slug) { out.innerHTML = '<span class="bad">Choose the Echo first.</span>'; return; }
+    const sensor = 'sensor.esv_check_' + s.slug;
+    out.innerHTML = 'Checking…';
+    try {
+      await this._hass.callService('pyscript', 'echo_show_view_scan_wallpapers', { source: s.bg_source, cache: '/config/www/echo-show-view/' + s.slug, sensor, count_only: true });
+      await new Promise((r) => setTimeout(r, 2500));
+      const st = document.querySelector('home-assistant').hass.states[sensor];
+      const a = (st && st.attributes) || {};
+      out.innerHTML = a.message ? '<span class="bad">' + esvEsc(a.message) + '</span>'
+        : '<span class="' + ((a.files || []).length ? 'ok' : 'warn') + '">Found ' + (a.files || []).length + ' pictures in ' + esvEsc(a.source || '') + '</span>';
+    } catch (e) { out.innerHTML = '<span class="bad">' + esvEsc((e && e.message) || e) + '</span>'; }
+  }
+
   _log(msg, cls) {
     const el = this.querySelector('#esv-log');
     el.style.display = 'block';
@@ -328,7 +349,7 @@ class EchoShowViewSetup extends HTMLElement {
     const miss = need.filter(([k]) => !s[k]).map(([, n]) => n);
     if (s.music_mode === 'sonos' && !s.sonos_player) miss.push('Sonos speaker');
     if (miss.length) { this._log('Please choose: ' + miss.join(', '), 'bad'); return; }
-    if (!/^\/[A-Za-z0-9 _./-]+$/.test(s.bg_source || '') || s.bg_source.includes('..')) { this._log('Background folder should be a full path such as /media/echo-backgrounds', 'bad'); return; }
+    if (!/^\/[A-Za-z0-9 _./{}-]+$/.test(s.bg_source || '') || s.bg_source.includes('..')) { this._log('Background folder should be a full path such as /config/www/{month} or /media/echo-backgrounds', 'bad'); return; }
     btn.disabled = true;
     try {
       await esvInstall(this._hass, s, this._saved, (m, c) => this._log(m, c));

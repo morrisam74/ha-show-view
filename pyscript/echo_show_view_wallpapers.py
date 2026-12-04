@@ -4,6 +4,10 @@ Each Echo has its own background folder, which can be anywhere Home Assistant ca
 read: /config/www/..., /media/... (a NAS share added under Settings > System >
 Storage, or a mounted Google Drive), /share/...
 
+The folder can follow the calendar: {month} (December), {month_lower} (december),
+{mon} (Dec), {month_num} (12) and {year} (2026) are filled in at each scan, so
+/config/www/{month} switches to next month's pictures on the 1st.
+
 * echo_show_view_scan_wallpapers(source, cache, sensor)
   Reads the pictures in `source`, saves screen-sized copies (<name>.jpg) and
   thumbnails (thumbs/<name>.jpg) into `cache` (a folder under /config/www so the
@@ -40,6 +44,16 @@ def _attrs(entity):
         return {}
 
 
+def _expand(p):
+    """Fill {month}, {mon}, {month_num}, {year} and {month_lower} with today's date."""
+    n = datetime.now()
+    s = str(p or "")
+    for k, v in (("{month_num}", n.strftime("%m")), ("{month_lower}", n.strftime("%B").lower()),
+                 ("{month}", n.strftime("%B")), ("{mon}", n.strftime("%b")), ("{year}", n.strftime("%Y"))):
+        s = s.replace(k, v)
+    return s
+
+
 def _ok_path(p, default, need_www=False):
     p = str(p or "").strip().rstrip("/")
     if not p.startswith("/") or ".." in p:
@@ -50,14 +64,16 @@ def _ok_path(p, default, need_www=False):
 
 
 @pyscript_compile
-def _scan(src, cache):
+def _scan(src, cache, count_only=False):
     import os, shutil
-    thumbs = os.path.join(cache, "thumbs")
-    os.makedirs(thumbs, exist_ok=True)
     if not os.path.isdir(src):
         return None, 0
     files = sorted(f for f in os.listdir(src)
                    if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")) and not f.startswith(".") and os.path.isfile(os.path.join(src, f)))
+    if count_only:
+        return files, 0
+    thumbs = os.path.join(cache, "thumbs")
+    os.makedirs(thumbs, exist_ok=True)
     try:
         from PIL import Image, ImageOps
     except Exception:
@@ -121,14 +137,14 @@ def _bing(market, dest, last_url):
 
 
 @service
-def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None):
+def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None, count_only=False):
     """yaml
     name: Echo Show View - scan wallpapers
     description: Re-read a background folder and rebuild the Echo's copies and thumbnails.
     fields:
       source:
         description: Folder with your pictures (any folder Home Assistant can read)
-        example: /media/echo-backgrounds
+        example: /config/www/{month}
         selector:
           text:
       cache:
@@ -141,13 +157,18 @@ def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None):
         example: sensor.echo_show_view_kitchen_wallpapers
         selector:
           text:
+      count_only:
+        description: Only count the pictures (used by the setup page's Check folder button)
+        selector:
+          boolean:
     """
-    src = _ok_path(source, DEF_SOURCE)
+    pattern = str(source or DEF_SOURCE)
+    src = _ok_path(_expand(pattern), DEF_SOURCE)
     cache = _ok_path(cache, DEF_CACHE, need_www=True)
     sensor = sensor if sensor and str(sensor).startswith("sensor.") else DEF_SENSOR
-    files, made = task.executor(_scan, src, cache)
+    files, made = task.executor(_scan, src, cache, bool(count_only))
     attrs = _attrs(sensor)
-    attrs.update({"files": files or [], "source": src, "cache": cache, "icon": "mdi:image-multiple",
+    attrs.update({"files": files or [], "source": src, "source_pattern": pattern, "cache": cache, "icon": "mdi:image-multiple",
                   "message": "" if files is not None else "Folder not found: " + src})
     state.set(sensor, len(files or []), new_attributes=attrs)
     log.info(f"echo_show_view: {src}: {len(files or [])} pictures, {made} new copies")

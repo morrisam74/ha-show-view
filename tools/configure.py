@@ -152,7 +152,7 @@ def clock_font_options(s):
 
 def bg_folder(s):
     v = str(s.get("background_folder") or "/config/www/echo-show-view/wallpapers").strip().rstrip("/")
-    if not re.fullmatch(r"/[A-Za-z0-9 _./-]+", v) or ".." in v:
+    if not re.fullmatch(r"/[A-Za-z0-9 _./{}-]+", v) or ".." in v:
         raise SystemExit("background_folder: use a full folder path such as /media/echo-backgrounds")
     return v
 
