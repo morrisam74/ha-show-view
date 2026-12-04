@@ -2,6 +2,26 @@
 
 Share any web page to the Echo. If the page contains a recipe, the Echo opens it with a photo cover, an ingredient checklist and step-by-step **Cook** mode. Otherwise it shows the page itself, if the site allows that.
 
+
+## Guests: scan a QR code (no app, no setup)
+
+Anyone on your home Wi-Fi can send a recipe to an Echo without installing anything:
+
+1. On the Echo, open the **Recipe** page and tap the **QR** button, or say **"show the recipe code"**.
+2. They scan the code with their phone's camera. A small "Send a recipe" page opens.
+3. They copy the recipe's link in their browser, paste it on that page and tap **Send**. It opens on that Echo.
+
+Each Echo has its own code, so the recipe goes to the Echo whose code was scanned. You can also print an Echo's code from its setup page (**/your-dashboard/setup → 7. Sharing recipes → Print this code**) and keep it on the fridge.
+
+Things to know:
+- Guests must be on a network that can reach Home Assistant. A Deco or router **guest network** that's isolated from your main network won't work.
+- Open the setup page at your Home Assistant's **IP address** (for example `http://192.168.1.10:8123`) when you save, so the code uses an address every phone can open. Many Android phones can't open `.local` addresses.
+- Anyone who scans the code can send web pages to that Echo while they're on your Wi-Fi. That's the point; if you ever want to stop an old printed code working, tell the setup page to make a new share address (or delete `webhook_id` from the dashboard's raw configuration and save the setup again).
+
+## Several Echos
+
+Each Echo has its own share address and QR code. For iPhone, make one Shortcut per Echo ("Show on Kitchen Echo", "Show on Bedroom Echo") using the address shown on that Echo's setup page. Android's **Share → Home Assistant** doesn't say which Echo, so on each setup page choose whether Android shares go to that Echo (usually only one).
+
 ## Android (Home Assistant app)
 
 1. Install the Home Assistant Companion app and sign in.

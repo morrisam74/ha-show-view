@@ -109,6 +109,9 @@ input_button:
   echo_show_view_start_screensaver:
     name: Echo Show View start screensaver
     icon: mdi:clock-outline
+  echo_show_view_share_qr:
+    name: Echo Show View show recipe share code
+    icon: mdi:qrcode
   echo_show_view_wake_screen:
     name: Echo Show View wake screen
     icon: mdi:gesture-tap
@@ -757,6 +760,25 @@ automation:
         market: __BING_MARKET__
       continue_on_error: true
   mode: queued
+- id: echo_show_view_share_code
+  alias: Echo Show - Show recipe share code
+  description: Shows a QR code on this Echo that guests scan to send it a recipe from their phone.
+  triggers:
+  - trigger: conversation
+    command:
+    - (show|open|display) [me] [the] (recipe|share|sharing) [qr] code
+    - (show|open|display) [the] qr code
+    - (share|send) a recipe
+    - how do i (share|send) a recipe
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.platform != ''conversation'' or trigger.device_id == device_id(''assist_satellite.__VACA__'') }}'
+  actions:
+  - action: input_button.press
+    target:
+      entity_id: input_button.echo_show_view_share_qr
+  - set_conversation_response: Scan the code with your phone's camera
+  mode: single
 - id: echo_show_view_wake_on_lights
   alias: Echo Show - Wake screensaver on lights
   description: Wakes the Echo screensaver when one of the listed lights turns on/off or a listed button event fires.

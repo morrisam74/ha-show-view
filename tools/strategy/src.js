@@ -12,6 +12,7 @@
 const ESV_VERSION = '__ESV_VERSION__';
 const ESV_BUILD = '__ESV_BUILD__';
 const T = /*__TEMPLATES__*/null;
+const esvQRLib = (function () { /*__QRCODE__*/ return typeof qrcode === 'function' ? qrcode : null; })();
 let ESV_BASE = '/hacsfiles/ha-show-view/';
 try { ESV_BASE = new URL('./', import.meta.url).pathname; } catch (e) { /* loaded without a module URL */ }
 
@@ -37,6 +38,40 @@ const esvPrefix = (slug) => 'echo_show_view_' + slug + '_';
 const esvTitle = (objid) => objid.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 const esvList = (v) => (Array.isArray(v) ? v : String(v || '').split(/[\s,]+/)).map((x) => String(x).trim()).filter(Boolean);
 const esvDash = () => (location.pathname.split('/')[1] || 'lovelace');
+
+/* Recipe sharing for guests: each Echo's QR code opens share.html with that Echo's share key. */
+function esvBaseUrl(hass) {
+  const u = (hass && hass.auth && hass.auth.data && hass.auth.data.hassUrl) || location.origin;
+  return String(u).replace(/\/$/, '');
+}
+function esvShareUrl(s, hass, base) {
+  if (!s || !s.webhook_id) return '';
+  return (base || s.share_base || esvBaseUrl(hass)) + ESV_BASE + 'share.html?k=' + encodeURIComponent(s.webhook_id) + '&n=' + encodeURIComponent(s.label || '');
+}
+function esvQRSvg(text) {
+  if (!esvQRLib || !text) return '';
+  const q = esvQRLib(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }).replace('<svg ', '<svg style="width:100%;height:100%;display:block;background:#fff;border-radius:12px" ');
+}
+function esvShowQR(s, hass) {
+  const url = esvShareUrl(s, hass);
+  if (!url) return;
+  let d = document.getElementById('esv-qr');
+  if (d) d.remove();
+  d = document.createElement('div');
+  d.id = 'esv-qr';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(10,8,6,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:5vw;color:#fff;font-family:-apple-system,Roboto,sans-serif';
+  d.innerHTML = '<div style="width:62vh;height:62vh;padding:1.4vh;background:#fff;border-radius:2.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5)">' + esvQRSvg(url) + '</div>'
+    + '<div style="max-width:40vw"><div style="font-size:5.2vh;font-weight:700;line-height:1.15">Send a recipe<br>to this Echo</div>'
+    + '<div style="font-size:3vh;line-height:1.5;margin-top:2.4vh;opacity:.85">1. Scan with your phone\u2019s camera<br>2. Paste the recipe\u2019s link<br>3. Tap Send</div>'
+    + '<div style="font-size:2.2vh;margin-top:3vh;opacity:.55">Works on this home\u2019s Wi-Fi. Tap anywhere to close.</div></div>';
+  ['touchstart', 'touchmove'].forEach((ev) => d.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+  d.addEventListener('pointerup', (e) => { e.stopPropagation(); d.remove(); }, true);
+  document.body.appendChild(d);
+  window.__echoLast = Date.now();
+  clearTimeout(window.__esvQRT);
+  window.__esvQRT = setTimeout(() => { if (d.isConnected) d.remove(); }, 180000);
+}
 
 /* Entity ids in the templates use echo_show_view_<thing>; each Echo gets echo_show_view_<slug>_<thing>. */
 function esvRename(text, P) {
@@ -148,6 +183,19 @@ class EchoShowViewStrategy extends HTMLElement {
       }
     } catch (e) { /* ignore */ }
     window.__esvGen = (window.__esvGen || 0) + 1;
+    // Recipe share code: the Recipe page's QR button and the "show the recipe code" voice command.
+    window.__esvShowQR = () => esvShowQR(s, document.querySelector('home-assistant').hass);
+    if (window.__esvQRWatch !== s.slug) {
+      window.__esvQRWatch = s.slug;
+      const btn = 'input_button.' + esvPrefix(s.slug) + 'share_qr';
+      let seen;
+      setInterval(() => { try {
+        if (location.pathname.split('/')[1] !== (s.dash || esvDash())) return;
+        const v = (document.querySelector('home-assistant').hass.states[btn] || {}).state;
+        if (seen === undefined) { seen = v; return; }
+        if (v !== seen) { seen = v; window.__esvShowQR(); }
+      } catch (e) { /* ignore */ } }, 700);
+    }
     const dash = esvFill(T.dash, s, hass);
     const views = dash.views || [];
     views.push(Object.assign(esvSetupView(), { subview: true }));
@@ -294,7 +342,12 @@ class EchoShowViewSetup extends HTMLElement {
  <section><h2>7. Sharing recipes from a phone</h2>
   ${s.webhook_id ? `<label class="f">This Echo's share address (iPhone Shortcut)</label>
    <div style="display:flex;gap:10px"><input type="text" readonly id="esv-hook" value="${esvEsc(((h.auth && h.auth.data && h.auth.data.hassUrl) || location.origin) + '/api/webhook/' + s.webhook_id)}"><button id="esv-copy" type="button" style="flex:none;padding:8px 14px;font-size:14px">Copy</button></div>
-   <div class="hint">Use this address in a Shortcut named after this Echo (for example "Show on ${esvEsc(s.label || 'Echo')}"). Each Echo has its own address, so a recipe only goes to the Echo you pick. Keep it private. See docs/PHONE_SHARING.md.</div>`
+   <div class="hint">Use this address in a Shortcut named after this Echo (for example "Show on ${esvEsc(s.label || 'Echo')}"). Each Echo has its own address, so a recipe only goes to the Echo you pick. Keep it private. See docs/PHONE_SHARING.md.</div>
+   <label class="f">Guest QR code</label>
+   <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="width:180px;height:180px">${esvQRSvg(esvShareUrl(s, h))}</div>
+    <div style="flex:1;min-width:220px"><div class="hint" style="margin-top:0">Guests scan this with their phone camera, paste a recipe link and tap Send. No app needed; they must be on your home Wi-Fi. The same code shows on the Echo from the Recipe page's QR button, or say "show the recipe code".</div>
+    <button id="esv-print" type="button" style="margin-top:10px;padding:8px 14px;font-size:14px">Print this code</button>
+    ${/\.local$/.test(new URL(esvBaseUrl(h)).hostname) ? '<div class="hint warn">This page is open at a .local address, which many Android phones can\'t open. For the code, open setup at your Home Assistant\'s IP address (for example http://192.168.1.10:8123) and save again.</div>' : ''}</div></div>`
     : '<div class="hint">The share address appears here after the first save.</div>'}
   <label class="f">Android "Share → Home Assistant" goes to this Echo</label><select data-k="android_share">${opt([['true', 'Yes'], ['false', 'No']], String(s.android_share !== false))}</select>
   <div class="hint">Android's share button doesn't say which Echo. Set Yes on the Echo that should get those shares (usually the kitchen) and No on the others.</div>
@@ -307,6 +360,13 @@ class EchoShowViewSetup extends HTMLElement {
     this.querySelector('#esv-save').addEventListener('click', () => this._save());
     const cp = this.querySelector('#esv-copy');
     if (cp) cp.addEventListener('click', () => { const i = this.querySelector('#esv-hook'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } cp.textContent = 'Copied'; });
+    const pr = this.querySelector('#esv-print');
+    if (pr) pr.addEventListener('click', () => {
+      const w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write('<!DOCTYPE html><title>Send a recipe</title><body style="font-family:-apple-system,Roboto,sans-serif;text-align:center;padding:40px"><h1 style="font-size:34px;margin:0 0 6px">Send a recipe to the ' + esvEsc(s.label || '') + ' Echo</h1><p style="font-size:18px;margin:0 0 24px">Scan with your phone camera, paste the recipe link, tap Send.</p><div style="width:360px;height:360px;margin:0 auto">' + esvQRSvg(esvShareUrl(s, this._hass)) + '</div><p style="font-size:14px;color:#666;margin-top:20px">Works on this home\'s Wi-Fi.</p></body>');
+      w.document.close(); setTimeout(() => w.print(), 300);
+    });
     const chk = this.querySelector('#esv-check');
     if (chk) chk.addEventListener('click', () => this._checkFolder());
   }
@@ -521,6 +581,7 @@ async function esvInstall(hass, s, prev, log) {
 
   // 6. save the dashboard
   log('Saving the dashboard…');
+  if (!/\.local$/.test(new URL(esvBaseUrl(hass)).hostname)) s.share_base = esvBaseUrl(hass);
   const cfg = Object.assign({}, s, { type: 'custom:echo-show-view', installed: ESV_VERSION });
   await hass.callWS({ type: 'lovelace/config/save', url_path: s.dash, config: { strategy: cfg } });
 

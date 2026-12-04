@@ -61,6 +61,8 @@ def main():
         rev = "dev"
     build = f"{VERSION}+{rev}.{int(time.time())}"
     js = src.replace("/*__TEMPLATES__*/null", json.dumps(tpl, ensure_ascii=False, separators=(",", ":"))).replace("__ESV_VERSION__", VERSION).replace("__ESV_BUILD__", build)
+    qr = (ROOT / "tools" / "strategy" / "vendor" / "qrcode.js").read_text()
+    js = js.replace("/*__QRCODE__*/", qr)
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir()
@@ -72,6 +74,7 @@ def main():
         runpy.run_path(str(ROOT / "tools" / "make_sounds.py"), run_name="__main__")
     for p in (ROOT / "media").glob("*.wav"):
         shutil.copy(p, DIST / "sounds" / p.name)
+    shutil.copy(ROOT / "tools" / "strategy" / "share.html", DIST / "share.html")
     print(f"Wrote {DIST / 'ha-show-view.js'} ({len(js) // 1024} KB) v{VERSION}")
 
 

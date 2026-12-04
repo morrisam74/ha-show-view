@@ -103,3 +103,7 @@ If either one fires often, the Echo's Wi-Fi signal is the thing to fix.
 The Echo's physical mic button cuts power to the microphones. The View Assist Companion App (tested up to v0.14.1) doesn't reconnect afterwards, so the voice assistant stays deaf until the app restarts.
 
 Use the **top-right hold** instead. It mutes through the app, and voice comes back the moment you unmute.
+
+## Sharing a recipe from a guest's phone
+
+Say **"show the recipe code"** (or tap **QR** on the Recipe page). Guests scan it with their camera, paste a recipe link and tap Send. See [PHONE_SHARING.md](PHONE_SHARING.md#guests-scan-a-qr-code-no-app-no-setup).
