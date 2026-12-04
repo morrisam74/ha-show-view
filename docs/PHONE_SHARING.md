@@ -7,7 +7,7 @@ Share any web page to the Echo. If the page contains a recipe, the Echo opens it
 
 Anyone on your home Wi-Fi can send a recipe to an Echo without installing anything:
 
-1. On the Echo, open the **Recipe** page and tap the **QR** button, or say **"show the recipe code"**.
+1. On the Echo, tap the small **QR** button in the bottom-right corner (on a recipe it's at the top), or say **"show the recipe code"**.
 2. They scan the code with their phone's camera. A small "Send a recipe" page opens.
 3. They copy the recipe's link in their browser, paste it on that page and tap **Send**. It opens on that Echo.
 

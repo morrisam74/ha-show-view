@@ -106,7 +106,7 @@ Use the **top-right hold** instead. It mutes through the app, and voice comes ba
 
 ## Sharing a recipe from a guest's phone
 
-Say **"show the recipe code"** (or tap **QR** on the Recipe page). Guests scan it with their camera, paste a recipe link and tap Send. See [PHONE_SHARING.md](PHONE_SHARING.md#guests-scan-a-qr-code-no-app-no-setup).
+Tap the small **QR** button in the bottom-right corner (or the QR button at the top of the Recipe page), or say **"show the recipe code"**. Guests scan it with their camera, paste a recipe link and tap Send. See [PHONE_SHARING.md](PHONE_SHARING.md#guests-scan-a-qr-code-no-app-no-setup).
 
 ## Hidden corners on the Clock
 

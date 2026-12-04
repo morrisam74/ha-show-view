@@ -189,6 +189,27 @@ class EchoShowViewStrategy extends HTMLElement {
     window.__esvGen = (window.__esvGen || 0) + 1;
     // Recipe share code: the Recipe page's QR button and the "show the recipe code" voice command.
     window.__esvShowQR = () => esvShowQR(s, document.querySelector('home-assistant').hass);
+    // Small frosted QR button, bottom-right on every face of the Echo (the Recipe page has its own in the top bar).
+    if (window.__esvQRBtn !== s.slug && /Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent)) {
+      window.__esvQRBtn = s.slug;
+      const dashName = s.dash || esvDash();
+      let qb = document.getElementById('esv-qr-btn');
+      if (!qb) {
+        qb = document.createElement('div');
+        qb.id = 'esv-qr-btn';
+        qb.style.cssText = 'position:fixed;right:2.4vw;bottom:3vh;z-index:2147481000;width:9vh;height:9vh;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.16);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 26px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);color:#fff;cursor:pointer';
+        qb.innerHTML = '<ha-icon icon="mdi:qrcode" style="--mdc-icon-size:4.6vh;display:flex"></ha-icon>';
+        let xy = null;
+        qb.addEventListener('pointerdown', (e) => { xy = [e.clientX, e.clientY]; e.stopPropagation(); }, true);
+        qb.addEventListener('pointerup', (e) => { e.stopPropagation(); if (!xy || Math.hypot(e.clientX - xy[0], e.clientY - xy[1]) > 18) { xy = null; return; } xy = null; if (window.__esvShowQR) window.__esvShowQR(); }, true);
+        ['click', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach((ev) => qb.addEventListener(ev, (e) => e.stopPropagation(), true));
+        document.body.appendChild(qb);
+      }
+      setInterval(() => { try {
+        const show = location.pathname === '/' + dashName + '/echo-show' && window.__saverOn !== dashName && !document.getElementById('esv-qr');
+        qb.style.display = show ? 'flex' : 'none';
+      } catch (e) { /* ignore */ } }, 500);
+    }
     if (window.__esvQRWatch !== s.slug) {
       window.__esvQRWatch = s.slug;
       const btn = 'input_button.' + esvPrefix(s.slug) + 'share_qr';
