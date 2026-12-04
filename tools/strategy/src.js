@@ -114,7 +114,18 @@ class EchoShowViewStrategy extends HTMLElement {
       const ua = navigator.userAgent;
       if (!window.__esvUA && !/Windows NT|Macintosh|iPhone|iPad|Home ?Assistant\//i.test(ua)) {
         window.__esvUA = 1;
-        setTimeout(() => { try { const h = document.querySelector('home-assistant').hass; h.callService('input_text', 'set_value', { entity_id: 'input_text.' + esvPrefix(s.slug) + 'viewport', value: ('UA ' + ua).slice(0, 255) }).catch(() => null); } catch (x) { /* not in a page */ } }, 2500);
+        const errs = [];
+        window.addEventListener('error', (ev) => errs.push(String(ev.message || ev.error || '?').slice(0, 90) + '@' + String(ev.filename || '').split('/').pop() + ':' + ev.lineno));
+        window.addEventListener('unhandledrejection', (ev) => errs.push('rej ' + String((ev.reason && ev.reason.message) || ev.reason).slice(0, 90)));
+        const report = (tag) => { try {
+          const h = document.querySelector('home-assistant').hass;
+          const f = (k) => (window[k] ? 1 : 0);
+          const v = tag + ' t=' + Math.round(performance.now() / 1000) + ' p=' + location.pathname + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' wd' + f('__echoWD') + ' sv' + f('__echoSaver1')
+            + ' hb' + (document.getElementById('echo-home-btn') ? 1 : 0) + ' bc' + (customElements.get('button-card') ? 1 : 0) + ' e:' + errs.slice(0, 2).join(' | ');
+          h.callService('input_text', 'set_value', { entity_id: 'input_text.' + esvPrefix(s.slug) + 'viewport', value: v.slice(0, 255) }).catch(() => null);
+        } catch (x) { /* not in a page */ } };
+        setTimeout(() => report('A'), 2500);
+        setTimeout(() => report('B'), 20000);
       }
     } catch (e) { /* ignore */ }
     try {
