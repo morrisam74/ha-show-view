@@ -26,6 +26,11 @@
   .msg { margin-top: 16px; min-height: 24px; font-size: 16px; text-align: center; }
   .ok { color: #7ee08a; } .bad { color: #ff8a80; }
   .note { margin-top: 26px; font-size: 13px; opacity: .55; line-height: 1.5; }
+  details { margin-top: 30px; border-top: 1px solid rgba(255,255,255,.15); padding-top: 16px; }
+  summary { cursor: pointer; font-size: 15px; opacity: .8; }
+  details ol { font-size: 14px; }
+  .code { width: 100%; min-height: 70px; font: 12px ui-monospace, monospace; }
+  .small { margin-top: 10px; padding: 10px; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -44,6 +49,18 @@
   </form>
   <div id="m" class="msg" role="status"></div>
   <p class="note">Works on this home's Wi-Fi. Nothing is installed on your phone.</p>
+  <details id="rb">
+    <summary>Visit often? Add a one-tap recipe button</summary>
+    <p style="font-size:14px;opacity:.8;line-height:1.5">Optional. A bookmark that sends the recipe you're looking at straight to this Echo, including sites that block the Echo's own reader. Set it up once in the browser you use for recipes.</p>
+    <textarea id="bm" class="code" readonly></textarea>
+    <button id="cp" type="button" class="small">Copy the button code</button>
+    <ol>
+      <li><b>iPhone (Safari):</b> bookmark any page (Share → Add Bookmark), name it <b>Send to Echo</b>. Then open Bookmarks → Edit, tap it, and replace its address with the copied code.</li>
+      <li><b>Android (Chrome):</b> bookmark any page, edit it, name it <b>Send to Echo</b> and replace its URL with the copied code. To use it, type <b>Send to Echo</b> in the address bar and tap the bookmark.</li>
+      <li><b>Computer:</b> drag this to your bookmarks bar: <a id="drag" href="#" style="color:#ff9f0a">Send to Echo</a></li>
+    </ol>
+    <p style="font-size:13px;opacity:.6">On a recipe page, tap the bookmark. A tab opens here and sends it.</p>
+  </details>
 </main>
 <script>
 (function () {
@@ -53,6 +70,38 @@
   var t = document.getElementById('title'), u = document.getElementById('u'), b = document.getElementById('b'), m = document.getElementById('m');
   if (name) { t.textContent = 'Send a recipe to the ' + name + ' Echo'; document.title = t.textContent; }
   if (!key) { m.className = 'msg bad'; m.textContent = 'This code is missing its Echo. Scan the code on the Echo again.'; b.disabled = true; }
+  // One-tap recipe button: reads the recipe from the page the browser already shows,
+  // then opens this page with the data after # (never sent anywhere else) to deliver it.
+  var me = location.origin + location.pathname + '?k=' + encodeURIComponent(key) + '&n=' + encodeURIComponent(name);
+  var bm = "javascript:(function(){var o={url:location.href,title:(document.querySelector('h1')||{}).innerText||document.title,ld:[],image:'',image2:'',ingredients:[],steps:[]};"
+    + "var n=0;document.querySelectorAll('script[type=\"application/ld+json\"]').forEach(function(s){var x=s.textContent;if(/Recipe/.test(x)&&n+x.length<60000){o.ld.push(x);n+=x.length;}});"
+    + "var g=document.querySelector('meta[property=\"og:image\"]');if(g)o.image=g.content;"
+    + "function L(r){var h=[].slice.call(document.querySelectorAll('h1,h2,h3,h4'));for(var k=0;k<h.length;k++){if(!r.test(h[k].textContent))continue;var c=h[k].parentElement;for(var d=0;d<4&&c;d++){var li=c.querySelectorAll('li');if(li.length>=2)return [].slice.call(li).map(function(l){return l.innerText.trim();}).filter(Boolean).slice(0,80);c=c.parentElement;}}return [];}"
+    + "o.ingredients=L(/^\\s*ingredients/i);o.steps=L(/^\\s*(directions|instructions|method|preparation|steps)/i);"
+    + "window.open(" + JSON.stringify(me) + "+'#d='+encodeURIComponent(JSON.stringify(o)));})();";
+  var bmEl = document.getElementById('bm'), dr = document.getElementById('drag');
+  if (bmEl) bmEl.value = bm;
+  if (dr) dr.href = bm;
+  document.getElementById('cp').addEventListener('click', function () {
+    bmEl.focus(); bmEl.select(); bmEl.setSelectionRange(0, bm.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    this.textContent = ok ? 'Copied' : 'Select the text above and copy it';
+  });
+  var send = function (body, done) {
+    return fetch('/api/webhook/' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); m.className = 'msg ok'; m.textContent = done; })
+      .catch(function () { m.className = 'msg bad'; m.textContent = 'Couldn\u2019t reach the Echo. Make sure you\u2019re on this home\u2019s Wi-Fi and try again.'; });
+  };
+  // Opened by the recipe button: send what it read, right away.
+  if (key && location.hash.indexOf('#d=') === 0) {
+    try {
+      var d = JSON.parse(decodeURIComponent(location.hash.slice(3)));
+      history.replaceState(null, '', location.pathname + location.search);
+      document.getElementById('f').style.display = 'none';
+      m.className = 'msg'; m.textContent = 'Sending the recipe\u2026';
+      send({ url: d.url, payload: JSON.stringify(d) }, 'Sent! Look at the Echo. You can close this tab.');
+    } catch (e) { m.className = 'msg bad'; m.textContent = 'Couldn\u2019t read that page. Paste its link instead.'; }
+  }
   var link = function (s) { var x = String(s || '').match(/https?:\/\/[^\s"<>]+/); return x ? x[0].replace(/[).,;]+$/, '') : ''; };
   document.getElementById('f').addEventListener('submit', function (e) {
     e.preventDefault();

@@ -13,6 +13,10 @@ Anyone on your home Wi-Fi can send a recipe to an Echo without installing anythi
 
 Each Echo has its own code, so the recipe goes to the Echo whose code was scanned. You can also print an Echo's code from its setup page (**/your-dashboard/setup → 7. Sharing recipes → Print this code**) and keep it on the fridge.
 
+**Sites that block the Echo's recipe reader** (some big brand sites do) open as the plain web page on the Echo instead, with a note saying why.
+
+**For regular visitors and family:** at the bottom of the share page, **"Visit often? Add a one-tap recipe button"** gives a bookmark that reads the recipe from the page their browser already shows and sends it to that Echo, so even sites that block the reader arrive as a proper recipe. It's optional and set up once per browser (instructions for iPhone, Android and computers are on that page).
+
 Things to know:
 - Guests must be on a network that can reach Home Assistant. A Deco or router **guest network** that's isolated from your main network won't work.
 - Open the setup page at your Home Assistant's **IP address** (for example `http://192.168.1.10:8123`) when you save, so the code uses an address every phone can open. Many Android phones can't open `.local` addresses.

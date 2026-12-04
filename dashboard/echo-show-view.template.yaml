@@ -2052,7 +2052,7 @@ views:
           const haveRecipe = rs.state === 'ok' && ra.url === url;
           const loading = rs.state === 'loading' && ra.url === url;
           const showRecipe = haveRecipe && st.mode !== 'web';
-          const failed = ['error','not_found'].includes(rs.state) && ra.url === url;
+          const failed = ['error','not_found'].includes(rs.state) && ra.url === url; if (failed && rs.state === 'error' && st.autoWeb !== url) { st.autoWeb = url; st.mode = 'web'; }
           window.__echoRecipe = {
             close: () => { if (window.__echoMoved) return; const h = document.querySelector('home-assistant').hass; h.callService('input_boolean','turn_off',{entity_id:'input_boolean.echo_show_view_recipe_open'}); h.callService('view_assist','navigate',{device:'__VA_SENSOR__', path:'/__DASH__/echo-show', revert_timeout:0}); },
             toggle: () => { if (window.__echoMoved) return; st.mode = (st.mode === 'web') ? 'auto' : 'web'; rer(); },
