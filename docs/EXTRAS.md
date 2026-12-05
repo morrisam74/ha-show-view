@@ -54,3 +54,25 @@ To keep a picture out of the gallery without deleting it, move it into a folder 
 Every 10 minutes the folder is read again. Screen-sized copies and thumbnails go into `/config/www/echo-show-view/<short id>/`, which is where the Echo loads them from, so your originals are never changed. To read the folder right away, pull down on the Wallpapers face on the Echo.
 
 `.jpg`, `.png`, `.webp`, `.gif` and `.bmp` pictures are used. Photos are turned the right way up automatically.
+
+## Optional: read recipe pages that are built by JavaScript
+
+Some recipe sites send an almost empty page and build the recipe in the browser afterwards, so the recipe reader finds nothing. With a **Browserless** headless-browser server, the reader can open those pages like a browser and read the finished page, so no phone Shortcut or bookmark is needed for them.
+
+It's only used when a page downloads fine but has no recipe in it. Sites that refuse automated readers still refuse it (the browser isn't disguised), and those open as the web page on the Echo.
+
+1. Run a Browserless server somewhere on your network. Either:
+   - the community **Browserless Chromium** app (add-on) on Home Assistant, which needs about 300–500 MB of free RAM, or
+   - a Docker container on another machine, for example `docker run -d -p 3000:3000 -e TOKEN=pick-a-token ghcr.io/browserless/chromium`.
+2. Add its address (and token, if you set one) to the `pyscript:` block in `configuration.yaml`:
+   ```yaml
+   pyscript:
+     allow_all_imports: true
+     apps:
+       echo_show_view:
+         render_url: http://192.168.1.20:3000
+         render_token: !secret browserless_token
+   ```
+3. Restart Home Assistant (or reload Pyscript under **Developer tools → YAML**).
+
+While it's reading, the Echo shows "Opening the page in the recipe browser…". If the server can't be reached, the reader carries on as before.

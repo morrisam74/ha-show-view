@@ -82,6 +82,38 @@ def _download(url):
 
 
 @pyscript_compile
+def _render(url, endpoint, token):
+    """Load the page in a headless Chromium (a Browserless server) and return the finished HTML.
+
+    Only used when the page downloaded fine but its recipe is built by JavaScript.
+    The browser is not disguised: sites that refuse automated readers still refuse it.
+    """
+    import json, urllib.request, urllib.parse, urllib.error
+    base = endpoint.rstrip("/")
+    q = ("?token=" + urllib.parse.quote(token)) if token else ""
+    body = json.dumps({"url": url, "gotoOptions": {"waitUntil": "networkidle2", "timeout": 25000}}).encode()
+    last = None
+    for path in ("/chromium/content", "/content"):
+        req = urllib.request.Request(base + path + q, data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                return resp.read(8_000_000).decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as err:
+            last = err
+            if err.code != 404:
+                raise
+    raise last if last else RuntimeError("no browser endpoint")
+
+
+def _render_config():
+    try:
+        app = (pyscript.config.get("apps") or {}).get("echo_show_view") or {}
+    except Exception:
+        app = {}
+    return str(app.get("render_url") or "").strip(), str(app.get("render_token") or "").strip()
+
+
+@pyscript_compile
 def _wordpress_fallback(url):
     """Many food blogs are WordPress: their JSON API often carries the same Recipe schema."""
     import re, json, urllib.request, urllib.parse
@@ -542,6 +574,17 @@ def echo_show_view_fetch_recipe(url=None, payload=None, sensor=None):
             problem = "No recipe data on this page"
     except Exception as err:
         problem = f"The site blocked the request ({err})"
+    if not recipe and problem.startswith("No recipe"):
+        endpoint, token = _render_config()
+        if endpoint:
+            try:
+                state.set(SENSOR, "loading", new_attributes={"url": url, "message": "Opening the page in the recipe browser…"})
+                page3 = task.executor(_render, url, endpoint, token)
+                recipe = task.executor(_parse, page3, url) or task.executor(_html_fallback, page3, url)
+                if recipe:
+                    page = page3
+            except Exception as err:
+                log.warning(f"echo_show_view: recipe browser could not load {url}: {err}")
     if not recipe:
         try:
             page2 = task.executor(_wordpress_fallback, url)
