@@ -46,7 +46,7 @@ function esvBaseUrl(hass) {
 }
 function esvShareUrl(s, hass, base) {
   if (!s || !s.webhook_id) return '';
-  return (base || s.share_base || esvBaseUrl(hass)) + ESV_BASE + 'share.html?k=' + encodeURIComponent(s.webhook_id) + '&n=' + encodeURIComponent(s.label || '');
+  return (base || s.share_base || esvBaseUrl(hass)) + ESV_BASE + 'share.html?k=' + encodeURIComponent(s.webhook_id) + '&n=' + encodeURIComponent(s.label || '') + '&v=' + ESV_BUILD.split('.').pop();
 }
 function esvQRSvg(text) {
   if (!esvQRLib || !text) return '';
