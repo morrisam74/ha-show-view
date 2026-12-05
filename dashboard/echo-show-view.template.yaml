@@ -2038,7 +2038,7 @@ views:
 
           const self = this; window.__echoRecipeEl = self;
           const rer = () => { const el = window.__echoRecipeEl; if (el && el.requestUpdate) el.requestUpdate('_config'); };
-          const url = (states['input_text.echo_show_view_recipe_url'] || {}).state || '';
+          const url0 = (states['input_text.echo_show_view_recipe_url'] || {}).state || ''; const url = url0.startsWith('long:') ? String(((states['__VA_SENSOR__'] || {}).attributes || {}).recipe_url_long || '') : url0;
           const okUrl = /^https?:\/\//.test(url);
           const rs = states['sensor.echo_show_view_recipe'] || {state:'none', attributes:{}};
           const ra = rs.attributes || {};

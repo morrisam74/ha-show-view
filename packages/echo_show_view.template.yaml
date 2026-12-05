@@ -562,6 +562,11 @@ automation:
           u: '{% if trigger.platform == ''webhook'' %}{% set raw = ((trigger.json or {}).get(''url'', '''') if trigger.json is mapping else '''') ~ '' '' ~ ((trigger.query or {}).get(''url'', '''')) ~ '' '' ~ (trigger.data.get(''url'', '''') if trigger.data is mapping else '''') %}{% else %}{% set raw = (trigger.event.data.url | default('''', true)) ~ '' '' ~ (trigger.event.data.text | default('''', true)) ~ '' '' ~ (trigger.event.data.subject | default('''', true)) %}{% endif %}{% set ns = namespace(u='''') %}{% for x in (raw | regex_findall(''https?://[^\s"<>]+'')) %}{% if not ns.u and not (x | regex_search(''^https?://([a-z0-9-]+\.)*(apps\.apple\.com|itunes\.apple\.com|play\.google\.com|google\.com/chrome|goo\.gl/ios|g\.co/chrome)'', ignorecase=True)) %}{% set ns.u = x | regex_replace(''[).,;]+$'', '''') %}{% endif %}{% endfor %}{{ ns.u }}'
       - condition: template
         value_template: '{{ u | length > 0 }}'
+      - variables:
+          u: >-
+            {%- set x = u | regex_replace('([?&])(utm_[A-Za-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_cid|mc_eid|igshid|_hsenc|_hsmi|ref_src|cmpid|share_id)=[^&#]*', '\\1') -%}
+            {%- set x = x | regex_replace('&&+', '&') | regex_replace('\\?&+', '?') | regex_replace('[?&]+(#|$)', '\\1') -%}
+            {{ x if x | length <= 255 else x | regex_replace('#.*$', '') }}
       - if:
         - condition: template
           value_template: '{{ u | length <= 255 }}'
@@ -571,6 +576,22 @@ automation:
             entity_id: input_text.echo_show_view_recipe_url
           data:
             value: '{{ u }}'
+        else:
+        # Text helpers hold at most 255 characters: keep long links on the View Assist entity.
+        - action: view_assist.set_state
+          target:
+            entity_id: __VA_SENSOR__
+          data:
+            recipe_url_long: '{{ u }}'
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.echo_show_view_recipe_url
+          data:
+            value: 'long:{{ now().timestamp() | int }}'
+      - if:
+        - condition: template
+          value_template: '{{ true }}'
+        then:
         - action: input_boolean.turn_on
           target:
             entity_id: input_boolean.echo_show_view_recipe_open
@@ -585,11 +606,6 @@ automation:
             sensor: sensor.echo_show_view_recipe
             payload: '{% if trigger.platform == ''webhook'' %}{% set j = trigger.json if trigger.json is mapping else {} %}{% set q = trigger.query if trigger.query is mapping else {} %}{{ j.get(''payload'') or q.get(''payload'') or '''' }}{% endif %}'
           continue_on_error: true
-        else:
-        - action: persistent_notification.create
-          data:
-            title: Echo Show View
-            message: That link is too long to show on the Echo (over 255 characters).
       - if:
         - condition: template
           value_template: '{{ trigger.platform == ''conversation'' }}'
@@ -599,9 +615,11 @@ automation:
       - condition: trigger
         id: last
       sequence:
+      - variables:
+          lu: '{% set v = states(''input_text.echo_show_view_recipe_url'') %}{{ state_attr(''__VA_SENSOR__'', ''recipe_url_long'') or '''' if v.startswith(''long:'') else v }}'
       - if:
         - condition: template
-          value_template: '{{ states(''input_text.echo_show_view_recipe_url'') | regex_search(''^https?://'') }}'
+          value_template: '{{ lu | regex_search(''^https?://'') }}'
         then:
         - action: input_boolean.turn_on
           target:
@@ -618,11 +636,11 @@ automation:
           - set_conversation_response: Here is your last recipe
         - if:
           - condition: template
-            value_template: '{{ state_attr(''sensor.echo_show_view_recipe'',''url'') != states(''input_text.echo_show_view_recipe_url'') or states(''sensor.echo_show_view_recipe'') in [''error'',''unknown'',''unavailable''] }}'
+            value_template: '{{ state_attr(''sensor.echo_show_view_recipe'',''url'') != lu or states(''sensor.echo_show_view_recipe'') in [''error'',''unknown'',''unavailable''] }}'
           then:
           - action: pyscript.echo_show_view_fetch_recipe
             data:
-              url: '{{ states(''input_text.echo_show_view_recipe_url'') }}'
+              url: '{{ lu }}'
               sensor: sensor.echo_show_view_recipe
             continue_on_error: true
         else:
