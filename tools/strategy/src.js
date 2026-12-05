@@ -53,8 +53,9 @@ function esvQRSvg(text) {
   const q = esvQRLib(0, 'M'); q.addData(text); q.make();
   return q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }).replace('<svg ', '<svg style="width:100%;height:100%;display:block;background:#fff;border-radius:12px" ');
 }
-function esvShowQR(s, hass) {
-  const url = esvShareUrl(s, hass);
+function esvShowQR(s, hass, mode) {
+  const setup = mode === 'setup';
+  const url = esvShareUrl(s, hass) + (setup ? '#setup' : '');
   if (!url) return;
   let d = document.getElementById('esv-qr');
   if (d) d.remove();
@@ -62,8 +63,8 @@ function esvShowQR(s, hass) {
   d.id = 'esv-qr';
   d.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(10,8,6,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:5vw;color:#fff;font-family:-apple-system,Roboto,sans-serif';
   d.innerHTML = '<div style="width:62vh;height:62vh;padding:1.4vh;background:#fff;border-radius:2.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5)">' + esvQRSvg(url) + '</div>'
-    + '<div style="max-width:40vw"><div style="font-size:5.2vh;font-weight:700;line-height:1.15">Send a recipe<br>to this Echo</div>'
-    + '<div style="font-size:3vh;line-height:1.5;margin-top:2.4vh;opacity:.85">1. Scan with your phone\u2019s camera<br>2. Paste the recipe\u2019s link<br>3. Tap Send</div>'
+    + '<div style="max-width:40vw"><div style="font-size:5.2vh;font-weight:700;line-height:1.15">' + (setup ? 'Set up your phone' : 'Send a recipe<br>to this Echo') + '</div>'
+    + '<div style="font-size:3vh;line-height:1.5;margin-top:2.4vh;opacity:.85">' + (setup ? '1. Scan with your phone\u2019s camera<br>2. Follow the iPhone or Android steps<br>3. On any recipe, tap <b>Send to Echo</b>' : '1. Scan with your phone\u2019s camera<br>2. Paste the recipe\u2019s link<br>3. Tap Send') + '</div>'
     + '<div style="font-size:2.2vh;margin-top:3vh;opacity:.55">Works on this home\u2019s Wi-Fi. Tap anywhere to close.</div></div>';
   ['touchstart', 'touchmove'].forEach((ev) => d.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
   d.addEventListener('pointerup', (e) => { e.stopPropagation(); d.remove(); }, true);
@@ -188,7 +189,7 @@ class EchoShowViewStrategy extends HTMLElement {
     } catch (e) { /* ignore */ }
     window.__esvGen = (window.__esvGen || 0) + 1;
     // Recipe share code: the Recipe page's QR button and the "show the recipe code" voice command.
-    window.__esvShowQR = () => esvShowQR(s, document.querySelector('home-assistant').hass);
+    window.__esvShowQR = (mode) => esvShowQR(s, document.querySelector('home-assistant').hass, mode);
     // Small frosted QR button, bottom-right on every face of the Echo (the Recipe page has its own in the top bar).
     if (window.__esvQRBtn !== s.slug && /Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent)) {
       window.__esvQRBtn = s.slug;

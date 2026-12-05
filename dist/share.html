@@ -31,12 +31,22 @@
   details ol { font-size: 14px; }
   .code { width: 100%; min-height: 70px; font: 12px ui-monospace, monospace; }
   .small { margin-top: 10px; padding: 10px; font-size: 15px; }
+  .tabs { display: flex; gap: 8px; margin: 18px 0 6px; }
+  .tabs button { margin: 0; padding: 12px; font-size: 16px; background: rgba(255,255,255,.1); color: inherit; }
+  .tabs button.on { background: #ff9f0a; color: #1b120a; }
+  .steps { padding-left: 22px; font-size: 15px; line-height: 1.65; }
+  .steps li { margin-bottom: 8px; }
+  .use { background: rgba(255,159,10,.12); border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.55; }
+  body.setup #send { display: none; }
+  body.setup #rb summary { display: none; }
+  body.setup #rb { border-top: 0; margin-top: 0; padding-top: 0; }
 </style>
 </head>
 <body>
 <main>
   <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 0-3.9 3.1A4 4 0 0 0 4 10a4 4 0 0 0 3 3.87V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6.13A4 4 0 0 0 20 10a4 4 0 0 0-4.1-3.9A4 4 0 0 0 12 3Zm-3 15v-2h6v2H9Z"/></svg></div>
   <h1 id="title">Send a recipe to the Echo</h1>
+  <div id="send">
   <p class="sub">It opens on the screen right away.</p>
   <ol>
     <li>In your browser, open the recipe and copy its link (Share → Copy).</li>
@@ -49,17 +59,34 @@
   </form>
   <div id="m" class="msg" role="status"></div>
   <p class="note">Works on this home's Wi-Fi. Nothing is installed on your phone.</p>
+  </div>
   <details id="rb">
-    <summary>Visit often? Add a one-tap recipe button</summary>
-    <p style="font-size:14px;opacity:.8;line-height:1.5">Optional. A bookmark that sends the recipe you're looking at straight to this Echo, including sites that block the Echo's own reader. Set it up once in the browser you use for recipes.</p>
+    <summary>Visit often? Add a one-tap Send to Echo button</summary>
+    <p style="font-size:15px;opacity:.85;line-height:1.5">A <b>Send to Echo</b> bookmark sends the recipe you're looking at straight to this Echo, even from sites that block the Echo (like Kroger). Set it up once, about a minute.</p>
+    <div class="tabs"><button type="button" id="t-ios">iPhone</button><button type="button" id="t-and">Android</button></div>
+    <div id="p-ios">
+      <ol class="steps">
+        <li>Open this page in <b>Safari</b> (if you scanned with the camera, it already is).</li>
+        <li>Tap <b>Copy the button code</b> below.</li>
+        <li>Tap the <b>Share</b> button (square with an arrow) → <b>Add Bookmark</b>. Change the name to <b>Send to Echo</b> and tap <b>Save</b>.</li>
+        <li>Tap the <b>Bookmarks</b> button (open book) → <b>Edit</b> → tap <b>Send to Echo</b>.</li>
+        <li>Tap the address under the name, clear it, <b>paste</b> the code, then tap <b>Done</b>.</li>
+      </ol>
+      <p class="use"><b>To send a recipe:</b> open it in Safari, tap <b>Bookmarks</b> (open book) → <b>Send to Echo</b>. A tab opens here, says <b>Sent!</b>, and the Echo shows the recipe.</p>
+    </div>
+    <div id="p-and">
+      <ol class="steps">
+        <li>Open this page in <b>Chrome</b>.</li>
+        <li>Tap <b>Copy the button code</b> below.</li>
+        <li>Tap <b>⋮</b> (top right) → the <b>☆ star</b> to bookmark this page.</li>
+        <li>Tap <b>⋮</b> → <b>Bookmarks</b>, find this page, tap its <b>⋮</b> → <b>Edit</b>.</li>
+        <li>Change the name to <b>Send to Echo</b>. In the URL box, clear it and <b>paste</b> the code. Tap back to save.</li>
+      </ol>
+      <p class="use"><b>To send a recipe:</b> open it in Chrome, tap the address bar, type <b>Send to Echo</b> and tap the bookmark with the star in the list. (Chrome only runs it from the address bar, not from the Bookmarks list.)</p>
+    </div>
     <textarea id="bm" class="code" readonly></textarea>
-    <button id="cp" type="button" class="small">Copy the button code</button>
-    <ol>
-      <li><b>iPhone (Safari):</b> bookmark any page (Share → Add Bookmark), name it <b>Send to Echo</b>. Then open Bookmarks → Edit, tap it, and replace its address with the copied code.</li>
-      <li><b>Android (Chrome):</b> bookmark any page, edit it, name it <b>Send to Echo</b> and replace its URL with the copied code. To use it, type <b>Send to Echo</b> in the address bar and tap the bookmark.</li>
-      <li><b>Computer:</b> drag this to your bookmarks bar: <a id="drag" href="#" style="color:#ff9f0a">Send to Echo</a></li>
-    </ol>
-    <p style="font-size:13px;opacity:.6">On a recipe page, tap the bookmark. A tab opens here and sends it.</p>
+    <button id="cp" type="button">Copy the button code</button>
+    <p style="font-size:13px;opacity:.6;margin-top:16px">On a computer, drag this to your bookmarks bar instead: <a id="drag" href="#" style="color:#ff9f0a">Send to Echo</a></p>
   </details>
 </main>
 <script>
@@ -79,13 +106,30 @@
     + "function L(r){var h=[].slice.call(document.querySelectorAll('h1,h2,h3,h4'));for(var k=0;k<h.length;k++){if(!r.test(h[k].textContent))continue;var c=h[k].parentElement;for(var d=0;d<4&&c;d++){var li=c.querySelectorAll('li');if(li.length>=2)return [].slice.call(li).map(function(l){return l.innerText.trim();}).filter(Boolean).slice(0,80);c=c.parentElement;}}return [];}"
     + "o.ingredients=L(/^\\s*ingredients/i);o.steps=L(/^\\s*(directions|instructions|method|preparation|steps)/i);"
     + "window.open(" + JSON.stringify(me) + "+'#d='+encodeURIComponent(JSON.stringify(o)));})();";
+  var tab = function (ios) {
+    document.getElementById('p-ios').style.display = ios ? '' : 'none';
+    document.getElementById('p-and').style.display = ios ? 'none' : '';
+    document.getElementById('t-ios').className = ios ? 'on' : '';
+    document.getElementById('t-and').className = ios ? '' : 'on';
+  };
+  tab(!/Android/i.test(navigator.userAgent));
+  document.getElementById('t-ios').addEventListener('click', function () { tab(true); });
+  document.getElementById('t-and').addEventListener('click', function () { tab(false); });
+  if (location.hash === '#setup') {
+    document.body.className = 'setup';
+    document.getElementById('rb').open = true;
+    t.textContent = 'Set up Send to Echo' + (name ? ' (' + name + ')' : '');
+    document.title = t.textContent;
+  }
   var bmEl = document.getElementById('bm'), dr = document.getElementById('drag');
   if (bmEl) bmEl.value = bm;
   if (dr) dr.href = bm;
   document.getElementById('cp').addEventListener('click', function () {
     bmEl.focus(); bmEl.select(); bmEl.setSelectionRange(0, bm.length);
     var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-    this.textContent = ok ? 'Copied' : 'Select the text above and copy it';
+    var btn = this;
+    var done = function (ok) { btn.textContent = ok ? 'Copied \u2713' : 'Select the text above and copy it'; };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(bm).then(function () { done(true); }, function () { done(ok); }); } else done(ok);
   });
   var send = function (body, done) {
     return fetch('/api/webhook/' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
