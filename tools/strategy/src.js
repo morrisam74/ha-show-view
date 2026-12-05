@@ -217,6 +217,20 @@ class EchoShowViewStrategy extends HTMLElement {
       setInterval(() => { try {
         if (location.pathname.split('/')[1] !== (s.dash || esvDash())) return;
         const st = document.querySelector('home-assistant').hass.states;
+        // A new recipe arrived: open the Recipe page here too, in case View Assist's link to the screen is down.
+        if (/Echo Show|; wv\)/.test(navigator.userAgent)) {
+          const ru = st['input_text.' + esvPrefix(s.slug) + 'recipe_url'] || {};
+          const ro = (st['input_boolean.' + esvPrefix(s.slug) + 'recipe_open'] || {}).state;
+          const sig = ru.last_changed || '';
+          if (window.__esvRecipeSeen === undefined) window.__esvRecipeSeen = sig;
+          else if (sig !== window.__esvRecipeSeen) {
+            window.__esvRecipeSeen = sig;
+            const target = '/' + (s.dash || esvDash()) + '/recipe';
+            if (ro === 'on' && location.pathname !== target) {
+              setTimeout(() => { if (location.pathname !== target) { history.pushState(null, '', target); window.dispatchEvent(new CustomEvent('location-changed')); } }, 2500);
+            }
+          }
+        }
         const qr = document.getElementById('esv-qr');
         if (qr && qr.__esvRecipeSig && qr.__esvRecipeSig(st) !== qr.__esvRecipe) qr.remove();
         const v = (st[btn] || {}).state;
