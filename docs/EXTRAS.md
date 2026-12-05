@@ -61,18 +61,25 @@ Some recipe sites send an almost empty page and build the recipe in the browser 
 
 It's only used when a page downloads fine but has no recipe in it. Sites that refuse automated readers still refuse it (the browser isn't disguised), and those open as the web page on the Echo.
 
-1. Run a Browserless server somewhere on your network. Either:
-   - the community **Browserless Chromium** app (add-on) on Home Assistant, which needs about 300–500 MB of free RAM, or
-   - a Docker container on another machine, for example `docker run -d -p 3000:3000 -e TOKEN=pick-a-token ghcr.io/browserless/chromium`.
-2. Add its address (and token, if you set one) to the `pyscript:` block in `configuration.yaml`:
-   ```yaml
-   pyscript:
-     allow_all_imports: true
-     apps:
-       echo_show_view:
-         render_url: http://192.168.1.20:3000
-         render_token: !secret browserless_token
-   ```
-3. Restart Home Assistant (or reload Pyscript under **Developer tools → YAML**).
+**Easiest: the Browserless Chromium add-on.** No configuration needed.
+
+1. **Settings → Add-ons → Add-on store → ⋮ → Repositories**, add `https://github.com/alexbelgium/hassio-addons`.
+2. Install **Browserless Chromium** and start it (it uses about 300 MB of RAM). Turn on **Start on boot**.
+3. Optional but recommended: under its **Configuration → Network**, clear the port 3000 box. Home Assistant reaches it internally, and leaving the port open lets anything on your network use it.
+
+The recipe reader finds the add-on by itself.
+
+**Or run Browserless elsewhere** (for example Docker on another machine: `docker run -d -p 3000:3000 -e TOKEN=pick-a-token ghcr.io/browserless/chromium`) and tell the reader where it is in `configuration.yaml`:
+
+```yaml
+pyscript:
+  allow_all_imports: true
+  apps:
+    echo_show_view:
+      render_url: http://192.168.1.20:3000
+      render_token: !secret browserless_token
+```
+
+Then reload Pyscript (**Developer tools → YAML → Pyscript**) or restart. Set `render_url: false` to turn the fallback off.
 
 While it's reading, the Echo shows "Opening the page in the recipe browser…". If the server can't be reached, the reader carries on as before.

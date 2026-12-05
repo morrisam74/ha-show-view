@@ -105,12 +105,19 @@ def _render(url, endpoint, token):
     raise last if last else RuntimeError("no browser endpoint")
 
 
+# The Browserless Chromium add-on (alexbelgium repository) as seen from Home Assistant itself.
+DEFAULT_RENDER_URL = "http://db21ed7f-browserless-chrome:3000"
+
+
 def _render_config():
     try:
         app = (pyscript.config.get("apps") or {}).get("echo_show_view") or {}
     except Exception:
         app = {}
-    return str(app.get("render_url") or "").strip(), str(app.get("render_token") or "").strip()
+    url = str(app.get("render_url") or "").strip()
+    if not url and app.get("render_url") is not False:
+        url = DEFAULT_RENDER_URL
+    return url, str(app.get("render_token") or "").strip()
 
 
 @pyscript_compile
@@ -584,7 +591,8 @@ def echo_show_view_fetch_recipe(url=None, payload=None, sensor=None):
                 if recipe:
                     page = page3
             except Exception as err:
-                log.warning(f"echo_show_view: recipe browser could not load {url}: {err}")
+                if endpoint != DEFAULT_RENDER_URL:
+                    log.warning(f"echo_show_view: recipe browser could not load {url}: {err}")
     if not recipe:
         try:
             page2 = task.executor(_wordpress_fallback, url)
