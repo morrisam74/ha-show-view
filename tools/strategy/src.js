@@ -624,6 +624,8 @@ async function esvInstall(hass, s, prev, log) {
   // 7. point View Assist at this dashboard (keeps every other View Assist option as it was)
   try {
     await esvPointViewAssist(hass, s);
+    // View Assist restores an old saved home screen after restarts; set it to this dashboard too.
+    await live().callService('view_assist', 'set_state', { entity_id: s.va_sensor, home_screen: '/' + s.dash + '/echo-show' }).catch(() => null);
     log('View Assist now opens /' + s.dash + '/echo-show on this Echo', 'ok');
     const btn = 'button.' + s.vaca + '_refresh';
     if (live().states[btn]) await live().callService('button', 'press', { entity_id: btn });
