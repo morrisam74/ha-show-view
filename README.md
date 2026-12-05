@@ -30,7 +30,7 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 - Running timers survive a Home Assistant restart.
 
 **Recipes from your phone** ([iPhone and Android setup](docs/PHONE_SHARING.md)):
-- Share a recipe page from Android (Home Assistant app) or iPhone (a Shortcut).
+- Send a recipe from any phone, no app needed: guests scan the Echo's QR code; your own iPhone uses a Shortcut and Android the Echo's share page on the home screen. See [docs/PHONE_SHARING.md](docs/PHONE_SHARING.md).
 - The Echo shows a photo cover, an ingredient checklist and a one-step-at-a-time **Cook** mode.
 - The reader handles schema.org recipes, common recipe plugins and plain blog posts.
 

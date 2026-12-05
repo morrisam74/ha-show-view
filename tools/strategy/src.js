@@ -378,7 +378,7 @@ class EchoShowViewSetup extends HTMLElement {
     ${/\.local$/.test(new URL(esvBaseUrl(h)).hostname) ? '<div class="hint warn">This page is open at a .local address, which many Android phones can\'t open. For the code, open setup at your Home Assistant\'s IP address (for example http://192.168.1.10:8123) and save again.</div>' : ''}</div></div>`
     : '<div class="hint">The share address appears here after the first save.</div>'}
   <label class="f">Android "Share → Home Assistant" goes to this Echo</label><select data-k="android_share">${opt([['true', 'Yes'], ['false', 'No']], String(s.android_share !== false))}</select>
-  <div class="hint">Android's share button doesn't say which Echo. Set Yes on the Echo that should get those shares (usually the kitchen) and No on the others.</div>
+  <div class="hint">Only for phones with the Home Assistant app, whose share button doesn't say which Echo. Set Yes on one Echo and No on the others. Everyone else can use the QR code or the phone steps in docs/PHONE_SHARING.md, no app needed.</div>
  </section>
  <section><button id="esv-save" ${echos.length ? '' : 'disabled'}>${s.installed ? 'Save changes' : 'Create everything'}</button>
   <pre id="esv-log" style="display:none"></pre></section>

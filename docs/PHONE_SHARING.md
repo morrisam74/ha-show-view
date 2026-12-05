@@ -22,27 +22,16 @@ Things to know:
 - Open the setup page at your Home Assistant's **IP address** (for example `http://192.168.1.10:8123`) when you save, so the code uses an address every phone can open. Many Android phones can't open `.local` addresses.
 - Anyone who scans the code can send web pages to that Echo while they're on your Wi-Fi. That's the point; if you ever want to stop an old printed code working, tell the setup page to make a new share address (or delete `webhook_id` from the dashboard's raw configuration and save the setup again).
 
-## Several Echos
+## Your own phones
 
-Each Echo has its own share address and QR code. For iPhone, make one Shortcut per Echo ("Show on Kitchen Echo", "Show on Bedroom Echo") using the address shown on that Echo's setup page. Android's **Share → Home Assistant** doesn't say which Echo, so on each setup page choose whether Android shares go to that Echo (usually only one).
+None of these need the Home Assistant app. Each Echo has its own **share address**: open the Echo's setup page (**/your-dashboard/setup → 7. Sharing recipes**) and tap **Copy** next to "This Echo's share address". With several Echos, set up one per Echo ("Show on Kitchen Echo", "Show on Bedroom Echo") so a recipe only goes where you pick.
 
-## Android (Home Assistant app)
+### iPhone: a Shortcut in the share sheet
 
-1. Install the Home Assistant Companion app and sign in.
-2. In Chrome, open a recipe and tap **Share → Home Assistant**.
-
-That's all. The app sends a `mobile_app.share` event, and the "Echo Show - Show shared web page" automation picks it up.
-
-## iPhone (Shortcuts)
-
-The iPhone Home Assistant app has no share target for this. A short Shortcut does the same job over your home Wi-Fi.
-
-1. Open **Shortcuts → + (new shortcut)**. Name it **Show on Echo**.
+1. Open **Shortcuts → + (new shortcut)**. Name it after the Echo, for example **Show on Kitchen Echo**.
 2. Tap the **ⓘ** button. Turn on **Show in Share Sheet**, and set *Receive* to **URLs** and **Safari web pages**.
 3. Add the action **Get Contents of URL**:
-   - **URL:** `http://homeassistant.local:8123/api/webhook/YOUR_WEBHOOK_ID`
-     - Use your own Home Assistant address.
-     - `YOUR_WEBHOOK_ID` is the `webhook_id` that `configure.py` printed. It's also saved in `my_settings.yaml`.
+   - **URL:** paste the Echo's share address (it looks like `http://192.168.1.10:8123/api/webhook/echo-show-view-…`).
    - Tap **Show More**:
      - **Method:** POST
      - **Request Body:** JSON
@@ -51,22 +40,40 @@ The iPhone Home Assistant app has no share target for this. A short Shortcut doe
      - **Value:** tap the box and choose **Shortcut Input**
 4. Save.
 
-Using it: in Safari or Chrome, tap **Share → Show on Echo**.
+Using it: in Safari or Chrome, tap **Share → Show on Kitchen Echo**. To put it near the top of the share list, scroll to the bottom of the share sheet, tap **Edit Actions…**, add it to Favorites and drag it up.
 
-To put it near the top of the share list, scroll to the bottom of the share sheet, tap **Edit Actions…**, add **Show on Echo** to Favorites and drag it up.
+**Chrome on iPhone** also sends an App Store link along with the page. The Echo ignores App Store, Play Store and "Get Chrome" links automatically.
 
-**Chrome on iPhone** also sends an App Store link along with the page. The automation ignores App Store, Play Store and "Get Chrome" links automatically.
+#### Optional: read the recipe from Safari itself
 
-### Optional: read the recipe from Safari itself
+Some sites build their recipe pages inside your browser or turn away automated readers. For those, let Safari read the recipe from the page you already have open and send it along:
 
-Some sites, Kroger for example, build their recipe pages inside your browser and turn away automated readers like Home Assistant. For those, let Safari read the recipe from the page you already have open, the same text you see on screen, and send it along:
-
-1. Open your **Show on Echo** shortcut. Tap **ⓘ** and make sure *Receive* includes **Safari web pages**.
+1. Open the shortcut. Tap **ⓘ** and make sure *Receive* includes **Safari web pages**.
 2. Add the action **Run JavaScript on Web Page** *above* **Get Contents of URL**, with its input set to **Shortcut Input**.
 3. Replace its script with the contents of [`tools/safari_recipe_reader.js`](../tools/safari_recipe_reader.js).
 4. In **Get Contents of URL**, add a second field: **Add new field → Text**, **Key** `payload`, **Value** = **JavaScript Result**.
 
-Run it from **Safari** with **Share → Show on Echo**. Safari is required, because the JavaScript step only runs on Safari pages; keep a copy of the original shortcut, without this step, for sharing from Chrome. On ordinary recipe sites both versions give the same result.
+Run it from **Safari** with **Share → Show on …**. The JavaScript step only runs on Safari pages; keep a copy of the shortcut without this step for sharing from Chrome.
+
+### Android: the Echo's share page on your home screen
+
+1. On the Echo, tap the corner **QR** button and scan the code (or open the link from the setup page's QR code).
+2. In Chrome, tap **⋮ → Add to Home screen** and name it after the Echo, for example **Kitchen Echo**.
+3. To send a recipe: in your browser, **Share → Copy link**, tap the **Kitchen Echo** icon on your home screen, paste and tap **Send**.
+
+For one-tap sending, open **"Visit often? Add a one-tap recipe button"** on that same page and add the **Send to Echo** bookmark. It also sends recipes from sites that block the Echo's reader.
+
+#### Optional: a real share-sheet entry with HTTP Shortcuts
+
+If you'd like **Share → Show on Echo** like the iPhone, the free, open-source **HTTP Shortcuts** app can do it:
+
+1. In HTTP Shortcuts, create a variable named `link` and turn on its option to receive values shared from other apps.
+2. Create a shortcut named **Show on Kitchen Echo**: method **POST**, URL = the Echo's share address, request body **Custom text**, content type `application/json`, body `{"url": "{{link}}"}` (insert the variable with the variable button).
+3. In Chrome, **Share → HTTP Shortcuts → Show on Kitchen Echo**.
+
+### Already using the Home Assistant app on Android?
+
+Its **Share → Home Assistant** works too, but it doesn't say which Echo. On each Echo's setup page, **Android "Share → Home Assistant" goes to this Echo** decides which one gets those shares (set Yes on one Echo and No on the rest).
 
 ## On the Echo
 
@@ -80,7 +87,7 @@ You can also say "show my last recipe" or "close the recipe".
 
 ## NFC tags (optional)
 
-Write either tag id to any NFC sticker using the Home Assistant app:
+These need the Home Assistant app on the phone that taps the tag. Write either tag id to any NFC sticker with it:
 - `echo-recipe-last` reopens the last recipe.
 - `echo-recipe-close` closes it.
 
@@ -93,24 +100,8 @@ The reader understands:
 
 If a page has none of these, the Echo offers **Web page**. Some sites block being shown inside another app; in that case keep the recipe on your phone.
 
-## Any phone browser: the "Echo recipe" bookmarklet
+## Any phone browser: the one-tap recipe button
 
-For sites the Echo can't read on its own (Kroger, for example), a bookmarklet reads the recipe from the page you have open and sends it to the Echo. It works in Chrome, Edge and Samsung Internet on Android, and in Safari or Chrome on iPhone. The phone must be on your home Wi-Fi.
+The Echo's share page (open it from the Echo's QR code) has **"Visit often? Add a one-tap recipe button"** at the bottom. It gives a **Send to Echo** bookmark for that Echo, with steps for iPhone, Android and computers. On a recipe page, tap the bookmark: it reads the recipe from the page your browser already shows, so sites that block the Echo's reader still arrive as a proper recipe.
 
-**Make it (on a computer):**
-```bash
-python3 tools/make_bookmarklet.py http://homeassistant.local:8123
-```
-This writes `build/bookmarklet.txt`, plus `build/bookmarklet_qr.png` if `qrcode[pil]` is installed.
-
-**Put it on your phone:**
-1. Scan the QR code with the phone's camera or Google Lens, and tap **Copy text**. Or send yourself `bookmarklet.txt`.
-2. In Chrome, open any page, tap **⋮ → ☆** to bookmark it, then tap **Edit**.
-3. Set the **Name** to `Echo recipe`. Replace the **URL** with the copied text, which starts with `javascript:`. Save.
-
-**Use it:**
-1. Open a recipe page. Tap the address bar and type `Echo recipe`.
-2. Tap the bookmark when it appears in the suggestions. Chrome only runs bookmarklets from the address bar, not from the bookmarks list.
-3. The recipe opens on the Echo. Your phone shows a blank page; tap **back**.
-
-If nothing happens, your phone may not recognise `homeassistant.local`. Rebuild the bookmarklet with Home Assistant's IP address instead, for example `http://192.168.1.50:8123`.
+(Manual installs can still build a bookmarklet with `python3 tools/make_bookmarklet.py http://<your-ha-ip>:8123`.)
