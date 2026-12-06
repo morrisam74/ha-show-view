@@ -669,7 +669,7 @@ automation:
   mode: queued
 - id: echo_show_view_refresh_after_drop
   alias: Echo Show - Refresh after connection drop or HA restart
-  description: Refreshes the Echo dashboard when the VACA app reconnects after being offline more than 20 seconds, or after Home Assistant restarts, so a dropped Wi-Fi connection can't leave the screen blank.
+  description: Refreshes the Echo dashboard when the VACA app reconnects after being offline more than 20 seconds, or after Home Assistant restarts, so a dropped Wi-Fi connection can't leave the screen blank. If the dashboard doesn't answer afterwards (for example 'Error loading the dashboard strategy'), it refreshes again, up to 3 times.
   triggers:
   - trigger: state
     entity_id: binary_sensor.__VACA___connected
@@ -687,9 +687,22 @@ automation:
   - wait_template: '{{ is_state(''binary_sensor.__VACA___connected'', ''on'') }}'
     timeout: '00:05:00'
     continue_on_timeout: false
-  - action: button.press
-    target:
-      entity_id: button.__VACA___refresh
+  - repeat:
+      sequence:
+      - action: button.press
+        target:
+          entity_id: button.__VACA___refresh
+      - delay: '00:00:45'
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.echo_show_view_viewport
+        data:
+          value: '?'
+      - wait_template: '{{ not is_state(''input_text.echo_show_view_viewport'', ''?'') }}'
+        timeout: '00:00:15'
+      until:
+      - condition: template
+        value_template: '{{ not is_state(''input_text.echo_show_view_viewport'', ''?'') or repeat.index >= 3 }}'
   mode: single
 - id: echo_show_view_sync_va_path
   alias: Echo Show - Keep View Assist screen in sync
