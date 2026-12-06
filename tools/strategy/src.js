@@ -39,6 +39,22 @@ const esvTitle = (objid) => objid.split('_').map((w) => w.charAt(0).toUpperCase(
 const esvList = (v) => (Array.isArray(v) ? v : String(v || '').split(/[\s,]+/)).map((x) => String(x).trim()).filter(Boolean);
 const esvDash = () => (location.pathname.split('/')[1] || 'lovelace');
 
+/* Is this browser the Echo's own screen? Jailbroken Echos (VACA app) are recognised by their browser.
+   A stock Echo opens the dashboard in Silk with ?esv_device=1 once; that browser is then remembered for
+   this dashboard (?esv_device=0 forgets it). Phones with the Home Assistant app never count. */
+window.__esvIsDev = window.__esvIsDev || (() => {
+  const ua = navigator.userAgent;
+  if (/Home ?Assistant\//i.test(ua)) return false;
+  if (/Echo Show|; wv\)/.test(ua)) return true;
+  try {
+    const k = 'esvDevice:' + (location.pathname.split('/')[1] || '');
+    if (/[?&]esv_device=1\b/.test(location.search)) localStorage.setItem(k, '1');
+    if (/[?&]esv_device=0\b/.test(location.search)) localStorage.removeItem(k);
+    return localStorage.getItem(k) === '1';
+  } catch (e) { return false; }
+});
+const esvBrowser = (s) => (s && s.device) === 'browser';
+
 /* Recipe sharing for guests: each Echo's QR code opens share.html with that Echo's share key. */
 function esvBaseUrl(hass) {
   const u = (hass && hass.auth && hass.auth.data && hass.auth.data.hassUrl) || location.origin;
@@ -101,8 +117,8 @@ function esvValues(s, hass) {
     ['__TARGET_FN_Q__', tfn],
     ['__TARGET_FN__', tfn],
     ['__SONOS_JS__', sjs],
-    ['__VACA__', s.vaca],
-    ['__VA_SENSOR__', s.va_sensor],
+    ['__VACA__', s.vaca || 'esv_none_' + s.slug],
+    ['__VA_SENSOR__', s.va_sensor || 'sensor.esv_none_' + s.slug],
     ['__MA_PLAYER__', ma],
     ['__WEATHER_CITY__', esvEsc(s.weather_city || 'My Location')],
     ['__WEATHER__', s.weather],
@@ -152,7 +168,7 @@ class EchoShowViewStrategy extends HTMLElement {
   static async generate(config, hass) {
     if (!T) return { views: [esvSetupView('The Echo Show View file did not load correctly. Reinstall it from the Marketplace.')] };
     const s = config || {};
-    if (!s.vaca || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
+    if (!(s.vaca || esvBrowser(s)) || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
     // The swipe card on screen. Home Assistant can keep a previous dashboard's page loaded but hidden,
     // so the first swipe card in the page is not always the one you're looking at.
     window.__esvSC = () => {
@@ -175,12 +191,12 @@ class EchoShowViewStrategy extends HTMLElement {
         const vpId = 'input_text.' + esvPrefix(s.slug) + 'viewport';
         setInterval(() => { try {
           const h = document.querySelector('home-assistant').hass;
-          if (!h || (h.states[vpId] || {}).state !== '?') return;
+          if (!h || (h.states[vpId] || {}).state !== '?' || !window.__esvIsDev()) return;
           const f = (k) => (window[k] ? 1 : 0);
           const fd = (r, sel, d = 0) => { if (!r || d > 16) return null; const x = r.querySelector && r.querySelector(sel); if (x) return x; for (const e of (r.querySelectorAll ? r.querySelectorAll('*') : [])) { if (e.shadowRoot) { const y = fd(e.shadowRoot, sel, d + 1); if (y) return y; } } return null; };
           const sc = window.__esvSC(); const sw = sc && sc.swiper;
           const hb = document.getElementById('echo-home-btn');
-          const v = 'p=' + location.pathname + ' ua' + (/Echo Show|; wv\)/.test(navigator.userAgent) ? 1 : 0) + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' tf' + f('__echoTimerFace7') + ' sv' + f('__echoSaver1') + ' wd' + f('__echoWD')
+          const v = 'p=' + location.pathname + ' ua' + (window.__esvIsDev() ? 1 : 0) + (esvBrowser(s) ? 'b' : '') + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' tf' + f('__echoTimerFace7') + ' sv' + f('__echoSaver1') + ' wd' + f('__echoWD')
             + ' on' + f('__saverOn') + (window.__esvSaverOv ? '(' + window.__esvSaverOv.style.display + '/' + window.__esvSaverOv.style.opacity + ')' : '') + ' hb' + (hb ? hb.style.display || 'set' : 0) + ' i' + (sw ? sw.activeIndex : '-') + '/' + (sw ? sw.slides.length : '-') + ' L' + (window.__echoLogical && sw ? window.__echoLogical(sw) : '-')
             + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' g' + (window.__esvGen || 0) + ' t:' + (sw ? Array.from(sw.slides).map((x) => (x.tagName || '').toLowerCase().replace('hui-', '').replace('-card', '').slice(0, 6)).join(',') : '') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' tpl' + (window.__esvTpl || '-').split('.').pop() + '/' + ESV_BUILD.split('.').pop() + ' PH' + (window.__esvPH || 0) + ':' + (window.__esvPHr || '') + (window.__esvHB ? (window.__esvHB === hb ? '=' : '!') + window.__esvHB.style.display : '') + ' nHB' + document.querySelectorAll('#echo-home-btn').length + ' AP' + (window.__esvAP || 0) + ' SY' + (window.__esvSY || 0) + ':' + (window.__esvSYc || '') + (window.__esvFE ? ' FE:' + window.__esvFE.join(' | ') : '') + (window.__esvSaverErr ? ' sverr:' + window.__esvSaverErr : '') + ' e:' + errs.slice(-2).join(' | ');
           h.callService('input_text', 'set_value', { entity_id: vpId, value: v.slice(0, 255) }).catch(() => null);
@@ -191,7 +207,7 @@ class EchoShowViewStrategy extends HTMLElement {
     // Recipe share code: the Recipe page's QR button and the "show the recipe code" voice command.
     window.__esvShowQR = (mode) => esvShowQR(s, document.querySelector('home-assistant').hass, mode);
     // Small frosted QR button, bottom-right on every face of the Echo (the Recipe page has its own in the top bar).
-    if (window.__esvQRBtn !== s.slug && /Echo Show|; wv\)/.test(navigator.userAgent) && !/Home ?Assistant\//i.test(navigator.userAgent)) {
+    if (window.__esvQRBtn !== s.slug && window.__esvIsDev()) {
       window.__esvQRBtn = s.slug;
       const dashName = s.dash || esvDash();
       let qb = document.getElementById('esv-qr-btn');
@@ -219,7 +235,7 @@ class EchoShowViewStrategy extends HTMLElement {
         if (location.pathname.split('/')[1] !== (s.dash || esvDash())) return;
         const st = document.querySelector('home-assistant').hass.states;
         // A new recipe arrived: open the Recipe page here too, in case View Assist's link to the screen is down.
-        if (/Echo Show|; wv\)/.test(navigator.userAgent)) {
+        if (window.__esvIsDev()) {
           const ru = st['input_text.' + esvPrefix(s.slug) + 'recipe_url'] || {};
           const ro = (st['input_boolean.' + esvPrefix(s.slug) + 'recipe_open'] || {}).state;
           const sig = ru.last_changed || '';
@@ -290,7 +306,8 @@ class EchoShowViewSetup extends HTMLElement {
     const h = this._hass;
     const s = this._s;
     const echos = this._echos();
-    if (!s.vaca && echos.length === 1) this._pick(echos[0]);
+    const br = esvBrowser(s);
+    if (!br && !s.vaca && echos.length === 1) this._pick(echos[0]);
     const missing = CARDS.filter(([el]) => !customElements.get(el));
     const pys = (h.services || {}).pyscript || {};
     const extras = !!(pys.echo_show_view_scan_wallpapers && pys.echo_show_view_fetch_recipe);
@@ -299,7 +316,7 @@ class EchoShowViewSetup extends HTMLElement {
       return '<option value="' + esvEsc(val) + '"' + (val === cur ? ' selected' : '') + '>' + esvEsc(lab) + '</option>';
     }).join('');
     const ents = (d) => this._ids(d).map((id) => [id, this._fname(id) + '  (' + id + ')']);
-    const SRC = { music_assistant: 'Music Assistant', sonos: 'Sonos', vaca: 'Echo speaker (VACA)', cast: 'Chromecast' };
+    const SRC = { music_assistant: 'Music Assistant', sonos: 'Sonos', vaca: 'Echo speaker (VACA)', cast: 'Chromecast', alexa_media: 'Alexa (Alexa Media Player)' };
     const players = (platforms, cur) => this._ids('media_player').filter((id) => {
       const p = ((h.entities || {})[id] || {}).platform;
       return id === cur || (platforms.includes(p) && h.states[id].state !== 'unavailable');
@@ -333,8 +350,10 @@ class EchoShowViewSetup extends HTMLElement {
   <div style="margin-top:8px" class="${extras ? 'ok' : 'warn'}">${extras ? '✓ Pyscript extras found (recipe reader, background folder, daily picture)' : '○ Pyscript extras not found. Recipes, background folders and the daily picture need them (see docs/EXTRAS.md). Everything else works without them.'}</div>
  </section>
  <section><h2>2. Which Echo</h2>
-  ${echos.length ? '' : '<div class="bad">No VACA (View Assist Companion App) devices found. Add the Echo to Home Assistant first.</div>'}
-  <label class="f">Echo Show</label><select data-k="vaca">${opt(echos.map((e) => [e.vaca, e.name]), s.vaca, 'Choose…')}</select>
+  <label class="f">Kind of Echo</label><select data-k="device" ${s.installed ? 'disabled' : ''}>${opt([['vaca', 'Echo running LineageOS with the VACA app'], ['browser', 'Stock Echo Show (Amazon software, Silk browser)']], br ? 'browser' : 'vaca')}</select>
+  <div class="hint">${br ? 'For Echo Shows that keep Amazon\'s software (Echo Show 10, 11, 15, 21 and others). The dashboard runs in the Silk browser and Alexa stays the voice assistant. Home Assistant voice, View Assist and the VACA controls are not available. See docs/STOCK_ECHO.md.' : 'For Echo Shows converted to LineageOS with the View Assist Companion App.'}${s.installed ? ' (fixed after the first save)' : ''}</div>
+  ${br ? '' : `${echos.length ? '' : '<div class="bad">No VACA (View Assist Companion App) devices found. Add the Echo to Home Assistant first.</div>'}
+  <label class="f">Echo Show</label><select data-k="vaca">${opt(echos.map((e) => [e.vaca, e.name]), s.vaca, 'Choose…')}</select>`}
   <div class="row"><div><label class="f">Name for this Echo</label><input type="text" data-k="label" value="${esvEsc(s.label || '')}">
    <div class="hint">Used in helper and automation names.</div></div>
    <div><label class="f">Short id</label><input type="text" data-k="slug" value="${esvEsc(s.slug || '')}" ${s.installed ? 'disabled' : ''}>
@@ -343,11 +362,17 @@ class EchoShowViewSetup extends HTMLElement {
   <div style="display:flex;gap:10px;align-items:center"><ha-icon id="esv-icon-prev" icon="${esvEsc(s.icon || 'mdi:tablet-dashboard')}" style="--mdc-icon-size:32px"></ha-icon>
    <input type="text" data-k="icon" value="${esvEsc(s.icon || 'mdi:tablet-dashboard')}" placeholder="mdi:tablet-dashboard"></div>
   <div class="hint">Any icon from <b>pictogrammers.com/library/mdi</b>, written as mdi:name. For example mdi:tablet-dashboard, mdi:tablet, mdi:monitor-speaker, mdi:chef-hat.</div>
-  <label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>
+  ${br ? `<label class="f">This Echo in Alexa Media Player</label><select data-k="alexa_player">${opt(players(['alexa_media'], s.alexa_player), s.alexa_player, 'Choose…')}</select>
+   <div class="hint">Needs the <b>Alexa Media Player</b> integration (Marketplace). Home Assistant uses it to bring the dashboard back when Alexa takes over the screen.</div>
+   <div class="row"><div><label class="f">Alexa routine that opens the dashboard</label><input type="text" data-k="alexa_routine" value="${esvEsc(s.alexa_routine || '')}" placeholder="Open Echo dashboard">
+    <div class="hint">The exact name of the routine in the Alexa app. It opens this address in Silk (with a skill such as MyPage):<br><b>${esvEsc(esvBaseUrl(h) + '/' + esvDash() + '/echo-show?esv_device=1')}</b></div></div>
+   <div><label class="f">Bring it back after (minutes)</label><input type="text" data-k="reopen_minutes" value="${esvEsc(String(s.reopen_minutes || 3))}">
+    <div class="hint">How long the Echo may show something else (an Alexa answer, a video) before the dashboard reopens. 0 = never.</div></div></div>`
+    : `<label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>`}
  </section>
  <section><h2>3. Music and weather</h2>
-  <label class="f">Music player for this Echo</label><select data-k="music_player">${opt(players(['music_assistant', 'vaca'], s.music_player), s.music_player, 'Choose…')}</select>
-  <div class="hint">Best: the Echo's own <b>Music Assistant</b> player (add the Echo as a player in Music Assistant first). The plain "Echo speaker (VACA)" player works, but voice "play …" and the music library need Music Assistant.</div>
+  <label class="f">Music player for this Echo</label><select data-k="music_player">${opt(players(br ? ['music_assistant', 'alexa_media'] : ['music_assistant', 'vaca'], s.music_player), s.music_player, 'Choose…')}</select>
+  <div class="hint">${br ? 'The Echo itself in <b>Alexa Media Player</b>, or a <b>Music Assistant</b> player.' : 'Best: the Echo\'s own <b>Music Assistant</b> player (add the Echo as a player in Music Assistant first). The plain "Echo speaker (VACA)" player works, but voice "play …" and the music library need Music Assistant.'}</div>
   <label class="f">Music mode</label><select data-k="music_mode">${opt([['echo', 'Echo speaker (Music Assistant)'], ['sonos', 'Sonos remote']], s.music_mode)}</select>
   ${s.music_mode === 'sonos' ? `<label class="f">Sonos speaker in this room</label><select data-k="sonos_player">${opt(players(['sonos'], s.sonos_player), s.sonos_player, 'Choose…')}</select>
    <label class="f">Sonos speakers in the Echo's Speakers panel</label>${checks('sonos_speakers', this._ids('media_player').filter((id) => ((h.entities || {})[id] || {}).platform === 'sonos'), esvList(s.sonos_speakers))}
@@ -395,7 +420,7 @@ class EchoShowViewSetup extends HTMLElement {
   <label class="f">Android "Share → Home Assistant" goes to this Echo</label><select data-k="android_share">${opt([['true', 'Yes'], ['false', 'No']], String(s.android_share !== false))}</select>
   <div class="hint">Only for phones with the Home Assistant app, whose share button doesn't say which Echo. Set Yes on one Echo and No on the others. Everyone else can use the QR code or the phone steps in docs/PHONE_SHARING.md, no app needed.</div>
  </section>
- <section><button id="esv-save" ${echos.length ? '' : 'disabled'}>${s.installed ? 'Save changes' : 'Create everything'}</button>
+ <section><button id="esv-save" ${echos.length || br ? '' : 'disabled'}>${s.installed ? 'Save changes' : 'Create everything'}</button>
   <pre id="esv-log" style="display:none"></pre></section>
 </div>`;
     this.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('change', () => this._read(el)));
@@ -435,6 +460,22 @@ class EchoShowViewSetup extends HTMLElement {
   _read(el) {
     const k = el.dataset.k;
     const v = el.value;
+    if (k === 'device') {
+      this._s.device = v === 'browser' ? 'browser' : 'vaca';
+      if (this._s.device === 'browser') { delete this._s.vaca; delete this._s.va_sensor; }
+      this._render();
+      return;
+    }
+    if (k === 'alexa_player') {
+      this._s.alexa_player = v;
+      if (!this._s.installed && !this._s.label) this._s.label = this._fname(v);
+      if (!this._s.installed && !this._s.slug) this._s.slug = esvSlug(this._s.label);
+      if (!this._s.music_player) this._s.music_player = v;
+      if (!this._s.weather) this._s.weather = this._ids('weather')[0] || '';
+      this._render();
+      return;
+    }
+    if (k === 'reopen_minutes') { this._s.reopen_minutes = Math.max(0, Math.min(120, parseInt(v, 10) || 0)); return; }
     if (k === 'vaca') {
       const e = this._echos().find((x) => x.vaca === v);
       if (e) { this._s.music_player = ''; this._pick(e); }
@@ -442,7 +483,8 @@ class EchoShowViewSetup extends HTMLElement {
       return;
     }
     if (['clock_24h', 'screensaver', 'daily_picture', 'android_share'].includes(k)) this._s[k] = v === 'true';
-    else if (k === 'slug') this._s.slug = esvSlug(v);
+    else if (k === 'slug') { this._s.slug = esvSlug(v); this._s.slugTouched = true; }
+    else if (k === 'label' && esvBrowser(this._s) && !this._s.installed && !this._s.slugTouched) { this._s.label = v; this._s.slug = esvSlug(v); const sl = this.querySelector('[data-k="slug"]'); if (sl) sl.value = this._s.slug; }
     else if (k === 'icon') {
       this._s.icon = v.trim();
       const pv = this.querySelector('#esv-icon-prev');
@@ -486,7 +528,9 @@ class EchoShowViewSetup extends HTMLElement {
   async _save() {
     const btn = this.querySelector('#esv-save');
     const s = this._s;
-    const need = [['vaca', 'Echo Show'], ['va_sensor', 'View Assist display'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']];
+    const need = esvBrowser(s)
+      ? [['label', 'name'], ['alexa_player', 'Alexa Media Player device'], ['alexa_routine', 'Alexa routine'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']]
+      : [['vaca', 'Echo Show'], ['va_sensor', 'View Assist display'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']];
     const miss = need.filter(([k]) => !s[k]).map(([, n]) => n);
     if (s.music_mode === 'sonos' && !s.sonos_player) miss.push('Sonos speaker');
     if (miss.length) { this._log('Please choose: ' + miss.join(', '), 'bad'); return; }
@@ -603,7 +647,16 @@ async function esvInstall(hass, s, prev, log) {
       if (!a.triggers.length || s.screensaver === false) { drop.push(a.id); continue; }
     }
     if (base === 'echo_show_view_wallpapers' && !pys.echo_show_view_scan_wallpapers) { drop.push(a.id); continue; }
+    if (esvBrowser(s)) {
+      // No VACA app or View Assist on a stock Echo: drop what only they can do, and strip their steps from the rest.
+      if (ESV_VACA_ONLY.includes(base)) { drop.push(a.id); continue; }
+      esvStripVaca(a, s);
+    }
     want.push(a);
+  }
+  if (esvBrowser(s)) {
+    const ra = esvReopenAutomation(s, P, label);
+    if (ra) want.push(ra); else drop.push(P + 'reopen_dashboard');
   }
   for (const a of want) {
     await hass.callApi('POST', 'config/automation/config/' + a.id, a);
@@ -626,6 +679,7 @@ async function esvInstall(hass, s, prev, log) {
   log('Saving the dashboard…');
   if (!/\.local$/.test(new URL(esvBaseUrl(hass)).hostname)) s.share_base = esvBaseUrl(hass);
   const cfg = Object.assign({}, s, { type: 'custom:echo-show-view', installed: ESV_VERSION });
+  delete cfg.slugTouched;
   await hass.callWS({ type: 'lovelace/config/save', url_path: s.dash, config: { strategy: cfg } });
 
   // 6b. sidebar icon
@@ -635,6 +689,11 @@ async function esvInstall(hass, s, prev, log) {
     const d = ds.find((x) => x.url_path === s.dash);
     if (d && d.icon !== icon) { await hass.callWS({ type: 'lovelace/dashboards/update', dashboard_id: d.id, icon }); log('Sidebar icon set to ' + icon); }
   } catch (e) { log('Could not set the sidebar icon: ' + ((e && e.message) || e), 'warn'); }
+
+  if (esvBrowser(s)) {
+    log('Stock Echo: in the Alexa app, make the routine "' + s.alexa_routine + '" open ' + esvBaseUrl(hass) + '/' + s.dash + '/echo-show?esv_device=1 (see docs/STOCK_ECHO.md).', 'ok');
+    return;
+  }
 
   // 7. point View Assist at this dashboard (keeps every other View Assist option as it was)
   try {
@@ -647,6 +706,51 @@ async function esvInstall(hass, s, prev, log) {
   } catch (e) {
     log('Could not set View Assist (' + ((e && (e.message || e.code)) || e) + '). Set it by hand: View Assist → this display → Configure → Dashboard options → home screen /' + s.dash + '/echo-show', 'warn');
   }
+}
+
+/* Stock Echo (browser mode) helpers. */
+const ESV_VACA_ONLY = ['echo_show_view_play_music_by_voice', 'echo_show_view_music_overlay_gestures', 'echo_show_view_voice_timers',
+  'echo_show_view_refresh_after_drop', 'echo_show_view_sync_va_path', 'echo_show_view_sync_va_background', 'echo_show_view_share_code'];
+
+function esvStripVaca(a, s) {
+  const strip = (list) => list.flatMap((step) => {
+    if (!step || typeof step !== 'object') return [step];
+    const act = String(step.action || '');
+    // Say it through Alexa instead of playing the VACA chime.
+    if (act === 'assist_satellite.announce') return [{ action: 'notify.alexa_media', data: { message: "{{ (nm | default('Your timer')) ~ ' is done.' }}", target: [s.alexa_player], data: { type: 'announce' } } }];
+    if (act.startsWith('view_assist.') || act.startsWith('assist_satellite.')) return [];
+    if (Array.isArray(step.choose)) step.choose.forEach((c) => { if (c && Array.isArray(c.sequence)) c.sequence = strip(c.sequence); });
+    for (const k of ['default', 'then', 'else', 'sequence', 'parallel']) if (Array.isArray(step[k])) step[k] = strip(step[k]);
+    if (step.repeat && Array.isArray(step.repeat.sequence)) step.repeat.sequence = strip(step.repeat.sequence);
+    return [step];
+  });
+  a.actions = strip(a.actions || []);
+  return a;
+}
+
+/* Brings the dashboard back on a stock Echo: every minute Home Assistant asks the dashboard to answer
+   (the viewport helper set to "?"). If it stays unanswered for the chosen minutes, Alexa runs the routine
+   that opens the dashboard in Silk. */
+function esvReopenAutomation(s, P, label) {
+  const mins = Math.max(0, Math.min(120, parseInt(s.reopen_minutes == null ? 3 : s.reopen_minutes, 10) || 0));
+  if (!mins || !s.alexa_player || !s.alexa_routine) return null;
+  const vp = 'input_text.' + P + 'viewport';
+  return {
+    id: P + 'reopen_dashboard',
+    alias: 'Echo Show View (' + label + ') - Reopen the dashboard',
+    description: 'Stock Echo: when the dashboard has not answered for ' + mins + ' minutes (Alexa took over the screen), run the Alexa routine "' + s.alexa_routine + '" that opens it again.',
+    mode: 'single',
+    triggers: [{ trigger: 'time_pattern', minutes: '/1' }, { trigger: 'homeassistant', event: 'start' }],
+    conditions: [],
+    actions: [{
+      if: [{ condition: 'template', value_template: "{{ is_state('" + vp + "', '?') and (now() - states." + vp + ".last_changed).total_seconds() > " + (mins * 60 - 20) + ' }}' }],
+      then: [
+        { action: 'media_player.play_media', target: { entity_id: s.alexa_player }, data: { media_content_type: 'routine', media_content_id: s.alexa_routine } },
+        { action: 'input_text.set_value', target: { entity_id: vp }, data: { value: 'reopened' } },
+      ],
+      else: [{ if: [{ condition: 'template', value_template: "{{ not is_state('" + vp + "', '?') }}" }], then: [{ action: 'input_text.set_value', target: { entity_id: vp }, data: { value: '?' } }] }],
+    }],
+  };
 }
 
 function esvSuggested(schema) {

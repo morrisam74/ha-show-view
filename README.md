@@ -67,6 +67,8 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 
 The step-by-step guide is in **[docs/INSTALL.md](docs/INSTALL.md)**. Optional extras (recipes, background folders, daily picture) are in **[docs/EXTRAS.md](docs/EXTRAS.md)**, phone sharing is in **[docs/PHONE_SHARING.md](docs/PHONE_SHARING.md)**, and every gesture and voice command is in **[docs/USING.md](docs/USING.md)**. To install from the files by hand instead, see [docs/MANUAL_INSTALL.md](docs/MANUAL_INSTALL.md).
 
+**Echo Show without a jailbreak?** Newer Echo Shows (Echo Show 10, 11, 15, 21) can run the dashboard in Amazon's Silk browser, with Alexa as the voice assistant. Choose **Stock Echo Show** on the setup page and follow **[docs/STOCK_ECHO.md](docs/STOCK_ECHO.md)**.
+
 ## Repository layout
 
 ```
