@@ -11,7 +11,25 @@
  */
 const ESV_VERSION = '__ESV_VERSION__';
 const ESV_BUILD = '__ESV_BUILD__';
-const T = /*__TEMPLATES__*/null;
+// The dashboard and automation templates live in a separate file next to this one, so this
+// file stays small: a slow device (an Echo Show) defines the strategy element within Home
+// Assistant's few-second limit, and the big data loads while generate() runs.
+let T = /*__TEMPLATES__*/null;
+let esvTP = null;
+function esvLoadT() {
+  if (T) return Promise.resolve(T);
+  if (!esvTP) {
+    esvTP = (async () => {
+      for (let i = 0; i < 4 && !T; i++) {
+        try { const r = await fetch(ESV_BASE + 'ha-show-view-data.json?v=' + encodeURIComponent(ESV_BUILD)); if (r.ok) T = await r.json(); } catch (e) { /* retry */ }
+        if (!T) await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
+      }
+      esvTP = null;
+      return T;
+    })();
+  }
+  return esvTP;
+}
 const esvQRLib = (function () { /*__QRCODE__*/ return typeof qrcode === 'function' ? qrcode : null; })();
 let ESV_BASE = '/hacsfiles/ha-show-view/';
 try { ESV_BASE = new URL('./', import.meta.url).pathname; } catch (e) { /* loaded without a module URL */ }
@@ -166,6 +184,7 @@ function esvSetupView(message) {
 
 class EchoShowViewStrategy extends HTMLElement {
   static async generate(config, hass) {
+    await esvLoadT();
     if (!T) return { views: [esvSetupView('The Echo Show View file did not load correctly. Reinstall it from the Marketplace.')] };
     const s = config || {};
     if (!(s.vaca || esvBrowser(s)) || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
@@ -274,6 +293,7 @@ class EchoShowViewSetup extends HTMLElement {
 
   async _load() {
     this.innerHTML = '<div style="padding:24px;font-family:var(--paper-font-body1_-_font-family, Roboto, sans-serif)">Loading setup…</div>';
+    await esvLoadT();
     try {
       const r = await this._hass.callWS({ type: 'lovelace/config', url_path: esvDash() === 'lovelace' ? null : esvDash() });
       this._saved = (r && r.strategy) || {};

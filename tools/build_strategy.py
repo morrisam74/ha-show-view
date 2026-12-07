@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configure as C  # noqa: E402
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 DIST = ROOT / "dist"
 
 
@@ -60,13 +60,14 @@ def main():
     except Exception:  # noqa: BLE001
         rev = "dev"
     build = f"{VERSION}+{rev}.{int(time.time())}"
-    js = src.replace("/*__TEMPLATES__*/null", json.dumps(tpl, ensure_ascii=False, separators=(",", ":"))).replace("__ESV_VERSION__", VERSION).replace("__ESV_BUILD__", build)
+    js = src.replace("__ESV_VERSION__", VERSION).replace("__ESV_BUILD__", build)
     qr = (ROOT / "tools" / "strategy" / "vendor" / "qrcode.js").read_text()
     js = js.replace("/*__QRCODE__*/", qr)
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir()
     (DIST / "ha-show-view.js").write_text(js)
+    (DIST / "ha-show-view-data.json").write_text(json.dumps(tpl, ensure_ascii=False, separators=(",", ":")))
     shutil.copytree(ROOT / "www" / "critters3d", DIST / "critters3d")
     (DIST / "sounds").mkdir()
     if not list((ROOT / "media").glob("*.wav")):
@@ -75,7 +76,7 @@ def main():
     for p in (ROOT / "media").glob("*.wav"):
         shutil.copy(p, DIST / "sounds" / p.name)
     shutil.copy(ROOT / "tools" / "strategy" / "share.html", DIST / "share.html")
-    print(f"Wrote {DIST / 'ha-show-view.js'} ({len(js) // 1024} KB) v{VERSION}")
+    print(f"Wrote {DIST / 'ha-show-view.js'} ({len(js) // 1024} KB) + data ({len(json.dumps(tpl)) // 1024} KB) v{VERSION}")
 
 
 if __name__ == "__main__":
