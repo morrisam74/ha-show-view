@@ -634,7 +634,7 @@ views:
             const stEl = document.createElement('style'); stEl.textContent = css; document.head.appendChild(stEl);
             const find = (sel) => { const q = [document]; while (q.length) { const n = q.shift(); const f = n.querySelector && n.querySelector(sel); if (f) return f; (n.querySelectorAll ? n.querySelectorAll('*') : []).forEach(x => x.shadowRoot && q.push(x.shadowRoot)); } return null; };
             const onFace = () => { if (window.__critTest) return true; try { if ((window.__saverOn === "__DASH__") || !/\/echo-show\/?$/.test(location.pathname) || document.hidden) return false; const sc = window.__esvSC ? window.__esvSC() : (window.__echoSCc && window.__echoSCc.isConnected ? window.__echoSCc : (window.__echoSCc = find('swipe-card'))); const sw = sc && sc.swiper; if (!sw) return false; const li = window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex; return li === 1 || li === 5; } catch (x) { return false; } };
-            const floorY = () => { const m = find('[data-echo-mini]'); const r = m && m.getBoundingClientRect(); return r && r.height > 4 && r.bottom > innerHeight - 40 ? r.top - innerHeight * .012 : innerHeight * .975; };
+            const floorY = () => { const m = find('[data-echo-mini]'); const r = m && m.getBoundingClientRect(); const cs = m && getComputedStyle(m); return r && r.height > 4 && r.bottom > innerHeight - 40 && r.right > 0 && r.left < innerWidth && cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > .05 ? r.top - innerHeight * .012 : innerHeight * .975; };
             const VH = () => innerHeight / 100; const rnd = (a, b) => a + Math.random() * (b - a); const pick = a => a[Math.floor(Math.random() * a.length)];
             const wait = ms => new Promise(r => setTimeout(r, ms));
             let busy = false, abort = false; const live = new Set();
@@ -1318,7 +1318,7 @@ views:
             const apply = () => { try { window.__esvAP = (window.__esvAP || 0) + 1; if (location.pathname !== '/__DASH__/echo-show') return; const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (!s) return; sync(s);
                 const cap = caps(); if (cap) { const idx = window.__echoLogical(s); cap.style.zIndex = '995'; cap.style.pointerEvents = 'auto';
                   cap.style.visibility = idx === 1 ? '' : 'hidden';
-                  if (idx === 1) { const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;
+                  if (idx === 1) { const mini = find(document,'[data-echo-mini]'); const mh = (mini && mini.style.visibility !== 'hidden' && mini.style.opacity !== '0') ? mini.getBoundingClientRect().height : 0;
                     Object.assign(cap.style, {position:'fixed', top:'auto', left:'50%', transform:'translateX(-50%)', height:'auto', width:'max-content', maxWidth:'96vw', marginTop:'0', bottom: mh > 4 ? 'calc(' + Math.round(mh) + 'px + 4.5vh)' : '5vh'}); }
                   else { Object.assign(cap.style, {position:'', top:'', left:'', transform:'', height:'', width:'', maxWidth:'', bottom:'', marginTop:''}); }
                   if (!cap.__echoTap) { cap.__echoTap = 1; let sx = 0, sy = 0, down = 0;
@@ -1448,7 +1448,7 @@ views:
           window.__esvTpl = '__BUILD__'; const placeHome = () => { try { window.__esvPH = (window.__esvPH || 0) + 1; window.__esvHB = homeBtn; if ((window.__saverOn === "__DASH__") || location.pathname !== '/__DASH__/echo-show') { window.__esvPHr = 'off'; homeBtn.style.display = 'none'; return; }
               const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const sw = sc && sc.swiper; const li = sw ? (window.__echoLogical ? window.__echoLogical(sw) : sw.activeIndex) : 1;
               window.__esvPHr = 'li' + li; if (li === 1) { homeBtn.style.display = 'none'; return; }
-              const mini = find(document,'[data-echo-mini]'); const mh = mini ? mini.getBoundingClientRect().height : 0;
+              const mini = find(document,'[data-echo-mini]'); const mh = (mini && mini.style.visibility !== 'hidden' && mini.style.opacity !== '0') ? mini.getBoundingClientRect().height : 0;
               homeBtn.style.bottom = '3vh';
               homeBtn.style.display = 'flex'; window.__esvPHr = 'flex'; } catch (x) { window.__esvPHr = 'err ' + String(x && x.message).slice(0, 40); } };
           setInterval(placeHome, 500); window.addEventListener('location-changed', () => setTimeout(placeHome, 300));
