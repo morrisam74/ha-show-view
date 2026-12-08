@@ -10,7 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '1.1.1';
-const ESV_BUILD = '1.1.1+6fc6e2c.1796642835';
+const ESV_BUILD = '1.1.1+85b725d.1796688367';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2359,6 +2359,21 @@ window.__esvIsDev = window.__esvIsDev || (() => {
     if (/[?&]esv_device=0\b/.test(location.search)) localStorage.removeItem(k);
     return localStorage.getItem(k) === '1';
   } catch (e) { return false; }
+});
+/* Moves the dashboard to another view. Uses View Assist when it is installed and knows this display;
+   otherwise (Kiosk Satellite, stock Echo) it changes the view in the page itself, so no
+   "action not found" error appears when View Assist isn't there. */
+window.__esvVaNav = window.__esvVaNav || ((h, d) => {
+  const p = (d && d.path) || '';
+  const va = h && h.services && h.services.view_assist && h.services.view_assist.navigate && d && d.device && h.states[d.device];
+  if (va) return h.callService('view_assist', 'navigate', d);
+  try {
+    if (p && location.pathname !== p) {
+      history.pushState(null, '', p);
+      window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false }, bubbles: true, composed: true }));
+    }
+  } catch (e) { /* ignore */ }
+  return Promise.resolve();
 });
 const esvBrowser = (s) => (s && s.device) === 'browser';
 
