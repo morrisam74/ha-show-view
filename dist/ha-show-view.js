@@ -10,7 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '1.1.1';
-const ESV_BUILD = '1.1.1+9931f9e.1797031826';
+const ESV_BUILD = '1.1.1+1941cfe.1797032303';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2737,8 +2737,8 @@ class EchoShowViewSetup extends HTMLElement {
   <div class="hint">Any icon from <b>pictogrammers.com/library/mdi</b>, written as mdi:name. For example mdi:tablet-dashboard, mdi:tablet, mdi:monitor-speaker, mdi:chef-hat.</div>
   ${br ? `<label class="f">This Echo in Alexa Media Player</label><select data-k="alexa_player">${opt(players(['alexa_media'], s.alexa_player), s.alexa_player, 'Choose…')}</select>
    <div class="hint">Needs the <b>Alexa Media Player</b> integration (Marketplace). Home Assistant uses it to bring the dashboard back when Alexa takes over the screen.</div>
-   <div class="row"><div><label class="f">Alexa routine that opens the dashboard</label><input type="text" data-k="alexa_routine" value="${esvEsc(s.alexa_routine || '')}" placeholder="Open Echo dashboard">
-    <div class="hint">The exact name of the routine in the Alexa app. It opens this address in Silk (with a skill such as MyPage):<br><b>${esvEsc(esvBaseUrl(h) + '/' + esvDash() + '/echo-show?esv_device=1')}</b></div></div>
+   <div class="row"><div><label class="f">Alexa routine that opens the dashboard (optional)</label><input type="text" data-k="alexa_routine" value="${esvEsc(s.alexa_routine || '')}" placeholder="Leave empty to use &quot;open Silk&quot;">
+    <div class="hint">Leave empty and Home Assistant says <b>open Silk</b> to the Echo, which reopens the last page Silk showed. Or type the exact name of an Alexa routine that opens this address (with a skill such as MyPage):<br><b>${esvEsc(esvBaseUrl(h) + '/' + esvDash() + '/echo-show?esv_device=1')}</b></div></div>
    <div><label class="f">Bring it back after (minutes)</label><input type="text" data-k="reopen_minutes" value="${esvEsc(String(s.reopen_minutes || 3))}">
     <div class="hint">How long the Echo may show something else (an Alexa answer, a video) before the dashboard reopens. 0 = never.</div></div></div>`
     : `<label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>`}
@@ -2902,7 +2902,7 @@ class EchoShowViewSetup extends HTMLElement {
     const btn = this.querySelector('#esv-save');
     const s = this._s;
     const need = esvBrowser(s)
-      ? [['label', 'name'], ['alexa_player', 'Alexa Media Player device'], ['alexa_routine', 'Alexa routine'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']]
+      ? [['label', 'name'], ['alexa_player', 'Alexa Media Player device'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']]
       : [['vaca', 'Echo Show'], ['va_sensor', 'View Assist display'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']];
     const miss = need.filter(([k]) => !s[k]).map(([, n]) => n);
     if (s.music_mode === 'sonos' && !s.sonos_player) miss.push('Sonos speaker');
@@ -3064,7 +3064,7 @@ async function esvInstall(hass, s, prev, log) {
   } catch (e) { log('Could not set the sidebar icon: ' + ((e && e.message) || e), 'warn'); }
 
   if (esvBrowser(s)) {
-    log('Stock Echo: in the Alexa app, make the routine "' + s.alexa_routine + '" open ' + esvBaseUrl(hass) + '/' + s.dash + '/echo-show?esv_device=1 (see docs/STOCK_ECHO.md).', 'ok');
+    log('Stock Echo: open ' + esvBaseUrl(hass) + '/' + s.dash + '/echo-show?esv_device=1 once in Silk on the Echo' + (s.alexa_routine ? ', and make the Alexa routine "' + s.alexa_routine + '" open it' : '') + ' (see docs/STOCK_ECHO.md).', 'ok');
     return;
   }
 
@@ -3106,19 +3106,22 @@ function esvStripVaca(a, s) {
    that opens the dashboard in Silk. */
 function esvReopenAutomation(s, P, label) {
   const mins = Math.max(0, Math.min(120, parseInt(s.reopen_minutes == null ? 3 : s.reopen_minutes, 10) || 0));
-  if (!mins || !s.alexa_player || !s.alexa_routine) return null;
+  if (!mins || !s.alexa_player) return null;
+  // With a routine name, run that routine; without one, say "open Silk" to the Echo, which reopens
+  // Silk on the last page it showed (the dashboard).
+  const open = s.alexa_routine ? { media_content_type: 'routine', media_content_id: s.alexa_routine } : { media_content_type: 'custom', media_content_id: 'open silk' };
   const vp = 'input_text.' + P + 'viewport';
   return {
     id: P + 'reopen_dashboard',
     alias: 'Echo Show View (' + label + ') - Reopen the dashboard',
-    description: 'Stock Echo: when the dashboard has not answered for ' + mins + ' minutes (Alexa took over the screen), run the Alexa routine "' + s.alexa_routine + '" that opens it again.',
+    description: 'Stock Echo: when the dashboard has not answered for ' + mins + ' minutes (Alexa took over the screen), ' + (s.alexa_routine ? 'run the Alexa routine "' + s.alexa_routine + '"' : 'tell the Echo "open Silk"') + ' so the dashboard comes back.',
     mode: 'single',
     triggers: [{ trigger: 'time_pattern', minutes: '/1' }, { trigger: 'homeassistant', event: 'start' }],
     conditions: [],
     actions: [{
       if: [{ condition: 'template', value_template: "{{ is_state('" + vp + "', '?') and (now() - states." + vp + ".last_changed).total_seconds() > " + (mins * 60 - 20) + ' }}' }],
       then: [
-        { action: 'media_player.play_media', target: { entity_id: s.alexa_player }, data: { media_content_type: 'routine', media_content_id: s.alexa_routine } },
+        { action: 'media_player.play_media', target: { entity_id: s.alexa_player }, data: open },
         { action: 'input_text.set_value', target: { entity_id: vp }, data: { value: 'reopened' } },
       ],
       else: [{ if: [{ condition: 'template', value_template: "{{ not is_state('" + vp + "', '?') }}" }], then: [{ action: 'input_text.set_value', target: { entity_id: vp }, data: { value: '?' } }] }],
