@@ -88,6 +88,50 @@ window.__esvVaNav = window.__esvVaNav || ((h, d) => {
 });
 const esvBrowser = (s) => (s && s.device) === 'browser';
 
+/* Stock Echo (Silk): on the Echo's own screen, hide Home Assistant's header bar and sidebar on this
+   dashboard, and switch Silk to full screen on the first tap (a browser only allows full screen
+   after a touch, so the address bar stays until someone taps once). Other browsers are left alone. */
+function esvStockChrome(dash) {
+  window.__esvChromeDash = dash;
+  if (window.__esvChromeOn) return;
+  window.__esvChromeOn = 1;
+  const css = {
+    root: '.header{display:none!important} #view,hui-view-container{padding-top:0!important;min-height:100vh!important}',
+    drawer: '.sidebar-shell{display:none!important;width:0!important} .app-content{padding-left:0!important;margin-left:0!important;width:100%!important}',
+    main: 'ha-sidebar{display:none!important}',
+  };
+  const put = (sr, key, on) => {
+    if (!sr) return;
+    const old = sr.getElementById('esv-chrome');
+    if (!on) { if (old) old.remove(); return; }
+    if (old) return;
+    const st = document.createElement('style'); st.id = 'esv-chrome'; st.textContent = css[key]; sr.appendChild(st);
+  };
+  const apply = () => { try {
+    const on = window.__esvIsDev() && (location.pathname.split('/')[1] || '') === window.__esvChromeDash;
+    const main = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main');
+    if (!main) return;
+    put(main.shadowRoot, 'main', on);
+    const dr = main.shadowRoot.querySelector('ha-drawer');
+    put(dr && dr.shadowRoot, 'drawer', on);
+    const lov = main.shadowRoot.querySelector('ha-panel-lovelace');
+    const root = lov && lov.shadowRoot && lov.shadowRoot.querySelector('hui-root');
+    put(root && root.shadowRoot, 'root', on);
+  } catch (e) { /* ignore */ } };
+  apply();
+  setInterval(apply, 1500);
+  window.addEventListener('location-changed', () => setTimeout(apply, 50));
+  const full = () => { try {
+    if (!window.__esvIsDev() || (location.pathname.split('/')[1] || '') !== window.__esvChromeDash) return;
+    const d = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const r = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : (d.webkitRequestFullscreen && d.webkitRequestFullscreen());
+    if (r && r.catch) r.catch(() => null);
+  } catch (e) { /* ignore */ } };
+  document.addEventListener('pointerdown', full, true);
+  document.addEventListener('touchend', full, true);
+}
+
 /* Recipe sharing for guests: each Echo's QR code opens share.html with that Echo's share key. */
 function esvBaseUrl(hass) {
   const u = (hass && hass.auth && hass.auth.data && hass.auth.data.hassUrl) || location.origin;
@@ -203,6 +247,7 @@ class EchoShowViewStrategy extends HTMLElement {
     if (!T) return { views: [esvSetupView('The Echo Show View file did not load correctly. Reinstall it from the Marketplace.')] };
     const s = config || {};
     if (!(s.vaca || esvBrowser(s)) || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
+    if (esvBrowser(s)) esvStockChrome(esvDash());
     // The swipe card on screen. Home Assistant can keep a previous dashboard's page loaded but hidden,
     // so the first swipe card in the page is not always the one you're looking at.
     window.__esvSC = () => {
