@@ -125,7 +125,29 @@ function esvStockChrome(dash) {
   apply();
   setInterval(apply, 1500);
   window.addEventListener('location-changed', () => setTimeout(apply, 50));
+  // A stock Echo moves away from Silk (to its own screensaver or home screen) when nothing is
+  // "playing". A looping silent sound keeps it on the dashboard, the same idea as Keep Silk Open.
+  // Browsers only start sound after a touch, so the first tap starts it if loading didn't.
+  const keep = () => { try {
+    const on = window.__esvIsDev() && (location.pathname.split('/')[1] || '') === window.__esvChromeDash;
+    let a = window.__esvKeepAwake;
+    if (!on) { if (a && !a.paused) a.pause(); return; }
+    if (!a) {
+      // Two seconds of silence as a WAV made in the page (8 kHz, 8-bit mono), so no extra file is needed.
+      const n = 16000, b = new ArrayBuffer(44 + n), v = new DataView(b);
+      const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+      new Uint8Array(b, 44).fill(128);
+      a = window.__esvKeepAwake = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+      a.loop = true;
+    }
+    if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => null); }
+  } catch (e) { /* ignore */ } };
+  keep();
+  setInterval(keep, 30000);
   const full = () => { try {
+    keep();
     if (!window.__esvIsDev() || (location.pathname.split('/')[1] || '') !== window.__esvChromeDash) return;
     const d = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
