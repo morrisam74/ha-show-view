@@ -109,6 +109,10 @@ function esvStockChrome(dash) {
   };
   const apply = () => { try {
     const on = window.__esvIsDev() && (location.pathname.split('/')[1] || '') === window.__esvChromeDash;
+    // A page that can't scroll gives Silk no reason to slide its address bar back in on a downward swipe.
+    let pg = document.getElementById('esv-chrome-page');
+    if (on && !pg) { pg = document.createElement('style'); pg.id = 'esv-chrome-page'; pg.textContent = 'html,body{overscroll-behavior:none!important;overflow:hidden!important;height:100%!important;touch-action:pan-x pan-y!important}'; document.head.appendChild(pg); }
+    if (!on && pg) pg.remove();
     const main = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main');
     if (!main) return;
     put(main.shadowRoot, 'main', on);
