@@ -69,6 +69,8 @@ The step-by-step guide is in **[docs/INSTALL.md](docs/INSTALL.md)**. Optional ex
 
 **Echo Show without a jailbreak?** Newer Echo Shows (Echo Show 10, 11, 15, 21) can run the dashboard in Amazon's Silk browser, with Alexa as the voice assistant. Choose **Stock Echo Show** on the setup page and follow **[docs/STOCK_ECHO.md](docs/STOCK_ECHO.md)**.
 
+**Want an AI assistant to walk you through it?** Paste **[INSTALL-WITH-AI.md](INSTALL-WITH-AI.md)** into Claude, ChatGPT or another assistant that can read GitHub. It reads the current docs, checks your setup, keeps your secrets out of the chat and guides you a few steps at a time. It also covers an experimental private Alexa skill that opens the dashboard on a stock Echo.
+
 ## Repository layout
 
 ```
