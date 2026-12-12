@@ -1517,7 +1517,7 @@ views:
         - box-shadow: none
         - padding: '0'
         - z-index: '985'
-        - display: '[[[ return (x => !!x && !(window.__echoMiniDis && window.__echoMiniDis.t === x.entity_id && !(x.state === ''playing'' && new Date(x.last_changed).getTime() > window.__echoMiniDis.at)) && (x.state === ''playing'' || (x.state === ''paused'' && Date.now() - new Date(x.last_changed).getTime() < 1800000) || (x.state === ''idle'' && !!(x.attributes.media_title || x.attributes.entity_picture) && Date.now() - new Date(x.last_changed).getTime() < 1800000)))(states[__TARGET_FN_Q__(states)]) ? ''block'' : ''none''; ]]]'
+        - display: '[[[ return (x => !!x && !(window.__echoMiniDis && window.__echoMiniDis.t === x.entity_id && !(x.state === ''playing'' && new Date(x.last_changed).getTime() > window.__echoMiniDis.at)) && x.state === ''playing'')(states[__TARGET_FN_Q__(states)]) ? ''block'' : ''none''; ]]]'
         custom_fields:
           mini:
           - pointer-events: auto
@@ -1923,7 +1923,7 @@ views:
         - box-shadow: none
         - padding: '0'
         - z-index: '985'
-        - display: '[[[ return (x => !!x && !(window.__echoMiniDis && window.__echoMiniDis.t === x.entity_id && !(x.state === ''playing'' && new Date(x.last_changed).getTime() > window.__echoMiniDis.at)) && (x.state === ''playing'' || (x.state === ''paused'' && Date.now() - new Date(x.last_changed).getTime() < 1800000) || (x.state === ''idle'' && !!(x.attributes.media_title || x.attributes.entity_picture) && Date.now() - new Date(x.last_changed).getTime() < 1800000)))(states[__TARGET_FN_Q__(states)]) ? ''block'' : ''none''; ]]]'
+        - display: '[[[ return (x => !!x && !(window.__echoMiniDis && window.__echoMiniDis.t === x.entity_id && !(x.state === ''playing'' && new Date(x.last_changed).getTime() > window.__echoMiniDis.at)) && x.state === ''playing'')(states[__TARGET_FN_Q__(states)]) ? ''block'' : ''none''; ]]]'
         custom_fields:
           mini:
           - pointer-events: auto
@@ -2393,7 +2393,7 @@ views:
         - box-shadow: none
         - padding: '0'
         - z-index: '985'
-        - display: '[[[ return (x => !!x && !(window.__echoMiniDis && window.__echoMiniDis.t === x.entity_id && !(x.state === ''playing'' && new Date(x.last_changed).getTime() > window.__echoMiniDis.at)) && (x.state === ''playing'' || (x.state === ''paused'' && Date.now() - new Date(x.last_changed).getTime() < 1800000) || (x.state === ''idle'' && !!(x.attributes.media_title || x.attributes.entity_picture) && Date.now() - new Date(x.last_changed).getTime() < 1800000)))(states[__TARGET_FN_Q__(states)]) ? ''block'' : ''none''; ]]]'
+        - display: '[[[ return (x => !!x && !(window.__echoMiniDis && window.__echoMiniDis.t === x.entity_id && !(x.state === ''playing'' && new Date(x.last_changed).getTime() > window.__echoMiniDis.at)) && x.state === ''playing'')(states[__TARGET_FN_Q__(states)]) ? ''block'' : ''none''; ]]]'
         custom_fields:
           mini:
           - pointer-events: auto
