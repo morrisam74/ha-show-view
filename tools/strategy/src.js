@@ -262,6 +262,7 @@ function esvValues(s, hass) {
     ['__ECHO_ID__', s.slug],
     ['__SHARE_DEFAULT__', s.android_share === false ? 'false' : 'true'],
     ['__BUILD__', ESV_BUILD],
+    ['__LOCAL_ALARM__', esvKiosk(s) ? 'true' : 'false'],
   ];
 }
 
@@ -317,7 +318,7 @@ class EchoShowViewStrategy extends HTMLElement {
           const hb = document.getElementById('echo-home-btn');
           const v = 'p=' + location.pathname + ' ua' + (window.__esvIsDev() ? 1 : 0) + (esvBrowser(s) ? 'b' : '') + ' vp' + f('__vpSent') + ' id' + f('__echoIdleOn') + ' sc' + f('__echoStartClock') + ' tf' + f('__echoTimerFace7') + ' sv' + f('__echoSaver1') + ' wd' + f('__echoWD')
             + ' on' + f('__saverOn') + (window.__esvSaverOv ? '(' + window.__esvSaverOv.style.display + '/' + window.__esvSaverOv.style.opacity + ')' : '') + ' hb' + (hb ? hb.style.display || 'set' : 0) + ' i' + (sw ? sw.activeIndex : '-') + '/' + (sw ? sw.slides.length : '-') + ' L' + (window.__echoLogical && sw ? window.__echoLogical(sw) : '-')
-            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' g' + (window.__esvGen || 0) + ' t:' + (sw ? Array.from(sw.slides).map((x) => (x.tagName || '').toLowerCase().replace('hui-', '').replace('-card', '').slice(0, 6)).join(',') : '') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' tpl' + (window.__esvTpl || '-').split('.').pop() + '/' + ESV_BUILD.split('.').pop() + ' PH' + (window.__esvPH || 0) + ':' + (window.__esvPHr || '') + (window.__esvHB ? (window.__esvHB === hb ? '=' : '!') + window.__esvHB.style.display : '') + ' nHB' + document.querySelectorAll('#echo-home-btn').length + ' AP' + (window.__esvAP || 0) + ' SY' + (window.__esvSY || 0) + ':' + (window.__esvSYc || '') + (window.__esvFE ? ' FE:' + window.__esvFE.join(' | ') : '') + (window.__esvSaverErr ? ' sverr:' + window.__esvSaverErr : '') + ' e:' + errs.slice(-2).join(' | ');
+            + ' ts' + (window.__echoTimerSlide ? (window.__echoTimerSlide.isConnected ? 'c' : 'd') : 0) + ' sw' + (window.__esvSCn || '?') + ' g' + (window.__esvGen || 0) + ' t:' + (sw ? Array.from(sw.slides).map((x) => (x.tagName || '').toLowerCase().replace('hui-', '').replace('-card', '').slice(0, 6)).join(',') : '') + ' w' + innerWidth + 'x' + innerHeight + ' up' + Math.round(performance.now() / 1000) + ' tpl' + (window.__esvTpl || '-').split('.').pop() + '/' + ESV_BUILD.split('.').pop() + ' PH' + (window.__esvPH || 0) + ':' + (window.__esvPHr || '') + (window.__esvHB ? (window.__esvHB === hb ? '=' : '!') + window.__esvHB.style.display : '') + ' nHB' + document.querySelectorAll('#echo-home-btn').length + ' AP' + (window.__esvAP || 0) + ' SY' + (window.__esvSY || 0) + ':' + (window.__esvSYc || '') + (window.__esvFE ? ' FE:' + window.__esvFE.join(' | ') : '') + (window.__esvSaverErr ? ' sverr:' + window.__esvSaverErr : '') + (window.__esvAlarmErr ? ' alarm:' + window.__esvAlarmErr : '') + ' e:' + errs.slice(-2).join(' | ');
           h.callService('input_text', 'set_value', { entity_id: vpId, value: v.slice(0, 255) }).catch(() => null);
         } catch (x) { /* ignore */ } }, 3000);
       }
@@ -988,6 +989,8 @@ function esvStripVaca(a, s, keepSat) {
     if (!step || typeof step !== 'object') return [step];
     const act = String(step.action || '');
     if (keepSat && act.startsWith('view_assist.')) return [];
+    // Kiosk Satellite: the dashboard plays the timer alarm itself (announcements bring up the voice screen over it).
+    if (keepSat && act === 'assist_satellite.announce') return [];
     // Say it through Alexa instead of playing the VACA chime.
     if (!keepSat && act === 'assist_satellite.announce') return [{ action: 'notify.alexa_media', data: { message: "{{ (nm | default('Your timer')) ~ ' is done.' }}", target: [s.alexa_player], data: { type: 'announce' } } }];
     if (!keepSat && (act.startsWith('view_assist.') || act.startsWith('assist_satellite.'))) return [];
