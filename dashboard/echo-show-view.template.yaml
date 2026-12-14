@@ -1313,6 +1313,17 @@ views:
             const hook = (tries) => { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s && !s.__echoCamHook) { s.__echoCamHook = 1; s.on('slideChange', () => apply()); s.on('transitionEnd', () => apply()); apply(true); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 500); };
             hook(20); setInterval(() => { hook(0); apply(); }, 2000); document.addEventListener('visibilitychange', () => apply()); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(true); }, 400));
            } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoCamLive:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
+        alarmsound: |-
+          [[[ if (window.__echoAlarmHook !== "__DASH__" && "__LOCAL_ALARM__" === "true" && (window.__esvIsDev && window.__esvIsDev())) { window.__echoAlarmHook = "__DASH__"; try {
+            /* Kiosk Satellite: the page plays the timer alarm itself while the timer rings. Sending each beep as a
+               voice announcement brings up Kiosk Satellite's voice screen over the dashboard, which hides the Stop screen. */
+            let a = null;
+            setInterval(() => { try {
+                const on = (document.querySelector('home-assistant').hass.states['input_boolean.echo_show_view_timer_ringing'] || {}).state === 'on';
+                if (on) { if (!a) { a = new Audio('__TIMER_SOUND__'); a.loop = true; } if (a.paused) { const pr = a.play(); if (pr && pr.catch) pr.catch((e) => { window.__esvAlarmErr = String((e && e.name) || e).slice(0, 40); }); } }
+                else if (a && !a.paused) { a.pause(); a.currentTime = 0; }
+              } catch (e) {} }, 300);
+           } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoAlarm:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
         timerface: |-
           [[[ if (window.__echoTimerFace7 !== "__DASH__" && (window.__esvIsDev && window.__esvIsDev())) { window.__echoTimerFace7 = "__DASH__"; try {
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
