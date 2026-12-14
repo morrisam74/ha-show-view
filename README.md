@@ -1,6 +1,6 @@
 # Echo Show View
 
-A glass-style smart-display experience for an **Amazon Echo Show running the View Assist Companion App (VACA)** with Home Assistant. It's designed and tested on the Echo Show 8 (961×601).
+A glass-style smart-display experience for an **Amazon Echo Show** with Home Assistant: a LineageOS Echo running the **Kiosk Satellite** app (recommended), or a stock Echo Show in its Silk browser. It's designed and tested on the Echo Show 8 (961×601).
 
 Swipe between full-screen faces, run up to three voice timers with a tick-ring countdown, send recipes from your phone and cook step by step, and let the display fall into an analog-clock screensaver when nobody is using it.
 
@@ -41,14 +41,14 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
 
 **Hidden gestures on the Clock face:**
 - Hold the **top-left corner** for 3 seconds to start the screensaver (when it's turned on).
-- Hold the **top-right corner** for 3 seconds to toggle a software **mic mute**, which shows a red badge. This avoids the hardware mic button, which can leave VACA deaf until the app restarts.
+- Hold the **top-right corner** for 3 seconds to toggle a software **mic mute**, which shows a red badge. This avoids the hardware mic button, which can leave the Echo app deaf until it restarts.
 
 ## Requirements
 
 | Needed | Why |
 |---|---|
 | Home Assistant 2026.11 or newer | The built-in Marketplace and the features used here. |
-| [View Assist](https://dinki.github.io/View-Assist/) + [View Assist Companion App](https://github.com/msp1974/ViewAssist_Companion_App) (app **and** integration) | Runs the Echo as a display and voice satellite. |
+| [Kiosk Satellite](https://kiosksatellite.com) on a LineageOS Echo, added through ESPHome ([guide](docs/KIOSK_SATELLITE.md)) | Shows the dashboard and is the Home Assistant voice satellite. A stock Echo Show uses Silk instead ([STOCK_ECHO.md](docs/STOCK_ECHO.md)); the View Assist Companion App with View Assist still works as a legacy option. |
 | [Music Assistant](https://music-assistant.io/) | Voice music, Now Playing and the library. |
 | [Pyscript](https://github.com/custom-components/pyscript) (Marketplace), optional | The [Extras](docs/EXTRAS.md): recipe reader, background folders and the daily picture. |
 | Marketplace dashboard cards: **button-card**, **layout-card**, **swipe-card**, **card-mod** | The dashboard. |
@@ -63,7 +63,7 @@ Swipe between full-screen faces, run up to three voice timers with a tick-ring c
    strategy:
      type: custom:echo-show-view
    ```
-4. Reload. The setup screen asks which Echo, music, weather, cameras, calendars, clock and backgrounds, then creates the helpers and automations and points View Assist at the dashboard.
+4. Reload. The setup screen asks which Echo, music, weather, cameras, calendars, clock and backgrounds, then creates the helpers and automations and sets the dashboard as the Echo's start page.
 
 The step-by-step guide is in **[docs/INSTALL.md](docs/INSTALL.md)**. Optional extras (recipes, background folders, daily picture) are in **[docs/EXTRAS.md](docs/EXTRAS.md)**, phone sharing is in **[docs/PHONE_SHARING.md](docs/PHONE_SHARING.md)**, and every gesture and voice command is in **[docs/USING.md](docs/USING.md)**. To install from the files by hand instead, see [docs/MANUAL_INSTALL.md](docs/MANUAL_INSTALL.md).
 

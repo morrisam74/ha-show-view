@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.1.4';
-const ESV_BUILD = '1.1.4+954955f.1797279522';
+const ESV_VERSION = '1.2.0';
+const ESV_BUILD = '1.2.0+5e8c4ff.1797280266';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2376,6 +2376,9 @@ window.__esvVaNav = window.__esvVaNav || ((h, d) => {
   return Promise.resolve();
 });
 const esvBrowser = (s) => (s && s.device) === 'browser';
+const esvKiosk = (s) => (s && s.device) === 'kiosk';
+/* Kiosk Satellite entities share one prefix, e.g. assist_satellite.morris_echo_assist_satellite -> morris_echo. */
+const esvKioskBase = (sat) => String(sat || '').replace(/^assist_satellite\./, '').replace(/_assist_satellite$/, '');
 
 /* Stock Echo (Silk): on the Echo's own screen, hide Home Assistant's header bar and sidebar on this
    dashboard, and switch Silk to full screen on the first tap (a browser only allows full screen
@@ -2509,8 +2512,18 @@ function esvValues(s, hass) {
     ['__TARGET_FN_Q__', tfn],
     ['__TARGET_FN__', tfn],
     ['__SONOS_JS__', sjs],
-    ['__VACA__', s.vaca || 'esv_none_' + s.slug],
-    ['__VA_SENSOR__', s.va_sensor || 'sensor.esv_none_' + s.slug],
+    ...(esvKiosk(s) ? [
+      // Kiosk Satellite (ESPHome) has its own names for what the VACA app provided.
+      ['assist_satellite.__VACA__', 'assist_satellite.' + s.kiosk + '_assist_satellite'],
+      ['binary_sensor.__VACA___connected', 'binary_sensor.' + s.kiosk + '_connectivity'],
+      ['button.__VACA___refresh', 'button.' + s.kiosk + '_reload_page'],
+      ['sensor.__VACA___light_level', 'sensor.' + s.kiosk + '_ambient_light'],
+      ['switch.__VACA___mute', 'switch.' + s.kiosk + '_vs_mute'],
+      ['sensor.__VACA___current_path', 'sensor.esv_none_' + s.slug],
+      ['number.__VACA___music_volume', 'number.esv_none_' + s.slug],
+    ] : []),
+    ['__VACA__', (esvKiosk(s) ? s.kiosk : s.vaca) || 'esv_none_' + s.slug],
+    ['__VA_SENSOR__', (!esvKiosk(s) && s.va_sensor) || 'sensor.esv_none_' + s.slug],
     ['__MA_PLAYER__', ma],
     ['__WEATHER_CITY__', esvEsc(s.weather_city || 'My Location')],
     ['__WEATHER__', s.weather],
@@ -2561,7 +2574,7 @@ class EchoShowViewStrategy extends HTMLElement {
     await esvLoadT();
     if (!T) return { views: [esvSetupView('The Echo Show View file did not load correctly. Reinstall it from the Marketplace.')] };
     const s = config || {};
-    if (!(s.vaca || esvBrowser(s)) || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
+    if (!(s.vaca || s.kiosk || esvBrowser(s)) || !s.slug || !s.installed) return { title: 'Echo Show View', views: [esvSetupView()] };
     if (esvBrowser(s)) esvStockChrome(esvDash());
     // The swipe card on screen. Home Assistant can keep a previous dashboard's page loaded but hidden,
     // so the first swipe card in the page is not always the one you're looking at.
@@ -2694,6 +2707,19 @@ class EchoShowViewSetup extends HTMLElement {
       });
   }
 
+  _kiosks() {
+    const h = this._hass;
+    return Object.values(h.entities || {})
+      .filter((e) => e.platform === 'esphome' && e.entity_id.startsWith('assist_satellite.'))
+      .filter((e) => { const d = (h.devices || {})[e.device_id] || {}; return /kiosk/i.test(String(d.manufacturer || '') + ' ' + String(d.model || '')) || !!h.states['button.' + esvKioskBase(e.entity_id) + '_reload_page']; })
+      .map((e) => {
+        const dev = (h.devices || {})[e.device_id] || {};
+        const name = dev.name_by_user || dev.name || e.entity_id;
+        const label = String(name).replace(/[_ ]*echo$/i, '').replace(/_/g, ' ').trim() || name;
+        return { kiosk: esvKioskBase(e.entity_id), sat: e.entity_id, label, name };
+      });
+  }
+
   _ids(domain) { return Object.keys(this._hass.states).filter((id) => id.startsWith(domain + '.')).sort(); }
   _fname(id) { const st = this._hass.states[id]; return (st && st.attributes.friendly_name) || id; }
 
@@ -2701,8 +2727,14 @@ class EchoShowViewSetup extends HTMLElement {
     const h = this._hass;
     const s = this._s;
     const echos = this._echos();
+    const kiosks = this._kiosks();
     const br = esvBrowser(s);
-    if (!br && !s.vaca && echos.length === 1) this._pick(echos[0]);
+    const ks = esvKiosk(s);
+    if (ks && !s.kiosk && kiosks.length === 1) this._pickKiosk(kiosks[0]);
+    if (!br && !ks && !s.vaca && echos.length === 1) this._pick(echos[0]);
+    const kind = br ? 'browser' : (ks ? 'kiosk' : 'vaca');
+    // The kind is fixed after the first save, except that a VACA Echo may move to Kiosk Satellite.
+    const kindLocked = s.installed && kind !== 'vaca';
     const missing = CARDS.filter(([el]) => !customElements.get(el));
     const pys = (h.services || {}).pyscript || {};
     const extras = !!(pys.echo_show_view_scan_wallpapers && pys.echo_show_view_fetch_recipe);
@@ -2745,9 +2777,13 @@ class EchoShowViewSetup extends HTMLElement {
   <div style="margin-top:8px" class="${extras ? 'ok' : 'warn'}">${extras ? '✓ Pyscript extras found (recipe reader, background folder, daily picture)' : '○ Pyscript extras not found. Recipes, background folders and the daily picture need them (see docs/EXTRAS.md). Everything else works without them.'}</div>
  </section>
  <section><h2>2. Which Echo</h2>
-  <label class="f">Kind of Echo</label><select data-k="device" ${s.installed ? 'disabled' : ''}>${opt([['vaca', 'Echo running LineageOS with the VACA app'], ['browser', 'Stock Echo Show (Amazon software, Silk browser)']], br ? 'browser' : 'vaca')}</select>
-  <div class="hint">${br ? 'For Echo Shows that keep Amazon\'s software (Echo Show 10, 11, 15, 21 and others). The dashboard runs in the Silk browser and Alexa stays the voice assistant. Home Assistant voice, View Assist and the VACA controls are not available. See docs/STOCK_ECHO.md.' : 'For Echo Shows converted to LineageOS with the View Assist Companion App.'}${s.installed ? ' (fixed after the first save)' : ''}</div>
-  ${br ? '' : `${echos.length ? '' : '<div class="bad">No VACA (View Assist Companion App) devices found. Add the Echo to Home Assistant first.</div>'}
+  <label class="f">Kind of Echo</label><select data-k="device" ${kindLocked ? 'disabled' : ''}>${opt((s.installed && kind === 'vaca' ? [['kiosk', 'LineageOS Echo with the Kiosk Satellite app (recommended)'], ['vaca', 'LineageOS Echo with the VACA app (legacy)']] : [['kiosk', 'LineageOS Echo with the Kiosk Satellite app (recommended)'], ['browser', 'Stock Echo Show (Amazon software, Silk browser)'], ['vaca', 'LineageOS Echo with the VACA app (legacy)']]), kind)}</select>
+  <div class="hint">${br ? 'For Echo Shows that keep Amazon\'s software (Echo Show 10, 11, 15, 21 and others). The dashboard runs in the Silk browser and Alexa stays the voice assistant. Home Assistant voice and the Echo app controls are not available. See docs/STOCK_ECHO.md.'
+    : ks ? 'For Echo Shows converted to LineageOS running the Kiosk Satellite app, added to Home Assistant through ESPHome. Home Assistant is the voice assistant; no View Assist needed. See docs/KIOSK_SATELLITE.md.'
+    : 'Legacy: Echo Shows running the View Assist Companion App (VACA) with View Assist. Kiosk Satellite is recommended instead; an installed VACA Echo can switch to it here and keep its settings.'}${kindLocked ? ' (fixed after the first save)' : ''}</div>
+  ${br ? '' : ks ? `${kiosks.length ? '' : '<div class="bad">No Kiosk Satellite devices found. Install the app on the Echo and add it in Settings → Devices & services (ESPHome) first.</div>'}
+  <label class="f">Echo Show</label><select data-k="kiosk">${opt(kiosks.map((e) => [e.kiosk, e.name + '  (' + e.sat + ')']), s.kiosk, 'Choose…')}</select>`
+  : `${echos.length ? '' : '<div class="bad">No VACA (View Assist Companion App) devices found. Add the Echo to Home Assistant first.</div>'}
   <label class="f">Echo Show</label><select data-k="vaca">${opt(echos.map((e) => [e.vaca, e.name]), s.vaca, 'Choose…')}</select>`}
   <div class="row"><div><label class="f">Name for this Echo</label><input type="text" data-k="label" value="${esvEsc(s.label || '')}">
    <div class="hint">Used in helper and automation names.</div></div>
@@ -2763,11 +2799,11 @@ class EchoShowViewSetup extends HTMLElement {
     <div class="hint">Leave empty and Home Assistant says <b>open Silk</b> to the Echo, which reopens the last page Silk showed. Or type the exact name of an Alexa routine that opens this address (with a skill such as MyPage):<br><b>${esvEsc(esvBaseUrl(h) + '/' + esvDash() + '/echo-show?esv_device=1')}</b></div></div>
    <div><label class="f">Bring it back after (minutes)</label><input type="text" data-k="reopen_minutes" value="${esvEsc(String(s.reopen_minutes || 3))}">
     <div class="hint">How long the Echo may show something else (an Alexa answer, a video) before the dashboard reopens. 0 = never.</div></div></div>`
-    : `<label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>`}
+    : ks ? '' : `<label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>`}
  </section>
  <section><h2>3. Music and weather</h2>
-  <label class="f">Music player for this Echo</label><select data-k="music_player">${opt(players(br ? ['music_assistant', 'alexa_media'] : ['music_assistant', 'vaca'], s.music_player), s.music_player, 'Choose…')}</select>
-  <div class="hint">${br ? 'The Echo itself in <b>Alexa Media Player</b>, or a <b>Music Assistant</b> player.' : 'Best: the Echo\'s own <b>Music Assistant</b> player (add the Echo as a player in Music Assistant first). The plain "Echo speaker (VACA)" player works, but voice "play …" and the music library need Music Assistant.'}</div>
+  <label class="f">Music player for this Echo</label><select data-k="music_player">${opt(players(br ? ['music_assistant', 'alexa_media'] : ks ? ['music_assistant'] : ['music_assistant', 'vaca'], s.music_player), s.music_player, 'Choose…')}</select>
+  <div class="hint">${br ? 'The Echo itself in <b>Alexa Media Player</b>, or a <b>Music Assistant</b> player.' : ks ? 'The Echo\'s own <b>Music Assistant</b> player (Kiosk Satellite can play Music Assistant audio), or another Music Assistant player in the room.' : 'Best: the Echo\'s own <b>Music Assistant</b> player (add the Echo as a player in Music Assistant first). The plain "Echo speaker (VACA)" player works, but voice "play …" and the music library need Music Assistant.'}</div>
   <label class="f">Music mode</label><select data-k="music_mode">${opt([['echo', 'Echo speaker (Music Assistant)'], ['sonos', 'Sonos remote']], s.music_mode)}</select>
   ${s.music_mode === 'sonos' ? `<label class="f">Sonos speaker in this room</label><select data-k="sonos_player">${opt(players(['sonos'], s.sonos_player), s.sonos_player, 'Choose…')}</select>
    <label class="f">Sonos speakers in the Echo's Speakers panel</label>${checks('sonos_speakers', this._ids('media_player').filter((id) => ((h.entities || {})[id] || {}).platform === 'sonos'), esvList(s.sonos_speakers))}
@@ -2815,7 +2851,7 @@ class EchoShowViewSetup extends HTMLElement {
   <label class="f">Android "Share → Home Assistant" goes to this Echo</label><select data-k="android_share">${opt([['true', 'Yes'], ['false', 'No']], String(s.android_share !== false))}</select>
   <div class="hint">Only for phones with the Home Assistant app, whose share button doesn't say which Echo. Set Yes on one Echo and No on the others. Everyone else can use the QR code or the phone steps in docs/PHONE_SHARING.md, no app needed.</div>
  </section>
- <section><button id="esv-save" ${echos.length || br ? '' : 'disabled'}>${s.installed ? 'Save changes' : 'Create everything'}</button>
+ <section><button id="esv-save" ${(ks ? kiosks.length : echos.length) || br ? '' : 'disabled'}>${s.installed ? 'Save changes' : 'Create everything'}</button>
   <pre id="esv-log" style="display:none"></pre></section>
 </div>`;
     this.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('change', () => this._read(el)));
@@ -2852,12 +2888,29 @@ class EchoShowViewSetup extends HTMLElement {
     if (!s.weather) s.weather = va.weather_entity || this._ids('weather')[0] || '';
   }
 
+  _pickKiosk(e) {
+    const h = this._hass;
+    const s = this._s;
+    s.kiosk = e.kiosk;
+    if (!s.installed) {
+      s.label = e.label;
+      s.slug = esvSlug(e.label) || esvSlug(e.kiosk);
+    }
+    if (!s.music_player) {
+      s.music_player = this._ids('media_player').find((id) => ((h.entities || {})[id] || {}).platform === 'music_assistant'
+        && esvSlug(this._fname(id)).includes(esvSlug(e.label))) || '';
+    }
+    if (!s.weather) s.weather = this._ids('weather')[0] || '';
+  }
+
   _read(el) {
     const k = el.dataset.k;
     const v = el.value;
     if (k === 'device') {
-      this._s.device = v === 'browser' ? 'browser' : 'vaca';
-      if (this._s.device === 'browser') { delete this._s.vaca; delete this._s.va_sensor; }
+      this._s.device = ['browser', 'kiosk'].includes(v) ? v : 'vaca';
+      if (this._s.device !== 'vaca') { this._s.legacy_vaca = this._s.vaca || this._s.legacy_vaca; delete this._s.vaca; delete this._s.va_sensor; }
+      else if (this._s.legacy_vaca && !this._s.vaca) { this._s.vaca = this._s.legacy_vaca; }
+      if (this._s.device !== 'kiosk') delete this._s.kiosk;
       this._render();
       return;
     }
@@ -2871,6 +2924,12 @@ class EchoShowViewSetup extends HTMLElement {
       return;
     }
     if (k === 'reopen_minutes') { this._s.reopen_minutes = Math.max(0, Math.min(120, parseInt(v, 10) || 0)); return; }
+    if (k === 'kiosk') {
+      const e = this._kiosks().find((x) => x.kiosk === v);
+      if (e) this._pickKiosk(e);
+      this._render();
+      return;
+    }
     if (k === 'vaca') {
       const e = this._echos().find((x) => x.vaca === v);
       if (e) { this._s.music_player = ''; this._pick(e); }
@@ -2925,6 +2984,7 @@ class EchoShowViewSetup extends HTMLElement {
     const s = this._s;
     const need = esvBrowser(s)
       ? [['label', 'name'], ['alexa_player', 'Alexa Media Player device'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']]
+      : esvKiosk(s) ? [['kiosk', 'Echo Show (Kiosk Satellite)'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']]
       : [['vaca', 'Echo Show'], ['va_sensor', 'View Assist display'], ['music_player', 'music player'], ['weather', 'weather'], ['slug', 'short id']];
     const miss = need.filter(([k]) => !s[k]).map(([, n]) => n);
     if (s.music_mode === 'sonos' && !s.sonos_player) miss.push('Sonos speaker');
@@ -3042,6 +3102,12 @@ async function esvInstall(hass, s, prev, log) {
       if (!a.triggers.length || s.screensaver === false) { drop.push(a.id); continue; }
     }
     if (base === 'echo_show_view_wallpapers' && !pys.echo_show_view_scan_wallpapers) { drop.push(a.id); continue; }
+    if (esvKiosk(s)) {
+      // Kiosk Satellite: no View Assist. Its own voice satellite stays; View Assist steps go.
+      if (ESV_VA_ONLY.includes(base)) { drop.push(a.id); continue; }
+      if (base === 'echo_show_view_refresh_after_drop') { want.push(esvKioskRefresh(s, P, label)); continue; }
+      esvStripVaca(a, s, true);
+    }
     if (esvBrowser(s)) {
       // No VACA app or View Assist on a stock Echo: drop what only they can do, and strip their steps from the rest.
       if (ESV_VACA_ONLY.includes(base)) { drop.push(a.id); continue; }
@@ -3085,6 +3151,20 @@ async function esvInstall(hass, s, prev, log) {
     if (d && d.icon !== icon) { await hass.callWS({ type: 'lovelace/dashboards/update', dashboard_id: d.id, icon }); log('Sidebar icon set to ' + icon); }
   } catch (e) { log('Could not set the sidebar icon: ' + ((e && e.message) || e), 'warn'); }
 
+  if (esvKiosk(s)) {
+    // Make this dashboard the Echo's start page in Kiosk Satellite, then reload it.
+    const sel = 'select.' + s.kiosk + '_default_dashboard';
+    const st = live().states[sel];
+    if (st && (st.attributes.options || []).includes(s.dash)) {
+      await live().callService('select', 'select_option', { entity_id: sel, option: s.dash }).catch(() => null);
+      log('Kiosk Satellite now starts on /' + s.dash, 'ok');
+    } else {
+      log('Set this dashboard (' + s.dash + ') as the start dashboard in Kiosk Satellite\'s settings on the Echo.', 'warn');
+    }
+    const rb = 'button.' + s.kiosk + '_reload_page';
+    if (live().states[rb]) await live().callService('button', 'press', { entity_id: rb }).catch(() => null);
+    return;
+  }
   if (esvBrowser(s)) {
     log('Stock Echo: open ' + esvBaseUrl(hass) + '/' + s.dash + '/echo-show?esv_device=1 once in Silk on the Echo' + (s.alexa_routine ? ', and make the Alexa routine "' + s.alexa_routine + '" open it' : '') + ' (see docs/STOCK_ECHO.md).', 'ok');
     return;
@@ -3107,13 +3187,18 @@ async function esvInstall(hass, s, prev, log) {
 const ESV_VACA_ONLY = ['echo_show_view_play_music_by_voice', 'echo_show_view_music_overlay_gestures', 'echo_show_view_voice_timers',
   'echo_show_view_refresh_after_drop', 'echo_show_view_sync_va_path', 'echo_show_view_sync_va_background', 'echo_show_view_share_code'];
 
-function esvStripVaca(a, s) {
+const ESV_VA_ONLY = ['echo_show_view_sync_va_path', 'echo_show_view_sync_va_background'];
+
+/* Removes View Assist steps (and, on a stock Echo, voice-satellite steps) from an automation.
+   keepSat: Kiosk Satellite has its own voice satellite, so its announce steps stay. */
+function esvStripVaca(a, s, keepSat) {
   const strip = (list) => list.flatMap((step) => {
     if (!step || typeof step !== 'object') return [step];
     const act = String(step.action || '');
+    if (keepSat && act.startsWith('view_assist.')) return [];
     // Say it through Alexa instead of playing the VACA chime.
-    if (act === 'assist_satellite.announce') return [{ action: 'notify.alexa_media', data: { message: "{{ (nm | default('Your timer')) ~ ' is done.' }}", target: [s.alexa_player], data: { type: 'announce' } } }];
-    if (act.startsWith('view_assist.') || act.startsWith('assist_satellite.')) return [];
+    if (!keepSat && act === 'assist_satellite.announce') return [{ action: 'notify.alexa_media', data: { message: "{{ (nm | default('Your timer')) ~ ' is done.' }}", target: [s.alexa_player], data: { type: 'announce' } } }];
+    if (!keepSat && (act.startsWith('view_assist.') || act.startsWith('assist_satellite.'))) return [];
     if (Array.isArray(step.choose)) step.choose.forEach((c) => { if (c && Array.isArray(c.sequence)) c.sequence = strip(c.sequence); });
     for (const k of ['default', 'then', 'else', 'sequence', 'parallel']) if (Array.isArray(step[k])) step[k] = strip(step[k]);
     if (step.repeat && Array.isArray(step.repeat.sequence)) step.repeat.sequence = strip(step.repeat.sequence);
@@ -3121,6 +3206,44 @@ function esvStripVaca(a, s) {
   });
   a.actions = strip(a.actions || []);
   return a;
+}
+
+/* Kiosk Satellite: every 15 minutes, when the Echo reconnects, and after Home Assistant starts, check that
+   the dashboard answers (viewport helper set to "?"). Only if it doesn't, press the app's Reload page button
+   and check again, up to 3 times. */
+function esvKioskRefresh(s, P, label) {
+  const conn = 'binary_sensor.' + s.kiosk + '_connectivity';
+  const reload = 'button.' + s.kiosk + '_reload_page';
+  const vp = 'input_text.' + P + 'viewport';
+  return {
+    id: P + 'refresh_after_drop',
+    alias: 'Echo Show View (' + label + ') - Refresh after drop, restart, or if the dashboard stops answering',
+    description: 'Kiosk Satellite: every 15 minutes, whenever the Echo reconnects to Home Assistant (including after a reboot), and after Home Assistant restarts, checks that the Echo Show View dashboard answers. Only if it does not, presses the Reload page button, then checks again, up to 3 times.',
+    mode: 'single',
+    triggers: [
+      { trigger: 'state', entity_id: conn, from: ['off', 'unavailable', 'unknown'], to: 'on', id: 'reconnect' },
+      { trigger: 'homeassistant', event: 'start', id: 'start' },
+      { trigger: 'time_pattern', minutes: '/15', id: 'check' },
+    ],
+    conditions: [],
+    actions: [
+      { delay: "{{ '00:01:00' if trigger.id == 'start' else ('00:00:00' if trigger.id == 'check' else '00:00:30') }}" },
+      { wait_template: "{{ is_state('" + conn + "', 'on') }}", timeout: '00:05:00', continue_on_timeout: false },
+      { repeat: {
+        sequence: [
+          { action: 'input_text.set_value', target: { entity_id: vp }, data: { value: '?' } },
+          { wait_template: "{{ not is_state('" + vp + "', '?') }}", timeout: '00:00:15' },
+          { if: [{ condition: 'template', value_template: "{{ is_state('" + vp + "', '?') }}" }],
+            then: [
+              { action: 'logbook.log', data: { name: label + ' Echo', message: "dashboard didn't answer ({{ trigger.id | default('manual') }} check, try {{ repeat.index }}), reloading the page", entity_id: reload } },
+              { action: 'button.press', target: { entity_id: reload } },
+              { delay: '00:00:40' },
+            ] },
+        ],
+        until: [{ condition: 'template', value_template: "{{ not is_state('" + vp + "', '?') or repeat.index >= 4 }}" }],
+      } },
+    ],
+  };
 }
 
 /* Brings the dashboard back on a stock Echo: every minute Home Assistant asks the dashboard to answer

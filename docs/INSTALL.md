@@ -1,6 +1,6 @@
 # Installing Echo Show View
 
-Install it from the Marketplace, open a blank dashboard, and answer the setup questions. The setup creates everything else for you: helpers, automations and the View Assist settings. Plan on about 10 minutes per Echo.
+Install it from the Marketplace, open a blank dashboard, and answer the setup questions. The setup creates everything else for you: helpers and automations. Plan on about 10 minutes per Echo.
 
 - [Part 1 – Before you start](#part-1--before-you-start)
 - [Part 2 – Add Echo Show View from the Marketplace](#part-2--add-echo-show-view-from-the-marketplace)
@@ -20,11 +20,10 @@ You need Home Assistant **2026.11 or newer**. Community add-ons come from the **
 
 | # | What | Where |
 |---|---|---|
-| 1 | **View Assist** integration, with the Echo added as a display | Settings → Marketplace (integration) |
-| 2 | **View Assist Companion App**: the app on the Echo **and** its integration | APK on the Echo, plus Settings → Marketplace (integration) |
-| 3 | **Music Assistant**, with the Echo showing up as a player | App + integration |
-| 4 | A **weather** integration (Open-Meteo works well and needs no account) | Settings → Devices & services |
-| 5 | Dashboard cards: **button-card**, **layout-card**, **swipe-card**, **card-mod** | Settings → Marketplace (Dashboard) |
+| 1 | The **Echo app**: **Kiosk Satellite** on a LineageOS Echo (recommended, see [KIOSK_SATELLITE.md](KIOSK_SATELLITE.md)). Stock Echo Shows use Silk instead ([STOCK_ECHO.md](STOCK_ECHO.md)). The View Assist Companion App (VACA) with View Assist still works but is legacy. | On the Echo, then Settings → Devices & services |
+| 2 | **Music Assistant**, with the Echo showing up as a player | App + integration |
+| 3 | A **weather** integration (Open-Meteo works well and needs no account) | Settings → Devices & services |
+| 4 | Dashboard cards: **button-card**, **layout-card**, **swipe-card**, **card-mod** | Settings → Marketplace (Dashboard) |
 
 The setup screen checks the four cards for you and tells you if one is missing.
 
@@ -67,7 +66,7 @@ The **Echo Show View setup** screen appears.
 | Section | What to pick |
 |---|---|
 | **1. Required cards** | Nothing to pick. Each card shows ✓ or ✗. Install any ✗ from the Marketplace and reload. It also says whether the optional [Extras](EXTRAS.md) are installed. |
-| **2. Which Echo** | Your Echo, as it appears in VACA. The name and short id fill in on their own. The short id goes into every helper and automation name (`…echo_show_view_kitchen_…`) and can't change after the first save. The View Assist display fills in too. |
+| **2. Which Echo** | **Kind of Echo** (Kiosk Satellite, Stock Echo Show or legacy VACA), then your Echo. The name and short id fill in on their own. The short id goes into every helper and automation name (`…echo_show_view_kitchen_…`) and can't change after the first save. |
 | **3. Music and weather** | The Echo's Music Assistant player, the music mode, and your weather entity. |
 | **4. Cameras and calendars** | Tick the cameras you want to choose from on the camera page, and the calendars for the calendar face. |
 | **5. Clock and screensaver** | Clock font and weight, 12- or 24-hour, the little characters, and the screensaver. You can also list lights, buttons or motion sensors that wake the screensaver. |
@@ -77,8 +76,8 @@ Select **Create everything**. The box at the bottom lists each step as it runs:
 
 - the helpers for this Echo (timers, clock font, cameras, background and so on)
 - a now-playing sensor
-- this Echo's automations: voice timers, play music by voice, recipes, screen sync, and refresh after a Wi-Fi drop
-- View Assist is pointed at the new dashboard, and the Echo refreshes
+- this Echo's automations: voice timers, play music by voice, recipes, and refresh after a Wi-Fi drop
+- Kiosk Satellite: this dashboard becomes the Echo's start dashboard and the page reloads (legacy VACA: View Assist is pointed at the dashboard)
 
 When it says **All done**, the dashboard opens.
 
