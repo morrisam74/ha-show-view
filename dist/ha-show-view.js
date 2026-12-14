@@ -10,7 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '1.2.1';
-const ESV_BUILD = '1.2.1+e7d3697.1797281965';
+const ESV_BUILD = '1.2.1+d531abe.1797282133';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2519,7 +2519,8 @@ function esvValues(s, hass) {
       ['button.__VACA___refresh', 'button.' + s.kiosk + '_reload_page'],
       ['sensor.__VACA___light_level', 'sensor.' + s.kiosk + '_ambient_light'],
       ['switch.__VACA___mute', 'switch.' + s.kiosk + '_vs_mute'],
-      ['sensor.__VACA___current_path', 'sensor.esv_none_' + s.slug],
+      // The page Kiosk Satellite shows (a full address, so never equal to /<dash>/timer: the timer screen is always brought up).
+      ['sensor.__VACA___current_path', 'sensor.' + s.kiosk + '_current_page'],
       ['number.__VACA___music_volume', 'number.esv_none_' + s.slug],
     ] : []),
     ['__VACA__', (esvKiosk(s) ? s.kiosk : s.vaca) || 'esv_none_' + s.slug],

@@ -230,7 +230,8 @@ function esvValues(s, hass) {
       ['button.__VACA___refresh', 'button.' + s.kiosk + '_reload_page'],
       ['sensor.__VACA___light_level', 'sensor.' + s.kiosk + '_ambient_light'],
       ['switch.__VACA___mute', 'switch.' + s.kiosk + '_vs_mute'],
-      ['sensor.__VACA___current_path', 'sensor.esv_none_' + s.slug],
+      // The page Kiosk Satellite shows (a full address, so never equal to /<dash>/timer: the timer screen is always brought up).
+      ['sensor.__VACA___current_path', 'sensor.' + s.kiosk + '_current_page'],
       ['number.__VACA___music_volume', 'number.esv_none_' + s.slug],
     ] : []),
     ['__VACA__', (esvKiosk(s) ? s.kiosk : s.vaca) || 'esv_none_' + s.slug],
