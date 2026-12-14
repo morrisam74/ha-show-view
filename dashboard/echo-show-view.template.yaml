@@ -311,7 +311,7 @@ views:
             card:
               type: picture-entity
               entity: '[[[ const v = (states[''input_text.echo_show_view_cameras''] || {}).state; const L = (v && v !== ''unknown'' && v !== ''unavailable'') ? v.split('','').map(x => x.trim()) : [''__CAMERA__'']; const n = Math.min(4, Math.max(1, parseInt((states[''input_select.echo_show_view_camera_layout''] || {}).state) || 1)); const R = {1: [[0, 0, 1, 1]], 2: [[0, 0, .5, 1], [.5, 0, .5, 1]], 3: [[0, 0, .6, 1], [.6, 0, .4, .5], [.6, .5, .4, .5]], 4: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]}; const e = L[0] || ''''; const ok = 0 < n && /^camera\./.test(e) && !!states[e]; return ok ? e : ''camera.none''; ]]]'
-              camera_view: live
+              camera_view: '[[[ return window.__esvCamLive === "__DASH__" ? "live" : "auto"; ]]]'
               fit_mode: cover
               show_name: false
               show_state: false
@@ -330,7 +330,7 @@ views:
             card:
               type: picture-entity
               entity: '[[[ const v = (states[''input_text.echo_show_view_cameras''] || {}).state; const L = (v && v !== ''unknown'' && v !== ''unavailable'') ? v.split('','').map(x => x.trim()) : [''__CAMERA__'']; const n = Math.min(4, Math.max(1, parseInt((states[''input_select.echo_show_view_camera_layout''] || {}).state) || 1)); const R = {1: [[0, 0, 1, 1]], 2: [[0, 0, .5, 1], [.5, 0, .5, 1]], 3: [[0, 0, .6, 1], [.6, 0, .4, .5], [.6, .5, .4, .5]], 4: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]}; const e = L[1] || ''''; const ok = 1 < n && /^camera\./.test(e) && !!states[e]; return ok ? e : ''camera.none''; ]]]'
-              camera_view: live
+              camera_view: '[[[ return window.__esvCamLive === "__DASH__" ? "live" : "auto"; ]]]'
               fit_mode: cover
               show_name: false
               show_state: false
@@ -349,7 +349,7 @@ views:
             card:
               type: picture-entity
               entity: '[[[ const v = (states[''input_text.echo_show_view_cameras''] || {}).state; const L = (v && v !== ''unknown'' && v !== ''unavailable'') ? v.split('','').map(x => x.trim()) : [''__CAMERA__'']; const n = Math.min(4, Math.max(1, parseInt((states[''input_select.echo_show_view_camera_layout''] || {}).state) || 1)); const R = {1: [[0, 0, 1, 1]], 2: [[0, 0, .5, 1], [.5, 0, .5, 1]], 3: [[0, 0, .6, 1], [.6, 0, .4, .5], [.6, .5, .4, .5]], 4: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]}; const e = L[2] || ''''; const ok = 2 < n && /^camera\./.test(e) && !!states[e]; return ok ? e : ''camera.none''; ]]]'
-              camera_view: live
+              camera_view: '[[[ return window.__esvCamLive === "__DASH__" ? "live" : "auto"; ]]]'
               fit_mode: cover
               show_name: false
               show_state: false
@@ -368,7 +368,7 @@ views:
             card:
               type: picture-entity
               entity: '[[[ const v = (states[''input_text.echo_show_view_cameras''] || {}).state; const L = (v && v !== ''unknown'' && v !== ''unavailable'') ? v.split('','').map(x => x.trim()) : [''__CAMERA__'']; const n = Math.min(4, Math.max(1, parseInt((states[''input_select.echo_show_view_camera_layout''] || {}).state) || 1)); const R = {1: [[0, 0, 1, 1]], 2: [[0, 0, .5, 1], [.5, 0, .5, 1]], 3: [[0, 0, .6, 1], [.6, 0, .4, .5], [.6, .5, .4, .5]], 4: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]}; const e = L[3] || ''''; const ok = 3 < n && /^camera\./.test(e) && !!states[e]; return ok ? e : ''camera.none''; ]]]'
-              camera_view: live
+              camera_view: '[[[ return window.__esvCamLive === "__DASH__" ? "live" : "auto"; ]]]'
               fit_mode: cover
               show_name: false
               show_state: false
@@ -1300,6 +1300,19 @@ views:
             const hook = (tries) => { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s && !s.__echoMiniHook) { s.__echoMiniHook = 1; s.on('slideChange', apply); s.on('transitionEnd', apply); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 500); };
             hook(20); setInterval(() => { hook(0); apply(); }, 2000); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(); }, 400));
            } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoMiniHide:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
+        camlive: |-
+          [[[ if (window.__echoCamLiveHook !== "__DASH__") { window.__echoCamLiveHook = "__DASH__"; try {
+            /* Live camera video only while the Camera face is on screen; everywhere else the camera tiles show a still picture that Home Assistant refreshes every few seconds. Keeps slower browsers (stock Echo Silk) from decoding hidden streams. */
+            const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
+            const findAll = (r,s,acc=[],d=0)=>{if(!r||d>16)return acc; if(r.querySelectorAll){ r.querySelectorAll(s).forEach(e=>acc.push(e)); r.querySelectorAll('*').forEach(e=>{ if(e.shadowRoot) findAll(e.shadowRoot,s,acc,d+1); }); } return acc;};
+            const apply = (force) => { try { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (!s || location.pathname.split('/')[1] !== "__DASH__") return;
+                const on = location.pathname === '/__DASH__/echo-show' && !document.hidden && window.__saverOn !== "__DASH__" && (window.__echoLogical ? window.__echoLogical(s) : s.activeIndex) === 3;
+                const want = on ? "__DASH__" : ''; if (!force && (window.__esvCamLive || '') === want) return; window.__esvCamLive = want; const mode = on ? 'live' : 'auto';
+                const cards = findAll(sc.shadowRoot || sc, 'hui-picture-entity-card'); findAll(sc, 'hui-picture-entity-card', cards);
+                cards.forEach((c) => { try { const cfg = c._config; if (cfg && /^camera\./.test(cfg.entity || '') && cfg.camera_view !== mode) c.setConfig(Object.assign({}, cfg, { camera_view: mode })); } catch (e) {} }); } catch (e) {} };
+            const hook = (tries) => { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s && !s.__echoCamHook) { s.__echoCamHook = 1; s.on('slideChange', () => apply()); s.on('transitionEnd', () => apply()); apply(true); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 500); };
+            hook(20); setInterval(() => { hook(0); apply(); }, 2000); document.addEventListener('visibilitychange', () => apply()); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(true); }, 400));
+           } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoCamLive:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
         timerface: |-
           [[[ if (window.__echoTimerFace7 !== "__DASH__" && (window.__esvIsDev && window.__esvIsDev())) { window.__echoTimerFace7 = "__DASH__"; try {
             const find = (r,s,d=0)=>{if(!r||d>16)return null;const h=r.querySelector&&r.querySelector(s);if(h)return h;for(const e of (r.querySelectorAll?r.querySelectorAll('*'):[])){if(e.shadowRoot){const x=find(e.shadowRoot,s,d+1);if(x)return x;}}return null;};
