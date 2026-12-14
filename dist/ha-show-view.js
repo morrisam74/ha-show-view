@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.2.0';
-const ESV_BUILD = '1.2.0+5e8c4ff.1797280266';
+const ESV_VERSION = '1.2.1';
+const ESV_BUILD = '1.2.1+e7d3697.1797281965';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -3119,6 +3119,10 @@ async function esvInstall(hass, s, prev, log) {
     const ra = esvReopenAutomation(s, P, label);
     if (ra) want.push(ra); else drop.push(P + 'reopen_dashboard');
   }
+  // Voice commands: Home Assistant runs only one automation when several have the same sentence, so with
+  // two or more Echos a per-Echo automation could catch another Echo's request and drop it. Each sentence is
+  // registered once, in a shared automation that hands the request to the Echo it came from.
+  await esvSharedVoice(hass, s, want, drop, log);
   for (const a of want) {
     await hass.callApi('POST', 'config/automation/config/' + a.id, a);
     log('  ✓ ' + a.alias);
@@ -3181,6 +3185,82 @@ async function esvInstall(hass, s, prev, log) {
   } catch (e) {
     log('Could not set View Assist (' + ((e && (e.message || e.code)) || e) + '). Set it by hand: View Assist → this display → Configure → Dashboard options → home screen /' + s.dash + '/echo-show', 'warn');
   }
+}
+
+/* Shared voice automations (one per voice feature, covering every Echo with a voice satellite). */
+const ESV_VOICE = {
+  echo_show_view_play_music_by_voice: 'Play music by voice',
+  echo_show_view_music_overlay_gestures: 'Show the music player',
+  echo_show_view_voice_timers: 'Voice timers',
+  echo_show_view_show_shared_page: 'Recipes',
+  echo_show_view_share_code: 'Recipe share code',
+};
+const esvIsConv = (t) => (t && (t.trigger || t.platform)) === 'conversation';
+
+/* The Echos this Home Assistant has set up with a voice satellite (Kiosk Satellite or VACA), with their saved
+   settings; the Echo being saved now uses its new settings. */
+async function esvVoiceEchos(hass, s) {
+  const out = [];
+  let dashes = [];
+  try { dashes = await hass.callWS({ type: 'lovelace/dashboards/list' }); } catch (e) { /* none */ }
+  for (const d of dashes) {
+    if (d.url_path === s.dash) continue;
+    let st = null;
+    try { st = ((await hass.callWS({ type: 'lovelace/config', url_path: d.url_path })) || {}).strategy; } catch (e) { continue; }
+    if (!st || st.type !== 'custom:echo-show-view' || !st.installed || !st.slug || esvBrowser(st) || !(st.kiosk || st.vaca)) continue;
+    if (st.slug === s.slug) continue;
+    out.push(Object.assign({}, st, { dash: st.dash || d.url_path }));
+  }
+  if (!esvBrowser(s) && (s.kiosk || s.vaca)) out.push(s);
+  return out;
+}
+
+async function esvSharedVoice(hass, s, want, drop, log) {
+  const echos = await esvVoiceEchos(hass, s);
+  if (!echos.length) return;
+  const filled = echos.map((e) => {
+    const autos = esvFill(T.autos, e, hass);
+    const by = {};
+    for (const a of autos) { if (ESV_VOICE[a.id]) { if (esvKiosk(e)) esvStripVaca(a, e, true); by[a.id] = a; } }
+    return { e, by, sat: 'assist_satellite.' + (esvKiosk(e) ? e.kiosk + '_assist_satellite' : e.vaca) };
+  });
+  for (const base of Object.keys(ESV_VOICE)) {
+    const tpl = filled[0].by[base];
+    if (!tpl) continue;
+    const conv = (tpl.triggers || []).filter(esvIsConv);
+    if (!conv.length) continue;
+    want.push({
+      id: base.replace(/^echo_show_view_/, 'echo_show_view_shared_'),
+      alias: 'Echo Show View - Voice: ' + ESV_VOICE[base] + ' (all Echos)',
+      description: 'Voice commands for every Echo Show View Echo with a voice satellite (' + echos.map((x) => x.label || x.slug).join(', ') + '). Each sentence is listed once here and handed to the Echo it was spoken to. Rewritten whenever an Echo\'s setup page is saved.',
+      mode: 'queued',
+      max: 10,
+      triggers: conv,
+      conditions: [],
+      actions: [{ choose: filled.filter((f) => f.by[base]).map((f) => ({
+        conditions: [{ condition: 'template', value_template: "{{ trigger.device_id == device_id('" + f.sat + "') }}" }],
+        sequence: f.by[base].actions || [],
+      })) }],
+    });
+    // Each Echo's own automation keeps only its other triggers (recipes from phones, NFC tags), or goes.
+    for (const f of filled) {
+      const own = f.by[base];
+      if (!own) continue;
+      const id = base.replace(/^echo_show_view_/, esvPrefix(f.e.slug));
+      const rest = (own.triggers || []).filter((t) => !esvIsConv(t));
+      const mine = want.find((a) => a.id === id);
+      if (!rest.length) {
+        if (mine) want.splice(want.indexOf(mine), 1);
+        drop.push(id);
+      } else if (mine) {
+        mine.triggers = (mine.triggers || []).filter((t) => !esvIsConv(t));
+      } else if (f.e !== s) {
+        const other = Object.assign({}, own, { id, alias: String(own.alias).replace(/^Echo Show -/, 'Echo Show View (' + (f.e.label || f.e.slug) + ') -'), triggers: rest });
+        want.push(other);
+      }
+    }
+  }
+  log('  voice commands shared by ' + echos.length + ' Echo' + (echos.length === 1 ? '' : 's') + ': ' + echos.map((x) => x.label || x.slug).join(', '));
 }
 
 /* Stock Echo (browser mode) helpers. */
