@@ -26,7 +26,7 @@ Use plain English and give me a few steps at a time. Say what each step does, an
 Before anything else, find out which route I want:
 
 1. JAILBROKEN ECHO + COMPANION APP (the main route in the published docs)
-An older Echo Show that can run LineageOS (such as the Echo Show 8, 1st generation), running the Echo app that the current docs name. At the time of writing that is the View Assist Companion App (VACA) with View Assist. Home Assistant is the voice assistant.
+An older Echo Show that can run LineageOS (such as the Echo Show 8, 1st generation), running the Echo app that the current docs name. From v1.2.0 that is the Kiosk Satellite app (docs/KIOSK_SATELLITE.md), added to Home Assistant through ESPHome; the View Assist Companion App (VACA) with View Assist is a legacy option. Home Assistant is the voice assistant.
 
 2. STOCK ECHO SHOW IN SILK (docs/STOCK_ECHO.md)
 A newer Echo Show that can't be jailbroken (such as the Echo Show 10, 11, 15 or 21). The dashboard opens in Amazon's Silk browser, Alexa stays the voice assistant, and Home Assistant reopens the dashboard by saying "open Silk" or running an Alexa routine.
@@ -76,7 +76,7 @@ ROUTE 1: JAILBROKEN ECHO + COMPANION APP
 
 Follow docs/INSTALL.md:
 
-1. Check the prerequisites listed in Part 1 of the current INSTALL.md. Confirm the Echo answers a simple voice request before going on.
+1. Check the prerequisites listed in Part 1 of the current INSTALL.md, and set up Kiosk Satellite with docs/KIOSK_SATELLITE.md. Confirm the Echo answers a simple voice request before going on.
 2. Add `morrisam74/ha-show-view` in Settings → Marketplace → Add from link, with the type set to Dashboard. Download it and reload the browser.
 3. Create a new dashboard for this Echo. Its URL must contain a dash. Paste only this into its raw configuration:
    ```yaml
