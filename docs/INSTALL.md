@@ -107,6 +107,6 @@ Repeat Parts 3 and 4 for each Echo, with a new dashboard each time. Every Echo g
 
 ## Changing settings later
 
-Open the Echo's dashboard at **/your-dashboard/setup** (for example `/echo-kitchen/setup`), change anything, and select **Save changes**. Only what you changed is updated.
+Open the Echo's dashboard on a computer or phone, signed in as an administrator, and select the **gear (Setup)** tab at the top. You can also go straight to **/your-dashboard/setup** (for example `/echo-kitchen/setup`). Change anything and select **Save changes**. Only what you changed is updated.
 
 The clock font, weight, 12/24-hour, cameras and layout can also be changed on the Echo itself: hold the clock, or hold the camera page.

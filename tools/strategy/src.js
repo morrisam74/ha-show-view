@@ -378,7 +378,10 @@ class EchoShowViewStrategy extends HTMLElement {
     }
     const dash = esvFill(T.dash, s, hass);
     const views = dash.views || [];
-    views.push(Object.assign(esvSetupView(), { subview: true }));
+    // Administrators get a Setup tab (gear) so they can always find their way back; the Echos sign in as a
+    // non-admin user and hide the top bar, so for them it stays a hidden subview.
+    const admin = !!(hass && hass.user && hass.user.is_admin);
+    views.push(Object.assign(esvSetupView(), admin ? { icon: 'mdi:cog' } : { subview: true }));
     return { title: s.label ? 'Echo Show - ' + s.label : 'Echo Show View', views };
   }
 }
@@ -483,7 +486,7 @@ class EchoShowViewSetup extends HTMLElement {
 </style>
 <div class="esv">
  <h1>Echo Show View setup</h1>
- <div class="sub">${s.installed ? 'Change the settings for this Echo, then save. Open this page again any time at <b>/' + esvEsc(esvDash()) + '/setup</b>.' : 'Answer these questions and save. Everything else is created for you.'}</div>
+ <div class="sub">${s.installed ? 'Change the settings for this Echo, then save. Come back any time from the gear (Setup) tab at the top of this dashboard, or at <b>/' + esvEsc(esvDash()) + '/setup</b>.' : 'Answer these questions and save. Everything else is created for you.'}</div>
  ${this._cfg.message ? '<section class="bad">' + esvEsc(this._cfg.message) + '</section>' : ''}
  <section><h2>1. Required cards</h2>
   ${CARDS.map(([el, , name]) => '<div class="' + (customElements.get(el) ? 'ok">✓ ' : 'bad">✗ ') + esvEsc(name) + '</div>').join('')}
