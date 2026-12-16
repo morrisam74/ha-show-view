@@ -1310,8 +1310,14 @@ views:
                 const want = on ? "__DASH__" : ''; if (!force && (window.__esvCamLive || '') === want) return; window.__esvCamLive = want; const mode = on ? 'live' : 'auto';
                 const cards = findAll(sc.shadowRoot || sc, 'hui-picture-entity-card'); findAll(sc, 'hui-picture-entity-card', cards);
                 cards.forEach((c) => { try { const cfg = c._config; if (cfg && /^camera\./.test(cfg.entity || '') && cfg.camera_view !== mode) c.setConfig(Object.assign({}, cfg, { camera_view: mode })); } catch (e) {} }); } catch (e) {} };
+            /* Per-camera fit from setup: 'top' fills the tile but crops only from the bottom (4:3 doorbells keep their time stamp), 'contain' shows the whole picture with black bars. */
+            const FIT = __CAM_FIT__;
+            const fit = () => { try { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); if (!sc || location.pathname.split('/')[1] !== "__DASH__") return;
+                const cards = findAll(sc.shadowRoot || sc, 'hui-picture-entity-card'); findAll(sc, 'hui-picture-entity-card', cards);
+                cards.forEach((c) => { try { const e = (c._config || {}).entity || ''; if (!/^camera\./.test(e)) return; const m = FIT[e] || 'cover'; if (m === 'cover' && !c.__esvFit) return; c.__esvFit = 1;
+                  findAll(c.shadowRoot || c, 'img, video').forEach((v) => { v.style.setProperty('object-fit', m === 'contain' ? 'contain' : 'cover', 'important'); v.style.setProperty('object-position', m === 'top' ? 'center top' : 'center center', 'important'); v.style.setProperty('background', m === 'contain' ? '#000' : '', m === 'contain' ? 'important' : ''); }); } catch (e) {} }); } catch (e) {} };
             const hook = (tries) => { const sc = (window.__esvSC ? window.__esvSC() : find(document,'swipe-card')); const s = sc && sc.swiper; if (s && !s.__echoCamHook) { s.__echoCamHook = 1; s.on('slideChange', () => apply()); s.on('transitionEnd', () => apply()); apply(true); } else if (!s && tries > 0) setTimeout(() => hook(tries - 1), 500); };
-            hook(20); setInterval(() => { hook(0); apply(); }, 2000); document.addEventListener('visibilitychange', () => apply()); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(true); }, 400));
+            hook(20); setInterval(() => { hook(0); apply(); fit(); }, 2000); document.addEventListener('visibilitychange', () => apply()); window.addEventListener('location-changed', () => setTimeout(() => { hook(10); apply(true); }, 400));
            } catch (e) { (window.__esvFE = window.__esvFE || []).push('__echoCamLive:' + String((e && e.message) || e).slice(0, 60)); } } return ''; ]]]
         alarmsound: |-
           [[[ if (window.__echoAlarmHook !== "__DASH__" && "__LOCAL_ALARM__" === "true" && (window.__esvIsDev && window.__esvIsDev())) { window.__echoAlarmHook = "__DASH__"; try {

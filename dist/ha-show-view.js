@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.2.2';
-const ESV_BUILD = '1.2.2+1cd1f90.1797282701';
+const ESV_VERSION = '1.2.3';
+const ESV_BUILD = '1.2.3+edd7eaa.1797464540';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2552,6 +2552,7 @@ function esvValues(s, hass) {
     ['__SHARE_DEFAULT__', s.android_share === false ? 'false' : 'true'],
     ['__BUILD__', ESV_BUILD],
     ['__LOCAL_ALARM__', esvKiosk(s) ? 'true' : 'false'],
+    ['__CAM_FIT__', JSON.stringify(Object.fromEntries(Object.entries(s.camera_fit || {}).filter(([k, v]) => /^camera\./.test(k) && ['top', 'contain'].includes(v))))],
   ];
 }
 
@@ -2819,6 +2820,7 @@ class EchoShowViewSetup extends HTMLElement {
  <section><h2>4. Cameras and calendars</h2>
   <label class="f">Cameras you can pick on the camera page</label>${checks('cameras', this._ids('camera'), esvList(s.cameras))}
   <div class="hint">The first one ticked shows first.</div>
+  ${esvList(s.cameras).length ? '<label class="f">How each camera fills its tile</label>' + esvList(s.cameras).map((id) => '<div class="row" style="align-items:center;margin-top:6px"><div>' + esvEsc(this._fname(id)) + '</div><select data-fit="' + esvEsc(id) + '">' + opt([['cover', 'Fill (crops to fit)'], ['top', 'Fill, keep the top'], ['contain', 'Whole picture']], (s.camera_fit || {})[id] || 'cover') + '</select></div>').join('') + '<div class="hint">Fill crops the picture to the tile. Fill, keep the top crops only from the bottom, for a taller camera (such as a 4:3 doorbell) that stamps its time at the top. Whole picture shows everything, smaller, with black bars.</div>' : ''}
   <label class="f">Calendars</label>${checks('calendars', this._ids('calendar'), calIds)}
  </section>
  <section><h2>5. Clock and screensaver</h2>
@@ -2858,6 +2860,7 @@ class EchoShowViewSetup extends HTMLElement {
 </div>`;
     this.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('change', () => this._read(el)));
     this.querySelectorAll('[data-list]').forEach((el) => el.addEventListener('change', () => this._readList(el.dataset.list)));
+    this.querySelectorAll('[data-fit]').forEach((el) => el.addEventListener('change', () => { const f = Object.assign({}, this._s.camera_fit || {}); if (el.value === 'cover') delete f[el.dataset.fit]; else f[el.dataset.fit] = el.value; this._s.camera_fit = f; }));
     this.querySelector('#esv-save').addEventListener('click', () => this._save());
     const cp = this.querySelector('#esv-copy');
     if (cp) cp.addEventListener('click', () => { const i = this.querySelector('#esv-hook'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } cp.textContent = 'Copied'; });
@@ -2956,6 +2959,7 @@ class EchoShowViewSetup extends HTMLElement {
       const old = this._s.calendars || [];
       this._s.calendars = vals.map((e, i) => old.find((c) => c.entity === e) || { entity: e, color: CAL_COLORS[i % CAL_COLORS.length], icon: 'mdi:calendar' });
     } else this._s[name] = vals;
+    if (name === 'cameras') this._render();
   }
 
   async _checkFolder() {
