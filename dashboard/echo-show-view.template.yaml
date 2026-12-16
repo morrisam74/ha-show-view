@@ -1579,10 +1579,6 @@ views:
   path: echo-show
   title: Echo Show
   type: panel
-  visible:
-  - user: 04b0532f30094a76bdf9cd168a9226bb
-  - user: b51b7c4426334fd2a72ca8049aee2d78
-  - user: c26b03d127e3494db97e67b0bfb5f91a
   background: '#000000'
 - path: music
   title: Now Playing
@@ -1591,10 +1587,6 @@ views:
   kiosk_mode:
     hide_header: true
     hide_sidebar: true
-  visible:
-  - user: 04b0532f30094a76bdf9cd168a9226bb
-  - user: b51b7c4426334fd2a72ca8049aee2d78
-  - user: c26b03d127e3494db97e67b0bfb5f91a
   cards:
   - type: custom:layout-card
     layout_type: custom:grid-layout
@@ -1754,10 +1746,6 @@ views:
   kiosk_mode:
     hide_header: true
     hide_sidebar: true
-  visible:
-  - user: 04b0532f30094a76bdf9cd168a9226bb
-  - user: b51b7c4426334fd2a72ca8049aee2d78
-  - user: c26b03d127e3494db97e67b0bfb5f91a
   cards:
   - type: custom:layout-card
     layout_type: custom:grid-layout
@@ -1986,10 +1974,6 @@ views:
   kiosk_mode:
     hide_header: true
     hide_sidebar: true
-  visible:
-  - user: 04b0532f30094a76bdf9cd168a9226bb
-  - user: b51b7c4426334fd2a72ca8049aee2d78
-  - user: c26b03d127e3494db97e67b0bfb5f91a
   cards:
   - type: custom:layout-card
     layout_type: custom:grid-layout
