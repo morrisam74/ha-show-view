@@ -515,7 +515,13 @@ class EchoShowViewSetup extends HTMLElement {
    <div class="row"><div><label class="f">Alexa routine that opens the dashboard (optional)</label><input type="text" data-k="alexa_routine" value="${esvEsc(s.alexa_routine || '')}" placeholder="Leave empty to use &quot;open Silk&quot;">
     <div class="hint">Leave empty and Home Assistant says <b>open Silk</b> to the Echo, which reopens the last page Silk showed. Or type the exact name of an Alexa routine that opens this address (with a skill such as MyPage):<br><b>${esvEsc(esvBaseUrl(h) + '/' + esvDash() + '/echo-show?esv_device=1')}</b></div></div>
    <div><label class="f">Bring it back after (minutes)</label><input type="text" data-k="reopen_minutes" value="${esvEsc(String(s.reopen_minutes || 3))}">
-    <div class="hint">How long the Echo may show something else (an Alexa answer, a video) before the dashboard reopens. 0 = never.</div></div></div>`
+    <div class="hint">How long the Echo may show something else (an Alexa answer, a video) before the dashboard reopens. 0 = never.</div></div></div>
+   <label class="f">Room sensor (optional)</label><select data-k="presence_sensor">${opt(this._ids('binary_sensor').filter((id) => ['occupancy', 'motion', 'presence'].includes((h.states[id].attributes || {}).device_class)).map((id) => [id, this._fname(id) + '  (' + id + ')']), s.presence_sensor, 'None')}</select>
+   <div class="hint">When someone walks into the room, the Echo is told to open the dashboard, and again at the top of every hour while the room stays occupied. This brings it back from Amazon's photo screensaver. Skipped while a recipe is open, a timer is ringing, or the Echo or the music player is playing.</div>
+   <div class="row"><div><label class="f">Active from (weekdays)</label><input type="time" data-k="active_weekday" value="${esvEsc(s.active_weekday || '')}"></div>
+    <div><label class="f">Active from (weekends)</label><input type="time" data-k="active_weekend" value="${esvEsc(s.active_weekend || '')}"></div>
+    <div><label class="f">Active until</label><input type="time" data-k="active_until" value="${esvEsc(s.active_until || '')}"></div></div>
+   <div class="hint">Optional. Outside these hours Home Assistant leaves the Echo alone: it does not reopen the dashboard, for the room sensor or after the minutes above. Leave all three empty to run at any time. Example: 06:00, 07:00 and 22:00.</div>`
     : ks ? '' : `<label class="f">View Assist display</label><select data-k="va_sensor">${opt(this._ids('sensor').filter((id) => (h.states[id].attributes || {}).mic_device).map((id) => [id, this._fname(id)]), s.va_sensor, 'Choose…')}</select>`}
  </section>
  <section><h2>3. Music and weather</h2>
@@ -838,6 +844,8 @@ async function esvInstall(hass, s, prev, log) {
   if (esvBrowser(s)) {
     const ra = esvReopenAutomation(s, P, label);
     if (ra) want.push(ra); else drop.push(P + 'reopen_dashboard');
+    const pa = esvPresenceAutomation(s, P, label);
+    if (pa) want.push(pa); else drop.push(P + 'reopen_on_presence');
   }
   // Voice commands: Home Assistant runs only one automation when several have the same sentence, so with
   // two or more Echos a per-Echo automation could catch another Echo's request and drop it. Each sentence is
@@ -1064,7 +1072,7 @@ function esvReopenAutomation(s, P, label) {
     description: 'Stock Echo: when the dashboard has not answered for ' + mins + ' minutes (Alexa took over the screen), ' + (s.alexa_routine ? 'run the Alexa routine "' + s.alexa_routine + '"' : 'tell the Echo "open Silk"') + ' so the dashboard comes back.',
     mode: 'single',
     triggers: [{ trigger: 'time_pattern', minutes: '/1' }, { trigger: 'homeassistant', event: 'start' }],
-    conditions: [],
+    conditions: esvActiveHours(s),
     actions: [{
       if: [{ condition: 'template', value_template: "{{ is_state('" + vp + "', '?') and (now() - states." + vp + ".last_changed).total_seconds() > " + (mins * 60 - 20) + ' }}' }],
       then: [
@@ -1073,6 +1081,56 @@ function esvReopenAutomation(s, P, label) {
       ],
       else: [{ if: [{ condition: 'template', value_template: "{{ not is_state('" + vp + "', '?') }}" }], then: [{ action: 'input_text.set_value', target: { entity_id: vp }, data: { value: '?' } }] }],
     }],
+  };
+}
+
+/* Optional active hours for a stock Echo (weekday start, weekend start, end). Empty = any time. */
+function esvActiveHours(s) {
+  const t = (v) => (/^\d{1,2}:\d{2}$/.test(String(v || '').trim()) ? String(v).trim().padStart(5, '0') + ':00' : '');
+  const wd = t(s.active_weekday), we = t(s.active_weekend), end = t(s.active_until);
+  if (!wd && !we && !end) return [];
+  const part = (start, days) => Object.assign({ condition: 'time', weekday: days }, start ? { after: start } : {}, end ? { before: end } : {});
+  return [{ alias: 'Active hours', condition: 'or', conditions: [part(wd || we, ['mon', 'tue', 'wed', 'thu', 'fri']), part(we || wd, ['sat', 'sun'])] }];
+}
+function esvActiveText(s) {
+  const c = esvActiveHours(s)[0];
+  if (!c) return '';
+  const [a, b] = c.conditions;
+  const hm = (x) => (x ? x.slice(0, 5) : '');
+  return ' Active ' + (a.after ? 'from ' + hm(a.after) + ' on weekdays' : 'all morning on weekdays') + (b.after && b.after !== a.after ? ' and ' + hm(b.after) + ' on weekends' : '') + (a.before ? ', until ' + hm(a.before) : '') + '.';
+}
+
+/* Stock Echo: when someone walks into the room (an occupancy or motion sensor), and at the top of every
+   hour while it stays occupied, tell the Echo to open the dashboard, so it comes back from Amazon's
+   photo screensaver. Refreshes the Alexa Media connection first, since it can go stale and drop commands. */
+function esvPresenceAutomation(s, P, label) {
+  if (!s.presence_sensor || !s.alexa_player) return null;
+  const open = s.alexa_routine ? { media_content_type: 'routine', media_content_id: s.alexa_routine } : { media_content_type: 'custom', media_content_id: 'open silk' };
+  const music = s.music_mode === 'sonos' ? s.sonos_player : s.music_player;
+  const notPlaying = (id, alias) => ({ alias, condition: 'not', conditions: [{ condition: 'state', entity_id: id, state: 'playing' }] });
+  const conditions = esvActiveHours(s).concat([
+    { alias: 'Someone in the room', condition: 'state', entity_id: s.presence_sensor, state: 'on' },
+    { alias: 'No recipe on screen', condition: 'state', entity_id: 'input_boolean.' + P + 'recipe_open', state: 'off' },
+    { alias: 'No timer ringing', condition: 'state', entity_id: 'input_boolean.' + P + 'timer_ringing', state: 'off' },
+    notPlaying(s.alexa_player, 'The Echo is not playing something'),
+  ]);
+  if (music && music !== s.alexa_player) conditions.push(notPlaying(music, 'The music player is not playing'));
+  return {
+    id: P + 'reopen_on_presence',
+    alias: 'Echo Show View (' + label + ') - Reopen the dashboard when the room is occupied',
+    description: 'Stock Echo: when someone walks into the room, and at the top of every hour while it stays occupied, ' + (s.alexa_routine ? 'run the Alexa routine "' + s.alexa_routine + '"' : 'tell the Echo "open Silk"') + ' so the dashboard comes back from Amazon\'s screensaver. Skipped while a recipe is open, a timer is ringing, or something is playing.' + esvActiveText(s),
+    mode: 'single',
+    triggers: [
+      { trigger: 'state', entity_id: s.presence_sensor, from: 'off', to: 'on', id: 'enter' },
+      { trigger: 'time_pattern', minutes: '0', id: 'hourly' },
+    ],
+    conditions,
+    actions: [
+      { alias: 'Refresh the Alexa connection (it can go stale)', action: 'homeassistant.reload_config_entry', target: { entity_id: s.alexa_player }, continue_on_error: true },
+      { wait_template: "{{ states('" + s.alexa_player + "') not in ['unavailable', 'unknown'] }}", timeout: '00:01:00', continue_on_timeout: true },
+      { delay: '00:00:05' },
+      { action: 'media_player.play_media', target: { entity_id: s.alexa_player }, data: open },
+    ],
   };
 }
 

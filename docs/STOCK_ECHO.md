@@ -33,9 +33,17 @@ Newer Echo Shows (Echo Show 10, 11, 15, 21 and others) can't run LineageOS. They
 
 Home Assistant now checks every minute that the dashboard is still on screen. If Alexa has replaced it (an answer, a video, a timer) for longer than your chosen minutes, it says "open Silk" (or runs your routine) and the dashboard comes back. Set the minutes to 0 on the setup page to turn this off.
 
+### Room sensor and active hours (optional)
+
+Amazon's photo screensaver can still take over an Echo that nobody is using. Two more fields under the minutes help:
+
+- **Room sensor:** any occupancy or motion sensor in the room (a thermostat's room sensor, a motion sensor, a presence sensor). When someone walks in, and at the top of every hour while the room stays occupied, Home Assistant tells the Echo to open the dashboard. It skips this while a recipe is open, a timer is ringing, or the Echo or the music player is playing. This adds the automation *Echo Show View (name) - Reopen the dashboard when the room is occupied*.
+- **Active from (weekdays / weekends) and Active until:** Home Assistant only reopens the dashboard between these times, both for the room sensor and after the minutes above, so the Echo is left alone at night. For example 06:00, 07:00 and 22:00. Leave all three empty to run at any time.
+
 ## Troubleshooting
 
 - **The dashboard never comes back:** run the routine by voice. If that works, check the automation *Echo Show View (name) - Reopen the dashboard* is on, and that the routine name on the setup page matches the Alexa app exactly.
 - **The dashboard keeps coming back while I watch something:** raise the minutes on the setup page.
+- **The Echo says "Here's Silk" at night:** set **Active until** and the **Active from** times on the setup page.
 - **No QR button or screensaver:** the dashboard was opened without `?esv_device=1`. Open the address from step 3 once. To make a browser stop counting as the Echo, open the dashboard with `?esv_device=0`.
 - **Timer announcements are silent:** Alexa Media Player's announce needs the Echo's "Do Not Disturb" off.
