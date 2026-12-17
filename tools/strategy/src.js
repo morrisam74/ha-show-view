@@ -242,6 +242,9 @@ function esvValues(s, hass) {
     ['__CRIT3D_BASE__', ESV_BASE + 'critters3d/'],
     ['__CAMERA_CHOICES__', cams.join(',')],
     ['__CAMERA__', cams[0] || 'camera.none'],
+    // Touch style: Silk (stock Echo) shows its address bar on vertical drags, so lists use buttons and taps there;
+    // Kiosk Satellite and VACA Echos scroll and drag normally.
+    ['__TOUCH_DRAG__', esvBrowser(s) ? '0' : '1'],
     ['__DASH__', s.dash || esvDash()],
     ['__WEBHOOK_ID__', s.webhook_id || 'echo-show-view-unset'],
     ['__CALENDARS__', JSON.stringify((s.calendars || []).map((c, i) => [c.entity, c.color || CAL_COLORS[i % CAL_COLORS.length], c.icon || 'mdi:calendar']))],
