@@ -341,7 +341,7 @@ class EchoShowViewStrategy extends HTMLElement {
       if (!qb) {
         qb = document.createElement('div');
         qb.id = 'esv-qr-btn';
-        qb.style.cssText = 'position:fixed;right:2.4vw;bottom:3vh;z-index:2147481000;width:9vh;height:9vh;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.16);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 26px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);color:#fff;cursor:pointer';
+        qb.style.cssText = 'position:fixed;right:2.4vw;bottom:3vh;z-index:2147481000;width:9vh;height:9vh;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(18,18,24,.48);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.4);box-shadow:0 6px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25);color:#fff;cursor:pointer';
         qb.innerHTML = '<ha-icon icon="mdi:qrcode" style="--mdc-icon-size:4.6vh;display:flex"></ha-icon>';
         let xy = null;
         qb.addEventListener('pointerdown', (e) => { xy = [e.clientX, e.clientY]; e.stopPropagation(); }, true);
