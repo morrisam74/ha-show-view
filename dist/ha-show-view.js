@@ -10,7 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '1.2.7';
-const ESV_BUILD = '1.2.7+ccdfc54.1797879072';
+const ESV_BUILD = '1.2.7+29d2853.1797879483';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2671,8 +2671,10 @@ class EchoShowViewStrategy extends HTMLElement {
         if (v !== seen) { seen = v; window.__esvShowQR(); }
       } catch (e) { /* ignore */ } }, 700);
     }
-    const dash = esvFill(T.dash, s, hass);
-    esvHomeFace(dash, s);
+    const hb = ((hass && hass.states && hass.states['input_text.' + esvPrefix(s.slug) + 'home_buttons']) || {}).state;
+    const sh = (hb && hb !== 'unknown' && hb !== 'unavailable') ? Object.assign({}, s, { home_buttons: hb.trim() ? hb.split(',').map((x) => x.trim()).filter(Boolean) : [] }) : s;
+    const dash = esvFill(T.dash, sh, hass);
+    esvHomeFace(dash, sh);
     const views = dash.views || [];
     // Administrators get a Setup tab (gear) so they can always find their way back; the Echos sign in as a
     // non-admin user and hide the top bar, so for them it stays a hidden subview.
@@ -2699,6 +2701,7 @@ class EchoShowViewSetup extends HTMLElement {
       const r = await this._hass.callWS({ type: 'lovelace/config', url_path: esvDash() === 'lovelace' ? null : esvDash() });
       this._saved = (r && r.strategy) || {};
     } catch (e) { this._saved = {}; }
+    try { const hb = (this._hass.states['input_text.' + esvPrefix(this._saved.slug) + 'home_buttons'] || {}).state; if (this._saved.slug && hb && hb !== 'unknown' && hb !== 'unavailable') this._saved.home_buttons = hb.trim() ? hb.split(',').map((x) => x.trim()).filter(Boolean) : []; } catch (e) { /* ignore */ }
     this._s = Object.assign({ cameras: [], calendars: [], clock_font: 'System', clock_weight: 'Regular', clock_24h: false,
       characters: 'Auto (by month)', screensaver: true, music_mode: 'echo', daily_picture: true, bing_market: 'en-US',
       bg_source: '/config/www/echo-show-view/wallpapers' }, this._saved);
@@ -3090,6 +3093,7 @@ async function esvInstall(hass, s, prev, log) {
   if (changed('characters')) await sel('input_select.' + P + 'characters', s.characters || 'Auto (by month)');
   if (changed('clock_24h')) await live().callService('input_boolean', s.clock_24h ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'clock_24h' });
   if (changed('screensaver')) await live().callService('input_boolean', s.screensaver !== false ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'auto_screensaver' });
+  if (changed('home_buttons') || first) await live().callService('input_text', 'set_value', { entity_id: 'input_text.' + P + 'home_buttons', value: esvList(s.home_buttons).join(',').slice(0, 255) || ' ' });
   if (changed('bg_slideshow')) await live().callService('input_boolean', s.bg_slideshow ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'bg_slideshow' });
   if (changed('bg_slideshow_minutes')) await sel('input_select.' + P + 'bg_slideshow_minutes', String(s.bg_slideshow_minutes || '5'));
   if (changed('cameras')) {

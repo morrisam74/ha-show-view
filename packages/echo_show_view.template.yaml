@@ -6,6 +6,10 @@ input_text:
     name: Echo Show View cameras
     icon: mdi:cctv
     max: 255
+  echo_show_view_home_buttons:
+    name: Echo Show View home buttons
+    icon: mdi:gesture-tap-button
+    max: 255
   echo_show_view_background:
     name: Echo Show View background
     max: 100

@@ -1001,6 +1001,36 @@ views:
                 if (d === 'scene' || d === 'script') { h.callService(d, 'turn_on', {entity_id: id}); flash(); return; }
                 if (d === 'cover') { h.callService('cover', 'toggle', {entity_id: id}); flash(); return; }
                 h.callService('homeassistant', 'toggle', {entity_id: id}); flash(); } catch (e) {} };
+              H.edit = () => { try {
+                if (window.__echoMoved) return; window.__echoLast = Date.now(); const h = ha(); const esc2 = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                const DOM = ['light', 'switch', 'fan', 'scene', 'script', 'lock', 'cover', 'input_boolean'];
+                const area = (id) => { const e = (h.entities || {})[id] || {}; const dv = e.device_id && (h.devices || {})[e.device_id]; const a = e.area_id || (dv && dv.area_id); return (a && h.areas && h.areas[a] && h.areas[a].name) || 'Other'; };
+                const ents = Object.values(h.entities || {}).filter(e => DOM.includes(e.entity_id.split('.')[0]) && !e.entity_category && !e.hidden && h.states[e.entity_id]).map(e => e.entity_id);
+                const groups = {}; ents.forEach(id => { const a = area(id); (groups[a] = groups[a] || []).push(id); });
+                const names = Object.keys(groups).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b));
+                const max = window.__esvHomeMax || 4; let sel = (window.__esvHomeBtns || []).slice(); let tab = sel.length ? area(sel[0]) : names[0]; if (!groups[tab]) tab = names[0]; let msg = '';
+                const fn = id => ((h.states[id] || {}).attributes || {}).friendly_name || id;
+                const ov = document.createElement('div'); ov.id = 'esv-home-edit';
+                ov.style.cssText = 'position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Roboto,sans-serif;color:white';
+                const pill = (on, label, act, extra) => '<div data-act="' + act + '" style="flex:none;padding:1.4vh 2.6vh;border-radius:3vh;font-size:2.4vh;font-weight:600;cursor:pointer;white-space:nowrap;' + (on ? 'background:rgba(255,255,255,.92);color:#1c1c1e' : 'background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)') + (extra || '') + '">' + label + '</div>';
+                const draw = () => {
+                  const list = (groups[tab] || []).map(id => { const i = sel.indexOf(id); return '<div data-act="pick:' + esc2(id) + '" style="position:relative;padding:2vh 2.2vh;border-radius:2.6vh;cursor:pointer;min-height:9vh;display:flex;flex-direction:column;justify-content:center;' + (i >= 0 ? 'background:rgba(255,255,255,.9);color:#1c1c1e' : 'background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)') + '"><div style="font-size:2.4vh;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc2(fn(id)) + '</div><div style="font-size:1.9vh;opacity:.7">' + esc2(id.split('.')[0]) + '</div>' + (i >= 0 ? '<div style="position:absolute;top:1vh;right:1.2vh;width:3.6vh;height:3.6vh;border-radius:50%;background:#0a84ff;color:white;font-size:2.1vh;font-weight:700;display:flex;align-items:center;justify-content:center">' + (i + 1) + '</div>' : '') + '</div>'; }).join('');
+                  ov.innerHTML = '<div style="width:92vw;height:88vh;border-radius:4vh;background:rgba(30,30,34,.82);border:1px solid rgba(255,255,255,.2);box-shadow:0 2vh 6vh rgba(0,0,0,.5);display:flex;flex-direction:column;padding:3vh 3vw;box-sizing:border-box;gap:2vh">'
+                    + '<div style="display:flex;align-items:center;gap:1.4vw"><div style="font-size:3.6vh;font-weight:700">Home page buttons</div><div style="font-size:2.4vh;opacity:.7">' + sel.length + ' of ' + max + '</div><div style="margin-left:auto;display:flex;gap:1vw">' + pill(false, 'Cancel', 'cancel') + pill(true, 'Save', 'save') + '</div></div>'
+                    + (msg ? '<div style="font-size:2.2vh;color:#ffd60a">' + esc2(msg) + '</div>' : '<div style="font-size:2.2vh;opacity:.7">Tap to add or remove. The numbers show the order on the page.</div>')
+                    + '<div style="display:flex;gap:1vw;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:.4vh">' + names.map(a => pill(a === tab, esc2(a) + ' <span style="opacity:.6">' + groups[a].length + '</span>', 'tab:' + esc2(a))).join('') + '</div>'
+                    + '<div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vh;align-content:start">' + (list || '<div style="opacity:.7;font-size:2.4vh">Nothing here</div>') + '</div></div>';
+                };
+                const close = () => { ov.remove(); };
+                ov.addEventListener('click', (e) => { e.stopPropagation(); window.__echoLast = Date.now(); const el = e.target.closest('[data-act]'); if (!el) return; const act = el.dataset.act; msg = '';
+                  if (act === 'cancel') return close();
+                  if (act === 'save') { h.callService('input_text', 'set_value', {entity_id: 'input_text.echo_show_view_home_buttons', value: sel.join(',').slice(0, 255) || ' '}).then(() => { close(); setTimeout(() => location.reload(), 400); }).catch(() => { msg = 'Could not save'; draw(); }); return; }
+                  if (act.startsWith('tab:')) { tab = act.slice(4); draw(); return; }
+                  if (act.startsWith('pick:')) { const id = act.slice(5); const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length >= max) msg = 'The page holds ' + max + ' buttons. Remove one first.'; else if ((sel.join(',') + ',' + id).length > 255) msg = 'That is as many as fit.'; else sel.push(id); draw(); }
+                }, true);
+                ['pointerdown', 'pointerup', 'touchstart', 'touchend'].forEach(ev => ov.addEventListener(ev, e => e.stopPropagation(), true));
+                draw(); document.body.appendChild(ov);
+              } catch (e) {} };
             }
             const tile = 'position:relative;border-radius:4vh;overflow:hidden;background:rgba(255,255,255,.15);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease, background .25s ease;';
             const areaOf = (id) => { try { const e = (hass.entities || {})[id] || {}; const dv = e.device_id && (hass.devices || {})[e.device_id]; const a = e.area_id || (dv && dv.area_id); return a && hass.areas && hass.areas[a] ? hass.areas[a].name : ''; } catch (x) { return ''; } };
@@ -1018,7 +1048,7 @@ views:
               const room = areaOf(CL);
               parts.push('<div data-esvhome="1" style="' + tile + 'grid-column:span 3;grid-row:span 2;display:flex;flex-direction:column;padding:3vh 3.4vh">'
                 + '<div style="display:flex;align-items:center;gap:1.2vh;font-size:2.4vh;font-weight:600;opacity:.9"><span style="width:1.4vh;height:1.4vh;border-radius:50%;background:' + dot + '"></span>' + esc(modeTxt) + (act && act !== 'idle' && act !== 'off' ? ' · ' + esc(act.charAt(0).toUpperCase() + act.slice(1)) : '') + '</div>'
-                + '<div data-esvset style="flex:1;display:flex;align-items:center;justify-content:center;font-size:min(24vh, 10vw);font-weight:300;letter-spacing:-.6vh;line-height:1;white-space:nowrap;text-shadow:0 .4vh 2vh rgba(0,0,0,.25)">' + esc(big) + '</div>'
+                + '<div data-esvset style="flex:1;display:flex;align-items:center;justify-content:center;font-size:min(36vh, 15vw);font-weight:300;letter-spacing:-1vh;line-height:.9;white-space:nowrap;margin:-1vh 0 -1vh;text-shadow:0 .4vh 2vh rgba(0,0,0,.25)">' + esc(big) + '</div>'
                 + '<div style="display:flex;align-items:center;justify-content:space-between">' + arrow(-1)
                 + '<div style="text-align:center;min-width:0"><div style="font-size:3vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name(CL)) + '</div><div style="font-size:2.4vh;opacity:.8">' + esc(room ? room + ' · ' : '') + (a.current_temperature != null ? Math.round(a.current_temperature) + '°' : '') + '</div></div>'
                 + arrow(1) + '</div></div>');
@@ -1039,7 +1069,7 @@ views:
             }
             // buttons
             const ICON = {light: 'M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2M9 21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9z', switch: 'M17 7H7a5 5 0 0 0 0 10h10a5 5 0 0 0 0-10m0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6', input_boolean: 'M17 7H7a5 5 0 0 0 0 10h10a5 5 0 0 0 0-10m0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6', fan: 'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2m.5-9c4.5 0 4.61 3.57 2.25 4.75-.99.49-1.43 1.54-1.62 2.47.48.2.9.51 1.22.91 3.7-2 7.68-1.21 7.68 2.37 0 4.5-3.57 4.6-4.75 2.23-.5-.99-1.56-1.43-2.49-1.62-.2.48-.51.89-.91 1.23 1.99 3.69 1.2 7.66-2.38 7.66-4.5 0-4.6-3.57-2.24-4.75.98-.49 1.42-1.53 1.62-2.45-.49-.2-.92-.52-1.24-.92C5.96 15.85 2 15.07 2 11.5 2 7 5.56 6.89 6.74 9.26c.5.99 1.55 1.42 2.47 1.61.2-.48.51-.9.92-1.22C8.13 5.96 8.92 2 12.5 2', scene: 'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8m-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3', script: 'M8 5v14l11-7z', cover: 'M3 4h18v2H3zm0 4h18v2H3zm0 4h18v2H3zm2 4h14v4H5z', locked: 'M12 17a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3', unlocked: 'M18 8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h9V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3H7a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2zm-6 9a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2'};
-            const room = BTN.length && (cs ? 4 : (cm ? 10 : 11));
+            const room = cs ? 4 : (cm ? 10 : 11); window.__esvHomeBtns = BTN; window.__esvHomeMax = room;
             BTN.slice(0, room).forEach(id => {
               const st = states[id]; if (!st) return; const d = id.split('.')[0];
               const on = ['on', 'open', 'opening', 'unlocked', 'playing'].includes(st.state);
@@ -1051,7 +1081,8 @@ views:
                 + '<div>' + svg(ICON[ic] || ICON.switch, col) + '</div>'
                 + '<div style="min-width:0"><div style="font-size:2.6vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name(id)) + '</div><div data-sub style="font-size:2.2vh;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(ar ? ar + ' · ' + sub : sub) + '</div></div></div>');
             });
-            return '<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(4, 1fr);grid-template-rows:repeat(3, 1fr);gap:2.4vh;grid-auto-flow:row dense;font-family:-apple-system,\'SF Pro Display\',\'Helvetica Neue\',Roboto,sans-serif">' + parts.join('') + '</div>';
+            const pencil = '<div onpointerup="window.__esvHome.edit()" style="position:absolute;top:-4.6vh;right:0;width:5.4vh;height:5.4vh;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);z-index:2"><svg viewBox="0 0 24 24" style="width:3vh;height:3vh;fill:white"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></div>';
+            return pencil + '<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(4, 1fr);grid-template-rows:repeat(3, 1fr);gap:2.4vh;grid-auto-flow:row dense;font-family:-apple-system,\'SF Pro Display\',\'Helvetica Neue\',Roboto,sans-serif">' + parts.join('') + '</div>';
             ]]]
       card_mod:
         style: ':host { display:block; height:100vh; position:relative; z-index:1; } .swiper-pagination { bottom: 2.4vh !important; } .swiper-pagination-bullet { background: white !important; opacity: .45 !important; width: 9px; height: 9px; } .swiper-pagination-bullet-active { opacity: 1 !important; }'
