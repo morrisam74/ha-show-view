@@ -10,7 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '1.3.0';
-const ESV_BUILD = '1.3.0+7cf67e5.1797880270';
+const ESV_BUILD = '1.3.0+c512b5e.1797880888';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2675,6 +2675,11 @@ class EchoShowViewStrategy extends HTMLElement {
     const sh = (hb && hb !== 'unknown' && hb !== 'unavailable') ? Object.assign({}, s, { home_buttons: hb.trim() ? hb.split(',').map((x) => x.trim()).filter(Boolean) : [] }) : s;
     const dash = esvFill(T.dash, sh, hass);
     esvHomeFace(dash, sh);
+    // Start page: the page the Echo opens on and goes back to (home button, after the screensaver, when idle).
+    const hasHome = !!(sh.home_climate || sh.home_camera || esvList(sh.home_buttons).length);
+    let sf = parseInt(s.start_page == null ? 1 : s.start_page, 10); if (!(sf >= 0 && sf <= 6) || (sf === 6 && !hasHome)) sf = 1;
+    window.__esvStartFace = sf;
+    window.__esvStart = (sw) => { try { const t = window.__echoTimerSlide; const removed = !(t && t.isConnected); const L = window.__esvStartFace || 1; const i = (removed && L >= 2) ? L - 1 : L; return Math.max(0, Math.min(i, ((sw && sw.slides) ? sw.slides.length : 7) - 1)); } catch (e) { return 1; } };
     const views = dash.views || [];
     // Administrators get a Setup tab (gear) so they can always find their way back; the Echos sign in as a
     // non-admin user and hide the top bar, so for them it stays a hidden subview.
@@ -2851,6 +2856,8 @@ class EchoShowViewSetup extends HTMLElement {
    <div><label class="f">Weight</label><select data-k="clock_weight">${opt(['Thin', 'Regular', 'Bold'], s.clock_weight)}</select></div></div>
   <div class="row"><div><label class="f">Clock</label><select data-k="clock_24h">${opt([['false', '12-hour'], ['true', '24-hour']], String(!!s.clock_24h))}</select></div>
    <div><label class="f">Characters</label><select data-k="characters">${opt(T.charOptions, s.characters)}</select></div></div>
+  <label class="f">Start page</label><select data-k="start_page">${opt([['1', 'Clock'], ['0', 'Wallpapers'], ['2', 'Timers'], ['3', 'Cameras'], ['4', 'Now playing'], ['5', 'Weather and calendar'], ['6', 'Home (thermostat and buttons)']], String(s.start_page == null ? 1 : s.start_page))}</select>
+  <div class="hint">The page the Echo opens on and goes back to: the home button, waking from the screensaver, and after a while on another page.</div>
   <label class="f">Screensaver after 5 minutes</label><select data-k="screensaver">${opt([['true', 'On'], ['false', 'Off']], String(s.screensaver !== false))}</select>
   <label class="f">Lights that wake it (entity ids, comma separated)</label><input type="text" data-k="wake_lights" value="${esvEsc(esvList(s.wake_lights).join(', '))}">
   <label class="f">Buttons that wake it (event entities)</label><input type="text" data-k="wake_events" value="${esvEsc(esvList(s.wake_events).join(', '))}">
