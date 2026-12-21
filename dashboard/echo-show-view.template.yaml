@@ -1031,7 +1031,7 @@ views:
                 const keep = (e) => { const id = e.entity_id, d = id.split('.')[0], st = h.states[id]; if (!st || e.entity_category || e.hidden) return false;
                   if (AREAS.length && !AREAS.includes(areaId(id))) return false;
                   if (d === 'light') return !/segment|_main$|screen/i.test(id) && e.platform !== 'browser_mod' && !(e.platform === 'esphome' && /screen/i.test(id));
-                  if (d === 'switch') { if ((st.attributes || {}).device_class === 'outlet') return true; if (NOPLAT.includes(e.platform) || (e.platform === 'wled')) return false; return !JUNK.test(id) && !JUNK.test((st.attributes || {}).friendly_name || ''); }
+                  if (d === 'switch') { const pb = id.match(/^switch\.(.+)_power_switch$/); if (pb && h.states['light.' + pb[1]]) return false; if ((st.attributes || {}).device_class === 'outlet') return true; if (NOPLAT.includes(e.platform) || (e.platform === 'wled')) return false; return !JUNK.test(id) && !JUNK.test((st.attributes || {}).friendly_name || ''); }
                   return d === 'fan'; };
                 const ents = Object.values(h.entities || {}).filter(keep).map(e => e.entity_id);
                 const groups = {}; ents.forEach(id => { const a = area(id); (groups[a] = groups[a] || []).push(id); });
