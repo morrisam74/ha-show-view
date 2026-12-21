@@ -43,6 +43,17 @@ input_text:
     max: 100
     icon: mdi:cog-outline
 input_select:
+  echo_show_view_bg_slideshow_minutes:
+    name: Echo Show View wallpaper slideshow minutes
+    icon: mdi:timer-outline
+    options:
+      - "1"
+      - "5"
+      - "10"
+      - "15"
+      - "30"
+      - "60"
+    initial: "5"
   echo_show_view_clock_font:
     name: Echo Show View clock font
     icon: mdi:format-font
@@ -87,6 +98,9 @@ __CLOCK_FONT_OPTIONS__
       - 'Off'
 
 input_boolean:
+  echo_show_view_bg_slideshow:
+    name: Echo Show View wallpaper slideshow
+    icon: mdi:play-box-multiple
   echo_show_view_timer_ringing:
     name: Echo Show View timer ringing
     icon: mdi:bell-ring
@@ -791,6 +805,31 @@ automation:
         market: __BING_MARKET__
       continue_on_error: true
   mode: queued
+- id: echo_show_view_wallpaper_slideshow
+  alias: Echo Show - Wallpaper slideshow
+  description: While the slideshow is on, moves the background to the next picture in the wallpaper folder every few minutes (the minutes are chosen on the wallpaper page).
+  triggers:
+  - trigger: time_pattern
+    minutes: /1
+  conditions:
+  - condition: state
+    entity_id: input_boolean.echo_show_view_bg_slideshow
+    state: 'on'
+  - condition: template
+    value_template: >-
+      {{ (state_attr('sensor.echo_show_view_wallpapers', 'files') or []) | count > 1
+         and (now() - states.input_text.echo_show_view_background.last_changed).total_seconds()
+             >= (states('input_select.echo_show_view_bg_slideshow_minutes') | int(5)) * 60 - 20 }}
+  actions:
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.echo_show_view_background
+    data:
+      value: >-
+        {% set files = state_attr('sensor.echo_show_view_wallpapers', 'files') or [] %}
+        {% set cur = states('input_text.echo_show_view_background') %}
+        {{ files[(files.index(cur) + 1) % files | count] if cur in files else files[0] }}
+  mode: single
 - id: echo_show_view_share_code
   alias: Echo Show - Show recipe share code
   description: Shows a QR code on this Echo that guests scan to send it a recipe from their phone.

@@ -245,6 +245,9 @@ function esvValues(s, hass) {
     // Touch style: Silk (stock Echo) shows its address bar on vertical drags, so lists use buttons and taps there;
     // Kiosk Satellite and VACA Echos scroll and drag normally.
     ['__TOUCH_DRAG__', esvBrowser(s) ? '0' : '1'],
+    ['__HOME_CLIMATE__', s.home_climate || ''],
+    ['__HOME_CAMERA__', s.home_camera || ''],
+    ['__HOME_BUTTONS__', JSON.stringify(esvList(s.home_buttons).slice(0, 10))],
     ['__DASH__', s.dash || esvDash()],
     ['__WEBHOOK_ID__', s.webhook_id || 'echo-show-view-unset'],
     ['__CALENDARS__', JSON.stringify((s.calendars || []).map((c, i) => [c.entity, c.color || CAL_COLORS[i % CAL_COLORS.length], c.icon || 'mdi:calendar']))],
@@ -380,6 +383,7 @@ class EchoShowViewStrategy extends HTMLElement {
       } catch (e) { /* ignore */ } }, 700);
     }
     const dash = esvFill(T.dash, s, hass);
+    esvHomeFace(dash, s);
     const views = dash.views || [];
     // Administrators get a Setup tab (gear) so they can always find their way back; the Echos sign in as a
     // non-admin user and hide the top bar, so for them it stays a hidden subview.
@@ -545,6 +549,10 @@ class EchoShowViewSetup extends HTMLElement {
   <div class="hint">The first one ticked shows first.</div>
   ${esvList(s.cameras).length ? '<label class="f">How each camera fills its tile</label>' + esvList(s.cameras).map((id) => '<div class="row" style="align-items:center;margin-top:6px"><div>' + esvEsc(this._fname(id)) + '</div><select data-fit="' + esvEsc(id) + '">' + opt([['cover', 'Fill (crops to fit)'], ['top', 'Fill, keep the top'], ['contain', 'Whole picture']], (s.camera_fit || {})[id] || 'cover') + '</select></div>').join('') + '<div class="hint">Fill crops the picture to the tile. Fill, keep the top crops only from the bottom, for a taller camera (such as a 4:3 doorbell) that stamps its time at the top. Whole picture shows everything, smaller, with black bars.</div>' : ''}
   <label class="f">Calendars</label>${checks('calendars', this._ids('calendar'), calIds)}
+  <label class="f">Home page: thermostat</label><select data-k="home_climate">${opt(this._ids('climate').map((id) => [id, this._fname(id) + '  (' + id + ')']), s.home_climate, 'None')}</select>
+  <label class="f">Home page: camera</label><select data-k="home_camera">${opt(this._ids('camera').map((id) => [id, this._fname(id) + '  (' + id + ')']), s.home_camera, 'None')}</select>
+  <label class="f">Home page: buttons</label>${checks('home_buttons', ['light', 'switch', 'fan', 'scene', 'script', 'lock', 'cover', 'input_boolean'].flatMap((d) => this._ids(d)), esvList(s.home_buttons))}
+  <div class="hint">A page after the weather with a thermostat, a small clock, a camera and buttons. Four buttons fit beside a thermostat, more without one. Locks lock with a tap and unlock with a 1-second hold. Leave everything empty for no Home page.</div>
  </section>
  <section><h2>5. Clock and screensaver</h2>
   <div class="row"><div><label class="f">Clock font</label><select data-k="clock_font">${opt(fonts, s.clock_font)}</select></div>
@@ -564,6 +572,9 @@ class EchoShowViewSetup extends HTMLElement {
    To change pictures with the calendar, use <b>{month}</b> (December), <b>{month_lower}</b>, <b>{mon}</b> (Dec), <b>{month_num}</b> (12) or <b>{year}</b>, for example <b>/config/www/{month}</b> or <b>/media/photos/{year}/{month}</b>. Screen-sized copies are made for the Echo. Needs the Pyscript extras.</div>
   <div class="row"><div><label class="f">Daily picture (Bing) as "Auto"</label><select data-k="daily_picture">${opt([['true', 'On'], ['false', 'Off']], String(s.daily_picture !== false))}</select></div>
    <div><label class="f">Picture region</label><input type="text" data-k="bing_market" value="${esvEsc(s.bing_market || 'en-US')}"></div></div>
+  <div class="row"><div><label class="f">Wallpaper slideshow</label><select data-k="bg_slideshow">${opt([['false', 'Off'], ['true', 'On']], String(!!s.bg_slideshow))}</select></div>
+   <div><label class="f">Change every (minutes)</label><select data-k="bg_slideshow_minutes">${opt(['1', '5', '10', '15', '30', '60'], String(s.bg_slideshow_minutes || '5'))}</select></div></div>
+  <div class="hint">Steps through the pictures in the background folder. It can also be switched on or off, and its timing changed, at the top of the Echo's wallpaper page.</div>
  </section>
  <section><h2>7. Sharing recipes from a phone</h2>
   ${s.webhook_id ? `<label class="f">This Echo's share address (iPhone Shortcut)</label>
@@ -664,7 +675,7 @@ class EchoShowViewSetup extends HTMLElement {
       this._render();
       return;
     }
-    if (['clock_24h', 'screensaver', 'daily_picture', 'android_share'].includes(k)) this._s[k] = v === 'true';
+    if (['clock_24h', 'screensaver', 'daily_picture', 'android_share', 'bg_slideshow'].includes(k)) this._s[k] = v === 'true';
     else if (k === 'slug') { this._s.slug = esvSlug(v); this._s.slugTouched = true; }
     else if (k === 'label' && esvBrowser(this._s) && !this._s.installed && !this._s.slugTouched) { this._s.label = v; this._s.slug = esvSlug(v); const sl = this.querySelector('[data-k="slug"]'); if (sl) sl.value = this._s.slug; }
     else if (k === 'icon') {
@@ -790,6 +801,8 @@ async function esvInstall(hass, s, prev, log) {
   if (changed('characters')) await sel('input_select.' + P + 'characters', s.characters || 'Auto (by month)');
   if (changed('clock_24h')) await live().callService('input_boolean', s.clock_24h ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'clock_24h' });
   if (changed('screensaver')) await live().callService('input_boolean', s.screensaver !== false ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'auto_screensaver' });
+  if (changed('bg_slideshow')) await live().callService('input_boolean', s.bg_slideshow ? 'turn_on' : 'turn_off', { entity_id: 'input_boolean.' + P + 'bg_slideshow' });
+  if (changed('bg_slideshow_minutes')) await sel('input_select.' + P + 'bg_slideshow_minutes', String(s.bg_slideshow_minutes || '5'));
   if (changed('cameras')) {
     const cams = esvList(s.cameras);
     await live().callService('input_text', 'set_value', { entity_id: 'input_text.' + P + 'cameras', value: cams.slice(0, 1).join(',') || ' ' });
@@ -1135,6 +1148,26 @@ function esvPresenceAutomation(s, P, label) {
       { action: 'media_player.play_media', target: { entity_id: s.alexa_player }, data: open },
     ],
   };
+}
+
+/* The Home page (thermostat, buttons, camera): left out when nothing is chosen; otherwise it redraws when
+   any of its entities change. */
+function esvHomeFace(dash, s) {
+  const btns = esvList(s.home_buttons).slice(0, 10);
+  const on = !!(s.home_climate || s.home_camera || btns.length);
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o.cards)) {
+      const i = o.cards.findIndex((c) => c && c.custom_fields && c.custom_fields.home);
+      if (i >= 0) {
+        if (!on) o.cards.splice(i, 1);
+        else o.cards[i].triggers_update = [s.home_climate, s.home_camera, ...btns, 'sensor.time'].filter(Boolean);
+      }
+      o.cards.forEach(walk);
+    }
+    if (Array.isArray(o.views)) o.views.forEach(walk);
+  };
+  walk(dash);
 }
 
 function esvSuggested(schema) {
