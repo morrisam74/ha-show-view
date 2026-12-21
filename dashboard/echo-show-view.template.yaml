@@ -36,6 +36,25 @@ views:
         - border-radius: '0'
         - box-shadow: none
         - z-index: '0'
+        custom_fields:
+          f:
+          - position: absolute
+          - inset: '0'
+          - pointer-events: none
+      custom_fields:
+        f: |-
+          [[[
+          const sel = (hass.states['input_text.echo_show_view_background'] || {}).state; let url;
+          if (sel && !['AUTO', 'unknown', 'unavailable', ''].includes(sel)) url = '__WALL__' + encodeURIComponent(sel) + '.jpg';
+          else url = '__WALL__daily.jpg?v=' + ((hass.states['input_text.echo_show_view_daily_version'] || {}).state || '0');
+          const prev = window.__esvBgPrev; window.__esvBgPrev = url;
+          if (!prev || prev === url) return '';
+          // crossfade: the old picture sits on top and fades out once the new one has loaded
+          const n = window.__esvBgN = (window.__esvBgN || 0) + 1; const self = this;
+          const go = () => { const el = self.shadowRoot && self.shadowRoot.querySelector('#esvbgf' + n); if (el) { el.style.opacity = '0'; setTimeout(() => { if (el.isConnected) el.remove(); }, 1700); } };
+          const im = new Image(); im.onload = () => setTimeout(go, 60); im.onerror = () => setTimeout(go, 60); im.src = url; setTimeout(go, 4000);
+          return '<div id="esvbgf' + n + '" style="position:absolute;inset:0;background:#000 url(\'' + prev + '\') center/cover no-repeat;opacity:1;transition:opacity 1.5s ease"></div>';
+          ]]]
       view_layout:
         grid-area: a
     - type: custom:swipe-card
@@ -1057,7 +1076,7 @@ views:
             const n = new Date(); const hh = (n.getHours() % 12) + n.getMinutes() / 60, mm = n.getMinutes();
             const nums = [12,1,2,3,4,5,6,7,8,9,10,11].map((k, i) => { const ang = i * Math.PI / 6; return '<text x="' + (50 + 37 * Math.sin(ang)).toFixed(1) + '" y="' + (50 - 37 * Math.cos(ang) + 3.6).toFixed(1) + '" font-size="10" text-anchor="middle" fill="#1c1c1e" font-weight="500">' + k + '</text>'; }).join('');
             const ticks = Array.from({length: 60}, (_, i) => { const ang = i * Math.PI / 30, r1 = i % 5 ? 45 : 43.5; return '<line x1="' + (50 + r1 * Math.sin(ang)).toFixed(2) + '" y1="' + (50 - r1 * Math.cos(ang)).toFixed(2) + '" x2="' + (50 + 46.5 * Math.sin(ang)).toFixed(2) + '" y2="' + (50 - 46.5 * Math.cos(ang)).toFixed(2) + '" stroke="#8e8e93" stroke-width="' + (i % 5 ? .5 : 1) + '"/>'; }).join('');
-            parts.push('<div style="' + tile + 'display:flex;align-items:center;justify-content:center;padding:1.4vh"><svg viewBox="0 0 100 100" style="height:100%;max-width:100%"><defs><radialGradient id="esvhf" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e5e5ea"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#esvhf)"/>' + ticks + nums
+            parts.push('<div style="' + tile + 'display:flex;align-items:center;justify-content:center;padding:1.4vh">@@PENCIL@@<svg viewBox="0 0 100 100" style="height:100%;max-width:100%"><defs><radialGradient id="esvhf" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e5e5ea"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#esvhf)"/>' + ticks + nums
               + '<g transform="rotate(' + (hh * 30) + ' 50 50)"><line x1="50" y1="54" x2="50" y2="28" stroke="#1c1c1e" stroke-width="3.2" stroke-linecap="round"/></g>'
               + '<g transform="rotate(' + (mm * 6) + ' 50 50)"><line x1="50" y1="56" x2="50" y2="14" stroke="#1c1c1e" stroke-width="2.2" stroke-linecap="round"/></g>'
               + '<circle cx="50" cy="50" r="2.6" fill="#ff9f0a" stroke="#1c1c1e" stroke-width=".8"/></svg></div>');
@@ -1081,8 +1100,9 @@ views:
                 + '<div>' + svg(ICON[ic] || ICON.switch, col) + '</div>'
                 + '<div style="min-width:0"><div style="font-size:2.6vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name(id)) + '</div><div data-sub style="font-size:2.2vh;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(ar ? ar + ' · ' + sub : sub) + '</div></div></div>');
             });
-            const pencil = '<div onpointerup="window.__esvHome.edit()" style="position:absolute;top:-4.6vh;right:0;width:5.4vh;height:5.4vh;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(18,18,24,.48);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.4);box-shadow:0 6px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25);z-index:2"><svg viewBox="0 0 24 24" style="width:3vh;height:3vh;fill:white"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></div>';
-            return pencil + '<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(4, 1fr);grid-template-rows:repeat(3, 1fr);gap:2.4vh;grid-auto-flow:row dense;font-family:-apple-system,\'SF Pro Display\',\'Helvetica Neue\',Roboto,sans-serif">' + parts.join('') + '</div>';
+            const pencil = '<div onpointerup="window.__esvHome.edit()" style="position:absolute;top:1.2vh;right:1.2vh;width:5.4vh;height:5.4vh;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(18,18,24,.48);backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);border:1px solid rgba(255,255,255,.4);box-shadow:0 6px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25);z-index:2"><svg viewBox="0 0 24 24" style="width:3vh;height:3vh;fill:white"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></div>';
+            for (let i = 0; i < parts.length; i++) parts[i] = parts[i].replace('@@PENCIL@@', pencil);
+            return '<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(4, 1fr);grid-template-rows:repeat(3, 1fr);gap:2.4vh;grid-auto-flow:row dense;font-family:-apple-system,\'SF Pro Display\',\'Helvetica Neue\',Roboto,sans-serif">' + parts.join('') + '</div>';
             ]]]
       card_mod:
         style: ':host { display:block; height:100vh; position:relative; z-index:1; } .swiper-pagination { bottom: 2.4vh !important; } .swiper-pagination-bullet { background: white !important; opacity: .45 !important; width: 9px; height: 9px; } .swiper-pagination-bullet-active { opacity: 1 !important; }'
