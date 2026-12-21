@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.3.3';
-const ESV_BUILD = '1.3.3+c7c61a5.1797882880';
+const ESV_VERSION = '1.3.4';
+const ESV_BUILD = '1.3.4+39e9c51.1797891931';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2850,7 +2850,7 @@ class EchoShowViewSetup extends HTMLElement {
   <label class="f">Calendars</label>${checks('calendars', this._ids('calendar'), calIds)}
   <label class="f">Home page: thermostat</label><select data-k="home_climate">${opt(this._ids('climate').map((id) => [id, this._fname(id) + '  (' + id + ')']), s.home_climate, 'None')}</select>
   <label class="f">Home page: camera</label><select data-k="home_camera">${opt(this._ids('camera').map((id) => [id, this._fname(id) + '  (' + id + ')']), s.home_camera, 'None')}</select>
-  <label class="f">Home page: buttons</label>${checks('home_buttons', ['light', 'switch', 'fan', 'scene', 'script', 'lock', 'cover', 'input_boolean'].flatMap((d) => this._ids(d)), esvList(s.home_buttons))}
+  <label class="f">Home page: buttons</label>${checks('home_buttons', ['light', 'switch', 'fan', 'button', 'input_button', 'scene', 'script', 'lock', 'cover', 'input_boolean'].flatMap((d) => this._ids(d)), esvList(s.home_buttons))}
   <label class="f">Home page: rooms the Echo's ✏️ picker offers</label>${'<div class="esv-checks">' + Object.values(this._hass.areas || {}).sort((a, b) => a.name.localeCompare(b.name)).map((a) => '<label><input type="checkbox" data-list="home_areas" value="' + esvEsc(a.area_id) + '"' + (esvList(s.home_areas).includes(a.area_id) ? ' checked' : '') + '> ' + esvEsc(a.name) + '</label>').join('') + '</div>'}
   <div class="hint">Leave all unticked to offer every room. Tick only the rooms in this house so another home's devices stay off this Echo.</div>
   <div class="hint">A page after the weather with a thermostat, a small clock, a camera and buttons. Four buttons fit beside a thermostat, more without one. Locks lock with a tap and unlock with a 1-second hold. Leave everything empty for no Home page.</div>
