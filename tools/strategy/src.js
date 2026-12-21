@@ -248,6 +248,7 @@ function esvValues(s, hass) {
     ['__HOME_CLIMATE__', s.home_climate || ''],
     ['__HOME_CAMERA__', s.home_camera || ''],
     ['__HOME_BUTTONS__', JSON.stringify(esvList(s.home_buttons).slice(0, 10))],
+    ['__HOME_AREAS__', JSON.stringify(esvList(s.home_areas))],
     ['__DASH__', s.dash || esvDash()],
     ['__WEBHOOK_ID__', s.webhook_id || 'echo-show-view-unset'],
     ['__CALENDARS__', JSON.stringify((s.calendars || []).map((c, i) => [c.entity, c.color || CAL_COLORS[i % CAL_COLORS.length], c.icon || 'mdi:calendar']))],
@@ -561,6 +562,8 @@ class EchoShowViewSetup extends HTMLElement {
   <label class="f">Home page: thermostat</label><select data-k="home_climate">${opt(this._ids('climate').map((id) => [id, this._fname(id) + '  (' + id + ')']), s.home_climate, 'None')}</select>
   <label class="f">Home page: camera</label><select data-k="home_camera">${opt(this._ids('camera').map((id) => [id, this._fname(id) + '  (' + id + ')']), s.home_camera, 'None')}</select>
   <label class="f">Home page: buttons</label>${checks('home_buttons', ['light', 'switch', 'fan', 'scene', 'script', 'lock', 'cover', 'input_boolean'].flatMap((d) => this._ids(d)), esvList(s.home_buttons))}
+  <label class="f">Home page: rooms the Echo's ✏️ picker offers</label>${'<div class="esv-checks">' + Object.values(this._hass.areas || {}).sort((a, b) => a.name.localeCompare(b.name)).map((a) => '<label><input type="checkbox" data-list="home_areas" value="' + esvEsc(a.area_id) + '"' + (esvList(s.home_areas).includes(a.area_id) ? ' checked' : '') + '> ' + esvEsc(a.name) + '</label>').join('') + '</div>'}
+  <div class="hint">Leave all unticked to offer every room. Tick only the rooms in this house so another home's devices stay off this Echo.</div>
   <div class="hint">A page after the weather with a thermostat, a small clock, a camera and buttons. Four buttons fit beside a thermostat, more without one. Locks lock with a tap and unlock with a 1-second hold. Leave everything empty for no Home page.</div>
  </section>
  <section><h2>5. Clock and screensaver</h2>
