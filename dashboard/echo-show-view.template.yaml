@@ -1033,7 +1033,17 @@ views:
                   if (d === 'light') return !/segment|_main$|screen/i.test(id) && e.platform !== 'browser_mod' && !(e.platform === 'esphome' && /screen/i.test(id));
                   if (d === 'switch') { const pb = id.match(/^switch\.(.+)_power_switch$/); if (pb && h.states['light.' + pb[1]]) return false; if ((st.attributes || {}).device_class === 'outlet') return true; if (NOPLAT.includes(e.platform) || (e.platform === 'wled')) return false; return !JUNK.test(id) && !JUNK.test((st.attributes || {}).friendly_name || ''); }
                   return d === 'fan'; };
-                const ents = Object.values(h.entities || {}).filter(keep).map(e => e.entity_id);
+                // The same light or plug can reach Home Assistant through two integrations (for example Matter and a
+                // Govee bridge). Show it once: per room, when one model comes from more than one integration keep the
+                // best one, and never show two buttons with the same name in a room.
+                const PRI = ['matter', 'zha', 'zwave_js', 'hue', 'lutron_caseta', 'shelly', 'tplink', 'esphome', 'wled', 'tuya', 'homekit_controller', 'mqtt'];
+                const rank = (e) => { const i = PRI.indexOf(e.platform); return i < 0 ? PRI.length - 1 : i; };
+                const dev = (e) => (e.device_id && (h.devices || {})[e.device_id]) || {};
+                const kept = Object.values(h.entities || {}).filter(keep);
+                const best = {}; kept.forEach(e => { const m = dev(e).model; if (!m) return; const k = areaId(e.entity_id) + '|' + m; best[k] = Math.min(best[k] == null ? 99 : best[k], rank(e)); });
+                const seen = {}; const ents = kept.sort((a, b) => rank(a) - rank(b)).filter(e => { const m = dev(e).model; if (m && rank(e) > best[areaId(e.entity_id) + '|' + m]) return false;
+                  const nm = areaId(e.entity_id) + '|' + String(((h.states[e.entity_id] || {}).attributes || {}).friendly_name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); if (seen[nm]) return false; seen[nm] = 1; return true; })
+                  .sort((a, b) => String(((h.states[a.entity_id] || {}).attributes || {}).friendly_name || a.entity_id).localeCompare(String(((h.states[b.entity_id] || {}).attributes || {}).friendly_name || b.entity_id))).map(e => e.entity_id);
                 const groups = {}; ents.forEach(id => { const a = area(id); (groups[a] = groups[a] || []).push(id); });
                 const names = Object.keys(groups).sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b));
                 const max = window.__esvHomeMax || 4; let sel = (window.__esvHomeBtns || []).slice(); let tab = sel.length ? area(sel[0]) : names[0]; if (!groups[tab]) tab = names[0]; let msg = '';
