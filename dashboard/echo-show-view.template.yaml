@@ -1019,7 +1019,7 @@ views:
                     + '<div style="display:flex;align-items:center;gap:1.4vw"><div style="font-size:3.6vh;font-weight:700">Home page buttons</div><div style="font-size:2.4vh;opacity:.7">' + sel.length + ' of ' + max + '</div><div style="margin-left:auto;display:flex;gap:1vw">' + pill(false, 'Cancel', 'cancel') + pill(true, 'Save', 'save') + '</div></div>'
                     + (msg ? '<div style="font-size:2.2vh;color:#ffd60a">' + esc2(msg) + '</div>' : '<div style="font-size:2.2vh;opacity:.7">Tap to add or remove. The numbers show the order on the page.</div>')
                     + '<div style="display:flex;gap:1vw;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:.4vh">' + names.map(a => pill(a === tab, esc2(a) + ' <span style="opacity:.6">' + groups[a].length + '</span>', 'tab:' + esc2(a))).join('') + '</div>'
-                    + '<div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vh;align-content:start">' + (list || '<div style="opacity:.7;font-size:2.4vh">Nothing here</div>') + '</div></div>';
+                    + '<div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vh;align-content:start">' + (list || '<div style="opacity:.7;font-size:2.4vh">Nothing here</div>') + '</div></div>';
                 };
                 const close = () => { ov.remove(); };
                 ov.addEventListener('click', (e) => { e.stopPropagation(); window.__echoLast = Date.now(); const el = e.target.closest('[data-act]'); if (!el) return; const act = el.dataset.act; msg = '';
@@ -1032,7 +1032,7 @@ views:
                 draw(); document.body.appendChild(ov);
               } catch (e) {} };
             }
-            const tile = 'position:relative;border-radius:4vh;overflow:hidden;background:rgba(255,255,255,.15);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease, background .25s ease;';
+            const tile = 'position:relative;border-radius:4vh;overflow:hidden;background:rgba(22,22,30,.34);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease, background .25s ease;';
             const areaOf = (id) => { try { const e = (hass.entities || {})[id] || {}; const dv = e.device_id && (hass.devices || {})[e.device_id]; const a = e.area_id || (dv && dv.area_id); return a && hass.areas && hass.areas[a] ? hass.areas[a].name : ''; } catch (x) { return ''; } };
             const name = (id) => { const st = states[id]; return (st && st.attributes && st.attributes.friendly_name) || id; };
             const svg = (p, c) => '<svg viewBox="0 0 24 24" style="width:5.2vh;height:5.2vh;fill:' + c + '"><path d="' + p + '"/></svg>';
@@ -1048,7 +1048,7 @@ views:
               const room = areaOf(CL);
               parts.push('<div data-esvhome="1" style="' + tile + 'grid-column:span 3;grid-row:span 2;display:flex;flex-direction:column;padding:3vh 3.4vh">'
                 + '<div style="display:flex;align-items:center;gap:1.2vh;font-size:2.4vh;font-weight:600;opacity:.9"><span style="width:1.4vh;height:1.4vh;border-radius:50%;background:' + dot + '"></span>' + esc(modeTxt) + (act && act !== 'idle' && act !== 'off' ? ' · ' + esc(act.charAt(0).toUpperCase() + act.slice(1)) : '') + '</div>'
-                + '<div data-esvset style="flex:1;display:flex;align-items:center;justify-content:center;font-size:min(36vh, 15vw);font-weight:300;letter-spacing:-1vh;line-height:.9;white-space:nowrap;margin:-1vh 0 -1vh;text-shadow:0 .4vh 2vh rgba(0,0,0,.25)">' + esc(big) + '</div>'
+                + '<div data-esvset style="flex:1;display:flex;align-items:center;justify-content:center;font-size:min(38vh, 20vw);font-weight:300;letter-spacing:-1vh;line-height:.9;white-space:nowrap;margin:-1vh 0 -1vh;text-shadow:0 .4vh 2vh rgba(0,0,0,.25)">' + esc(big) + '</div>'
                 + '<div style="display:flex;align-items:center;justify-content:space-between">' + arrow(-1)
                 + '<div style="text-align:center;min-width:0"><div style="font-size:3vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name(CL)) + '</div><div style="font-size:2.4vh;opacity:.8">' + esc(room ? room + ' · ' : '') + (a.current_temperature != null ? Math.round(a.current_temperature) + '°' : '') + '</div></div>'
                 + arrow(1) + '</div></div>');
