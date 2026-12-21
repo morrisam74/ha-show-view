@@ -10,7 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '1.3.0';
-const ESV_BUILD = '1.3.0+58c6a12.1797880953';
+const ESV_BUILD = '1.3.0+64fe659.1797880992';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2680,7 +2680,7 @@ class EchoShowViewStrategy extends HTMLElement {
     let sf = parseInt(s.start_page == null ? 1 : s.start_page, 10); if (!(sf >= 0 && sf <= 6) || (sf === 6 && !hasHome)) sf = 1;
     window.__esvStartFace = sf;
     window.__esvFaces = 6 + (hasHome ? 1 : 0);
-    window.__esvStart = (sw) => { try { const removed = !!(sw && sw.slides && sw.slides.length < window.__esvFaces); const L = window.__esvStartFace || 1; const i = (removed && L >= 2) ? L - 1 : L; return Math.max(0, Math.min(i, ((sw && sw.slides) ? sw.slides.length : 7) - 1)); } catch (e) { return 1; } };
+    window.__esvStart = (sw) => { try { const removed = !!(sw && sw.slides && sw.slides.length < window.__esvFaces); const L = (window.__esvStartFace == null ? 1 : window.__esvStartFace); const i = (removed && L >= 2) ? L - 1 : L; return Math.max(0, Math.min(i, ((sw && sw.slides) ? sw.slides.length : 7) - 1)); } catch (e) { return 1; } };
     const views = dash.views || [];
     // Administrators get a Setup tab (gear) so they can always find their way back; the Echos sign in as a
     // non-admin user and hide the top bar, so for them it stays a hidden subview.
