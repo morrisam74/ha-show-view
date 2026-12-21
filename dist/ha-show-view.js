@@ -10,7 +10,7 @@
  * not dist/ha-show-view.js.
  */
 const ESV_VERSION = '1.3.0';
-const ESV_BUILD = '1.3.0+64fe659.1797880992';
+const ESV_BUILD = '1.3.0+3b6d610.1797881155';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
