@@ -1018,7 +1018,7 @@ views:
               const room = areaOf(CL);
               parts.push('<div data-esvhome="1" style="' + tile + 'grid-column:span 3;grid-row:span 2;display:flex;flex-direction:column;padding:3vh 3.4vh">'
                 + '<div style="display:flex;align-items:center;gap:1.2vh;font-size:2.4vh;font-weight:600;opacity:.9"><span style="width:1.4vh;height:1.4vh;border-radius:50%;background:' + dot + '"></span>' + esc(modeTxt) + (act && act !== 'idle' && act !== 'off' ? ' · ' + esc(act.charAt(0).toUpperCase() + act.slice(1)) : '') + '</div>'
-                + '<div data-esvset style="flex:1;display:flex;align-items:center;justify-content:center;font-size:24vh;font-weight:300;letter-spacing:-.6vh;line-height:1;text-shadow:0 .4vh 2vh rgba(0,0,0,.25)">' + esc(big) + '</div>'
+                + '<div data-esvset style="flex:1;display:flex;align-items:center;justify-content:center;font-size:min(24vh, 10vw);font-weight:300;letter-spacing:-.6vh;line-height:1;white-space:nowrap;text-shadow:0 .4vh 2vh rgba(0,0,0,.25)">' + esc(big) + '</div>'
                 + '<div style="display:flex;align-items:center;justify-content:space-between">' + arrow(-1)
                 + '<div style="text-align:center;min-width:0"><div style="font-size:3vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name(CL)) + '</div><div style="font-size:2.4vh;opacity:.8">' + esc(room ? room + ' · ' : '') + (a.current_temperature != null ? Math.round(a.current_temperature) + '°' : '') + '</div></div>'
                 + arrow(1) + '</div></div>');
