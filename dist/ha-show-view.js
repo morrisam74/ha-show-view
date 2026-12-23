@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.4.1';
-const ESV_BUILD = '1.4.1+fa0787c.1798066390';
+const ESV_VERSION = '1.4.2';
+const ESV_BUILD = '1.4.2+de1a40a.1798066837';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2528,6 +2528,7 @@ function esvValues(s, hass) {
     ['__MA_PLAYER__', ma],
     ['__WEATHER_CITY__', esvEsc(s.weather_city || 'My Location')],
     ['__WEATHER__', s.weather],
+    ['__TEMP_SENSOR__', /^sensor\.[a-z0-9_]+$/.test(s.temp_sensor || '') ? s.temp_sensor : 'sensor.none'],
     ['__WEATHER_BACKUP__', (s.weather_backup && s.weather_backup !== s.weather) ? s.weather_backup : 'weather.none'],
     ['__CRIT3D_BASE__', ESV_BASE + 'critters3d/'],
     ['__CAMERA_CHOICES__', cams.join(',')],
@@ -2844,6 +2845,8 @@ class EchoShowViewSetup extends HTMLElement {
    <div class="hint">A Music Assistant group that includes this Echo. Leave it on None if you don't have one.</div>`}
   <div class="row"><div><label class="f">Weather</label><select data-k="weather">${opt(ents('weather'), s.weather, 'Choose…')}</select></div><div><label class="f">Backup weather (optional)</label><select data-k="weather_backup">${opt([['', 'None']].concat(ents('weather').filter((e) => e[0] !== s.weather)), s.weather_backup || '', null)}</select></div></div>
   <div class="hint">The backup is shown only while the main weather is unavailable, for example the National Weather Service while Open-Meteo is down.</div>
+  <label class="f">Outdoor temperature sensor (optional)</label><select data-k="temp_sensor">${opt([['', 'None']].concat(this._ids('sensor').filter((id) => ((h.states[id] || {}).attributes || {}).device_class === 'temperature').map((id) => [id, this._fname(id) + '  (' + id + ')'])), s.temp_sensor || '', null)}</select>
+  <div class="hint">The temperature outside right now comes from this sensor instead of the weather service, and keeps showing when the internet is down. The forecast still comes from the weather above. A weather station on your own network, like a Tempest hub, works best.</div>
   <div class="row">
    <div><label class="f">Town name shown</label><input type="text" data-k="weather_city" value="${esvEsc(s.weather_city || '')}" placeholder="My Location"></div></div>
  </section>
