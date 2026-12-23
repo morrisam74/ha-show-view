@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configure as C  # noqa: E402
 
-VERSION = "1.4.1"
+VERSION = "1.4.2"
 DIST = ROOT / "dist"
 
 
@@ -47,7 +47,7 @@ def main():
     }
     left = set(re.findall(r"__[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*__", json.dumps(tpl))) - {
         "__TARGET_FN_Q__", "__TARGET_FN__", "__SONOS_JS__", "__VACA__", "__VA_SENSOR__", "__MA_PLAYER__", "__WEATHER_CITY__",
-        "__WEATHER__", "__WEATHER_BACKUP__", "__CRIT3D_BASE__", "__CAMERA_CHOICES__", "__CAMERA__", "__DASH__", "__WEBHOOK_ID__", "__CALENDARS__",
+        "__WEATHER__", "__WEATHER_BACKUP__", "__TEMP_SENSOR__", "__CRIT3D_BASE__", "__CAMERA_CHOICES__", "__CAMERA__", "__DASH__", "__WEBHOOK_ID__", "__CALENDARS__",
         "__WAKE_MOTION__", "__SAVER_ENABLED__", "__MUSIC_MODE__", "__SONOS_FAVORITES__", "__SONOS_PLAYER__", "__SONOS_GROUP__",
         "__CLOCK_FONT__", "__CLOCK_WEIGHT__", "__WALL__", "__BG_SOURCE__", "__BG_ALBUM__", "__BG_CACHE__", "__TIMER_SOUND__",
         "__DAILY_PICTURE__", "__BING_MARKET__", "__WAKE_LIGHTS__", "__WAKE_EVENTS__", "__ECHO_ID__", "__SHARE_DEFAULT__", "__BUILD__", "__LOCAL_ALARM__", "__CAM_FIT__", "__TOUCH_DRAG__", "__HOME_CLIMATE__", "__HOME_CAMERA__", "__HOME_BUTTONS__", "__HOME_AREAS__"}

@@ -169,6 +169,7 @@ def fill(text, s):
         "__MA_PLAYER__": s["music_player"],
         "__WEATHER__": s["weather_entity"],
         "__WEATHER_BACKUP__": s.get("weather_backup") or "weather.none",
+        "__TEMP_SENSOR__": s.get("temp_sensor") or "sensor.none",
         "__WEATHER_CITY__": html.escape(str(s.get("weather_city") or "My Location")),
         "__CRIT3D_BASE__": "/local/echo-show-view/critters3d/",
         "__CAMERA__": s.get("camera") or "camera.none",
