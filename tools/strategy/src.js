@@ -262,6 +262,7 @@ function esvValues(s, hass) {
     ['__CLOCK_WEIGHT__', s.clock_weight || 'Regular'],
     ['__WALL__', '/local/echo-show-view/' + s.slug + '/'],
     ['__BG_SOURCE__', s.bg_source || '/config/www/echo-show-view/wallpapers'],
+    ['__BG_ALBUM__', String(s.bg_album || '').trim().replace(/'/g, '')],
     ['__BG_CACHE__', '/config/www/echo-show-view/' + s.slug],
     ['__TIMER_SOUND__', hassUrl + ESV_BASE + 'sounds/echo_timer_alert_b.wav'],
     ['__DAILY_PICTURE__', s.daily_picture === false ? 'false' : 'true'],
@@ -582,6 +583,10 @@ class EchoShowViewSetup extends HTMLElement {
   <label class="f">Background folder</label>
   <div style="display:flex;gap:10px"><input type="text" data-k="bg_source" value="${esvEsc(s.bg_source)}"><button id="esv-check" type="button" style="flex:none;padding:8px 14px;font-size:14px" ${extras ? '' : 'disabled'}>Check folder</button></div>
   <div id="esv-check-out" class="hint"></div>
+  <label class="f">Online album (optional)</label>
+  <div style="display:flex;gap:10px"><input type="text" data-k="bg_album" placeholder="https://photos.app.goo.gl/… or https://www.dropbox.com/scl/fo/…" value="${esvEsc(s.bg_album || '')}"><button id="esv-check-album" type="button" style="flex:none;padding:8px 14px;font-size:14px" ${extras ? '' : 'disabled'}>Check album</button></div>
+  <div id="esv-check-album-out" class="hint"></div>
+  <div class="hint">Paste a <b>Google Photos</b> shared album link (Share → Create link) or a <b>Dropbox</b> shared folder link (Share → Copy link). Its pictures are shown together with the folder above and downloaded again about once an hour, so new pictures appear and removed ones go. If the internet drops, the last pictures downloaded keep showing; until the first download works, "Auto" shows the daily picture. Up to 300 pictures.</div>
   <div class="hint">Any folder Home Assistant can read: <b>/config/www/…</b>, <b>/media/…</b> (a NAS share added under Settings → System → Storage, or a mounted Google Drive).
    To change pictures with the calendar, use <b>{month}</b> (December), <b>{month_lower}</b>, <b>{mon}</b> (Dec), <b>{month_num}</b> (12) or <b>{year}</b>, for example <b>/config/www/{month}</b> or <b>/media/photos/{year}/{month}</b>. Screen-sized copies are made for the Echo. Needs the Pyscript extras.</div>
   <div class="row"><div><label class="f">Daily picture (Bing) as "Auto"</label><select data-k="daily_picture">${opt([['true', 'On'], ['false', 'Off']], String(s.daily_picture !== false))}</select></div>
@@ -621,6 +626,8 @@ class EchoShowViewSetup extends HTMLElement {
     });
     const chk = this.querySelector('#esv-check');
     if (chk) chk.addEventListener('click', () => this._checkFolder());
+    const chka = this.querySelector('#esv-check-album');
+    if (chka) chka.addEventListener('click', () => this._checkAlbum());
   }
 
   _pick(e) {
@@ -710,6 +717,22 @@ class EchoShowViewSetup extends HTMLElement {
     if (name === 'cameras') this._render();
   }
 
+  async _checkAlbum() {
+    const out = this.querySelector('#esv-check-album-out');
+    const s = this._s; const url = String(s.bg_album || '').trim();
+    if (!s.slug) { out.innerHTML = '<span class="bad">Choose the Echo first.</span>'; return; }
+    if (!/^https:\/\/[^\s"'<>]+$/.test(url)) { out.innerHTML = '<span class="bad">Paste a link that starts with https://</span>'; return; }
+    const sensor = 'sensor.esv_check_' + s.slug;
+    out.innerHTML = 'Checking the album… (a big Dropbox folder can take a minute)';
+    try {
+      await this._hass.callService('pyscript', 'echo_show_view_scan_wallpapers', { source: s.bg_source, cache: '/config/www/echo-show-view/' + s.slug, sensor, count_only: true, album: url });
+      let a = {};
+      for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 1500)); const st = document.querySelector('home-assistant').hass.states[sensor]; a = (st && st.attributes) || {}; if ('album_count' in a || a.album_message) break; }
+      out.innerHTML = a.album_message ? '<span class="bad">' + esvEsc(a.album_message) + '</span>'
+        : a.album_count ? '<span class="ok">Found ' + a.album_count + ' pictures in the album</span>' : '<span class="warn">No answer yet. Try again in a minute.</span>';
+    } catch (e) { out.innerHTML = '<span class="bad">' + esvEsc((e && e.message) || e) + '</span>'; }
+  }
+
   async _checkFolder() {
     const out = this.querySelector('#esv-check-out');
     const s = this._s;
@@ -743,6 +766,7 @@ class EchoShowViewSetup extends HTMLElement {
     const miss = need.filter(([k]) => !s[k]).map(([, n]) => n);
     if (s.music_mode === 'sonos' && !s.sonos_player) miss.push('Sonos speaker');
     if (miss.length) { this._log('Please choose: ' + miss.join(', '), 'bad'); return; }
+    if (s.bg_album && !/^https:\/\/[^\s"'<>]+$/.test(String(s.bg_album).trim())) { this._log('Online album should be a link starting with https://', 'bad'); return; }
     if (!/^\/[A-Za-z0-9 _./{}-]+$/.test(s.bg_source || '') || s.bg_source.includes('..')) { this._log('Background folder should be a full path such as /config/www/{month} or /media/echo-backgrounds', 'bad'); return; }
     btn.disabled = true;
     try {
@@ -893,7 +917,7 @@ async function esvInstall(hass, s, prev, log) {
 
   // 5. kick the background folder once
   if (pys.echo_show_view_scan_wallpapers) {
-    live().callService('pyscript', 'echo_show_view_scan_wallpapers', { source: s.bg_source, cache: '/config/www/echo-show-view/' + s.slug, sensor: 'sensor.' + P + 'wallpapers' }).catch(() => null);
+    live().callService('pyscript', 'echo_show_view_scan_wallpapers', { source: s.bg_source, cache: '/config/www/echo-show-view/' + s.slug, sensor: 'sensor.' + P + 'wallpapers', album: String(s.bg_album || '').trim(), force: true }).catch(() => null);
     if (s.daily_picture !== false && pys.echo_show_view_daily_refresh) {
       live().callService('pyscript', 'echo_show_view_daily_refresh', { cache: '/config/www/echo-show-view/' + s.slug, sensor: 'sensor.' + P + 'wallpapers', version: 'input_text.' + P + 'daily_version', market: s.bing_market || 'en-US' }).catch(() => null);
     }

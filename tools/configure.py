@@ -175,6 +175,7 @@ def fill(text, s):
         "__DASH__": s["dashboard_path"],
         "__WALL__": "/local/echo-show-view/cache/",
         "__BG_SOURCE__": bg_folder(s),
+        "__BG_ALBUM__": str(s.get("background_album") or "").replace("'", ""),
         "__BG_CACHE__": "/config/www/echo-show-view/cache",
         "__TIMER_SOUND__": "media-source://media_source/local/echo-show-view/echo_timer_alert_b.wav",
         "__DAILY_PICTURE__": "true" if s.get("daily_picture", True) else "false",

@@ -12,6 +12,11 @@ The folder can follow the calendar: {month} (December), {month_lower} (december)
   Reads the pictures in `source`, saves screen-sized copies (<name>.jpg) and
   thumbnails (thumbs/<name>.jpg) into `cache` (a folder under /config/www so the
   Echo can load them), and publishes the list on `sensor`.
+  With `album` (a shared Dropbox folder link or Google Photos album link) it also
+  downloads that album about once an hour into /config/echo-show-view/albums/<echo>
+  and shows those pictures too. If the album can't be reached (no internet, link
+  removed) the pictures from the last good download stay; until the first good
+  download there are none, and "Auto" shows the Bing picture.
 * echo_show_view_daily_refresh(cache, sensor, version, market)
   Downloads the Bing picture of the day to <cache>/daily.jpg and bumps the
   `version` input_text only after the new file is saved.
@@ -64,12 +69,17 @@ def _ok_path(p, default, need_www=False):
 
 
 @pyscript_compile
-def _scan(src, cache, count_only=False):
+def _scan(src, cache, count_only=False, extra=None):
     import os, shutil
-    if not os.path.isdir(src):
+    pics = lambda d: [f for f in os.listdir(d) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"))
+                      and not f.startswith(".") and os.path.isfile(os.path.join(d, f))] if d and os.path.isdir(d) else []
+    where = {}
+    for d in [x for x in (extra or []) if x] + [src]:
+        for f in pics(d):
+            where[f] = d
+    if not os.path.isdir(src) and not where:
         return None, 0
-    files = sorted(f for f in os.listdir(src)
-                   if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")) and not f.startswith(".") and os.path.isfile(os.path.join(src, f)))
+    files = sorted(where)
     if count_only:
         return files, 0
     thumbs = os.path.join(cache, "thumbs")
@@ -80,7 +90,7 @@ def _scan(src, cache, count_only=False):
         Image = None
     made = 0
     for f in files:
-        s = os.path.join(src, f)
+        s = os.path.join(where[f], f)
         big = os.path.join(cache, f + ".jpg")
         small = os.path.join(thumbs, f + ".jpg")
         mt = os.path.getmtime(s)
@@ -113,6 +123,108 @@ def _scan(src, cache, count_only=False):
     return files, made
 
 
+ALBUM_ROOT = "/config/echo-show-view/albums"
+ALBUM_MAX = 300
+
+
+@pyscript_compile
+def _album(url, dest, count_only=False, max_n=300):
+    """Download a shared album into `dest`. Returns (count, message). On any failure the
+    pictures already in `dest` are left alone, so the Echo keeps its last good copy."""
+    import hashlib, io, os, re, shutil, tempfile, urllib.parse, urllib.request, zipfile
+    UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
+    EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
+    def get(u, timeout=40):
+        return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=timeout)
+    url = str(url or "").strip()
+    if not re.match(r"^https://[^\s\"'<>]+$", url):
+        return None, "Album link should start with https://"
+    host = urllib.parse.urlparse(url).netloc.lower()
+    hidden = set(os.listdir(os.path.join(dest, "Hidden"))) if os.path.isdir(os.path.join(dest, "Hidden")) else set()
+    want = {}  # file name -> bytes or a URL to fetch
+    if "dropbox" in host:
+        q = urllib.parse.urlparse(url)
+        qs = [(k, v) for k, v in urllib.parse.parse_qsl(q.query) if k not in ("dl", "raw")] + [("dl", "1")]
+        dl = urllib.parse.urlunparse(q._replace(query=urllib.parse.urlencode(qs)))
+        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".zip")
+        try:
+            with get(dl, 120) as r, tmp:
+                ctype = r.headers.get("Content-Type", "")
+                shutil.copyfileobj(r, tmp, 1 << 20)
+            if ctype.startswith("image/"):
+                name = os.path.basename(q.path) or "picture.jpg"
+                with open(tmp.name, "rb") as fh:
+                    want["album-" + re.sub(r"[^A-Za-z0-9._-]+", "_", name)] = fh.read()
+            else:
+                try:
+                    z = zipfile.ZipFile(tmp.name)
+                except zipfile.BadZipFile:
+                    return None, "Dropbox didn't send the folder. Make sure the link is a shared folder link that anyone can view."
+                with z:
+                    for info in z.infolist():
+                        base = os.path.basename(info.filename)
+                        if info.is_dir() or base.startswith(".") or not base.lower().endswith(EXT) or "/Hidden/" in "/" + info.filename:
+                            continue
+                        name = "album-" + re.sub(r"[^A-Za-z0-9._-]+", "_", base)
+                        if name in want:
+                            name = "album-" + hashlib.sha1(info.filename.encode()).hexdigest()[:8] + "-" + name[6:]
+                        want[name] = (z, info) if not count_only else 1
+                        if len(want) >= max_n:
+                            break
+                    if not count_only:
+                        want = {k: (v[0].read(v[1]) if isinstance(v, tuple) else v) for k, v in want.items()}
+        finally:
+            try:
+                os.unlink(tmp.name)
+            except Exception:
+                pass
+    elif "photos.app.goo.gl" in host or "photos.google.com" in host or "goo.gl" in host:
+        with get(url) as r:
+            page = r.read().decode("utf-8", "replace")
+        seen = []
+        for m in re.finditer(r'\["(https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_-]+)",(\d+),(\d+)', page):
+            u = m.group(1)
+            if u not in seen:
+                seen.append(u)
+        if not seen:
+            return None, "No pictures found. Make sure the Google Photos album is shared with a link (Share → Create link)."
+        for i, u in enumerate(seen[:max_n]):
+            want["album-%03d-%s.jpg" % (i + 1, hashlib.sha1(u.encode()).hexdigest()[:10])] = u + "=w1920-h1200"
+    else:
+        return None, "Use a shared Dropbox folder link or a Google Photos shared album link."
+    if count_only:
+        return len(want), ""
+    if not want:
+        return None, "The album is empty."
+    os.makedirs(dest, exist_ok=True)
+    got = 0
+    for name, v in want.items():
+        if name in hidden:
+            continue
+        p = os.path.join(dest, name)
+        if os.path.exists(p) and isinstance(v, str):
+            got += 1
+            continue
+        try:
+            raw = v if isinstance(v, (bytes, bytearray)) else get(v).read()
+            with open(p + ".tmp", "wb") as fh:
+                fh.write(raw)
+            os.replace(p + ".tmp", p)
+            got += 1
+        except Exception:
+            pass
+    if not got:
+        return None, "Couldn't download any pictures from the album."
+    # drop pictures that were taken out of the album (only after a good download)
+    for x in os.listdir(dest):
+        if x.startswith("album-") and x not in want and os.path.isfile(os.path.join(dest, x)):
+            try:
+                os.remove(os.path.join(dest, x))
+            except Exception:
+                pass
+    return got, ""
+
+
 @pyscript_compile
 def _bing(market, dest, last_url):
     import json, os, urllib.request
@@ -137,7 +249,7 @@ def _bing(market, dest, last_url):
 
 
 @service
-def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None, count_only=False):
+def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None, count_only=False, album=None, force=False):
     """yaml
     name: Echo Show View - scan wallpapers
     description: Re-read a background folder and rebuild the Echo's copies and thumbnails.
@@ -161,15 +273,44 @@ def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None, count_o
         description: Only count the pictures (used by the setup page's Check folder button)
         selector:
           boolean:
+      album:
+        description: Optional shared Dropbox folder link or Google Photos album link, downloaded about once an hour
+        example: https://photos.app.goo.gl/abc123
+        selector:
+          text:
+      force:
+        description: Download the album now instead of waiting for the hourly check
+        selector:
+          boolean:
     """
     pattern = str(source or DEF_SOURCE)
     src = _ok_path(_expand(pattern), DEF_SOURCE)
     cache = _ok_path(cache, DEF_CACHE, need_www=True)
     sensor = sensor if sensor and str(sensor).startswith("sensor.") else DEF_SENSOR
-    files, made = task.executor(_scan, src, cache, bool(count_only))
     attrs = _attrs(sensor)
+    album = str(album or "").strip()
+    adir = ALBUM_ROOT + "/" + cache.rstrip("/").split("/")[-1]
+    amsg, acount = "", None
+    if album:
+        due = force or count_only or attrs.get("album_url") != album or (datetime.now().timestamp() - float(attrs.get("album_synced") or 0)) > 55 * 60
+        if due:
+            try:
+                acount, amsg = task.executor(_album, album, adir, bool(count_only), ALBUM_MAX)
+            except Exception as err:
+                acount, amsg = None, "Album not reachable right now (" + str(err)[:80] + "). Showing the last pictures downloaded."
+            if not count_only:
+                attrs["album_url"] = album
+                attrs["album_checked"] = datetime.now().isoformat(timespec="seconds")
+                if acount:
+                    attrs["album_synced"] = datetime.now().timestamp()
+                    attrs["album_count"] = acount
+                attrs["album_message"] = amsg
+    files, made = task.executor(_scan, src, cache, bool(count_only), [adir] if album else [])
     attrs.update({"files": files or [], "source": src, "source_pattern": pattern, "cache": cache, "icon": "mdi:image-multiple",
                   "message": "" if files is not None else "Folder not found: " + src})
+    if count_only:
+        attrs["album_count"] = acount
+        attrs["album_message"] = amsg
     state.set(sensor, len(files or []), new_attributes=attrs)
     log.info(f"echo_show_view: {src}: {len(files or [])} pictures, {made} new copies")
 
