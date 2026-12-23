@@ -24,7 +24,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; const wf = ((hass.states[''sensor.echo_show_view_wallpapers''] || {}).attributes || {}).files; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel) && !(Array.isArray(wf) && !wf.includes(sel))) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'
@@ -45,7 +45,7 @@ views:
         f: |-
           [[[
           const sel = (hass.states['input_text.echo_show_view_background'] || {}).state; let url;
-          if (sel && !['AUTO', 'unknown', 'unavailable', ''].includes(sel)) url = '__WALL__' + encodeURIComponent(sel) + '.jpg';
+          const wf = ((hass.states['sensor.echo_show_view_wallpapers'] || {}).attributes || {}).files; if (sel && !['AUTO', 'unknown', 'unavailable', ''].includes(sel) && !(Array.isArray(wf) && !wf.includes(sel))) url = '__WALL__' + encodeURIComponent(sel) + '.jpg';
           else url = '__WALL__daily.jpg?v=' + ((hass.states['input_text.echo_show_view_daily_version'] || {}).state || '0');
           const prev = window.__esvBgPrev; window.__esvBgPrev = url;
           if (!prev || prev === url) return '';
@@ -1438,7 +1438,7 @@ views:
           - position: absolute
           - inset: '0'
       custom_fields:
-        g: '[[[ if (!(states[''input_boolean.echo_show_view_timer_ringing''] && states[''input_boolean.echo_show_view_timer_ringing''].state === ''on'')) return ''''; const bg = (() => { const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "'')"; })(); const layer = (bg && bg !== ''none'') ? bg : ''radial-gradient(circle, rgba(255,236,210,1), rgba(255,236,210,1))''; return `<div class=''echo-timer-glow''><div class=''echo-timer-glow-img'' style="background-image: ${layer}"></div></div>`; ]]]'
+        g: '[[[ if (!(states[''input_boolean.echo_show_view_timer_ringing''] && states[''input_boolean.echo_show_view_timer_ringing''].state === ''on'')) return ''''; const bg = (() => { const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; const wf = ((hass.states[''sensor.echo_show_view_wallpapers''] || {}).attributes || {}).files; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel) && !(Array.isArray(wf) && !wf.includes(sel))) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "'')"; })(); const layer = (bg && bg !== ''none'') ? bg : ''radial-gradient(circle, rgba(255,236,210,1), rgba(255,236,210,1))''; return `<div class=''echo-timer-glow''><div class=''echo-timer-glow-img'' style="background-image: ${layer}"></div></div>`; ]]]'
       view_layout:
         grid-area: a
     - type: custom:button-card
@@ -1798,7 +1798,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; const wf = ((hass.states[''sensor.echo_show_view_wallpapers''] || {}).attributes || {}).files; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel) && !(Array.isArray(wf) && !wf.includes(sel))) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'
@@ -1957,7 +1957,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; const wf = ((hass.states[''sensor.echo_show_view_wallpapers''] || {}).attributes || {}).files; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel) && !(Array.isArray(wf) && !wf.includes(sel))) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'
@@ -2185,7 +2185,7 @@ views:
       - input_text.echo_show_view_daily_version
       styles:
         card:
-        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel)) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
+        - background-image: '[[[ const sel = (hass.states[''input_text.echo_show_view_background''] || {}).state; let url; const wf = ((hass.states[''sensor.echo_show_view_wallpapers''] || {}).attributes || {}).files; if (sel && ![''AUTO'',''unknown'',''unavailable'',''''].includes(sel) && !(Array.isArray(wf) && !wf.includes(sel))) { url = ''__WALL__'' + encodeURIComponent(sel) + ''.jpg''; } else { const v = (hass.states[''input_text.echo_show_view_daily_version''] || {}).state || ''0''; url = ''__WALL__daily.jpg?v='' + v; } return "url(''" + url + "''), linear-gradient(160deg, #23395d 0%, #3a5a8c 45%, #8e9eab 100%)"; ]]]'
         - background-size: cover
         - background-position: center
         - background-color: '#000'

@@ -1,4 +1,4 @@
-# Extras: recipes, background folders and the daily picture
+# Extras: recipes, background folders, online albums and the daily picture
 
 These three features need small Python scripts that run inside Home Assistant through **Pyscript**. A dashboard download can't install those, so they're a separate, optional step. Everything else works without them.
 
@@ -54,6 +54,23 @@ To keep a picture out of the gallery without deleting it, move it into a folder 
 Every 10 minutes the folder is read again. Screen-sized copies and thumbnails go into `/config/www/echo-show-view/<short id>/`, which is where the Echo loads them from, so your originals are never changed. To read the folder right away, pull down on the Wallpapers face on the Echo.
 
 `.jpg`, `.png`, `.webp`, `.gif` and `.bmp` pictures are used. Photos are turned the right way up automatically.
+
+## Online album (Google Photos or Dropbox)
+
+Below the background folder there's an **Online album** box. Paste a share link and the album's pictures are shown together with the folder's (leave the folder at its default if you only want the album):
+
+| Service | Link to paste |
+|---|---|
+| Google Photos | Open the album, **Share → Create link**, and paste the `https://photos.app.goo.gl/…` link |
+| Dropbox | Right-click the folder, **Share → Copy link** (anyone with the link can view), and paste the `https://www.dropbox.com/scl/fo/…` link |
+
+Use **Check album** on the setup page to see how many pictures it finds.
+
+- The album is downloaded about once an hour (and when Home Assistant starts), so pictures you add show up and pictures you take out go away. Up to 300 pictures.
+- The downloads are kept in `/config/echo-show-view/albums/<short id>/`. If the internet drops or the link stops working, the Echo keeps showing the last pictures downloaded.
+- Until the first download works there are no album pictures, and **Auto** shows the daily Bing picture. If the picture an Echo is showing is no longer in the folder or album, it goes back to the daily picture too.
+- To keep an album picture off the Echo, move it into a `Hidden` folder inside `/config/echo-show-view/albums/<short id>/` (for Dropbox you can also put it in a `Hidden` folder inside the shared folder).
+- Google Photos has no official way to read shared albums any more, so this reads the album's public page. If Google changes that page it may stop finding pictures until Echo Show View is updated; the pictures already downloaded keep showing. Dropbox links are more dependable.
 
 ## Optional: read recipe pages that are built by JavaScript
 

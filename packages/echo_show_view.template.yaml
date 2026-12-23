@@ -796,6 +796,8 @@ automation:
       source: __BG_SOURCE__
       cache: __BG_CACHE__
       sensor: sensor.echo_show_view_wallpapers
+      album: '__BG_ALBUM__'
+      force: '{{ trigger.id == ''start'' }}'
     continue_on_error: true
   - if:
     - condition: template

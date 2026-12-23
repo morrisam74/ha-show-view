@@ -109,6 +109,10 @@ sonos_group:
 # /media/... (a NAS share added under Settings > System > Storage, or a mounted
 # Google Drive folder). Screen-sized copies are made automatically. Needs Pyscript.
 background_folder: /config/www/echo-show-view/wallpapers
+# Optional online album, shown together with the folder: a shared Dropbox folder link or a
+# Google Photos shared album link. Downloaded about once an hour; the last pictures stay if the
+# internet drops. Leave empty for none.
+background_album: ""
 # Bing picture of the day as the "Auto" background (true/false), and its region
 daily_picture: true
 bing_market: en-US
