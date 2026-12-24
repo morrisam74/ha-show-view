@@ -28,7 +28,7 @@ function Connect-Portal([string]$Ip) {
   $d = Run-Adb @('devices','-l')
   if ($d -match '\sdevice\s') { return $true }
   if ($Ip) { Run-Adb @('connect', "$($Ip):5555") | Out-Null; Start-Sleep 2; $d = Run-Adb @('devices','-l'); if ($d -match '\sdevice\s') { return $true } }
-  Log 'NO PORTAL FOUND: plug in the USB-C cable (on the Portal Go it is under the rubber cover inside the handle opening), turn on Settings > Debug > ADB Enabled, and tap Allow on the Portal. For Wi-Fi, pass -Ip <portal address> after running 1-install once over USB.'
+  Log 'NO PORTAL FOUND: plug in the USB-C cable (on the Portal Go it is under the handle, behind a rubber cover; photo: https://developers.meta.com/vr/documentation/android-apps/portal-setup/), turn on Settings > Debug > ADB Enabled, and tap Allow on the Portal. For Wi-Fi, pass -Ip <portal address> after running 1-install once over USB.'
   return $false
 }
 function Finish { Log 'DONE'; Write-Host ''; Write-Host 'Finished. You can close this window.'; if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Press Enter to close' | Out-Null } }

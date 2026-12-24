@@ -7,12 +7,14 @@ Scripts for every step are in [`tools/portal`](../tools/portal). There's a `.cmd
 ## What you need
 
 - A computer with Android **platform-tools** (`adb`) from <https://developer.android.com/tools/releases/platform-tools>. The Windows scripts find `adb.exe` on the PATH, next to the scripts, or in a `platform-tools` folder in Downloads.
-- A **USB-C data cable**. On the Portal Go, the USB-C port is under a rubber cover inside the **handle opening**. Pry the cover out with a flat tool, and push it back in when you're done.
+- A **USB-C data cable**.
+
+> **Where's the USB-C port on a Portal Go?** It's hidden **under the handle**: look inside the handle opening on the back for a small rubber cover. Pry the cover out with a flathead screwdriver or another thin, rigid tool, and push it back in when you're done. Meta's [Portal setup page](https://developers.meta.com/vr/documentation/android-apps/portal-setup/) has a photo of it under **Specific instructions for Portal Go**. The Portal Go normally charges on its round base, so this port is easy to miss.
 - The Portal set up on your Wi-Fi.
 
 ## 1. Turn on ADB
 
-On the Portal, open **Settings → Debug**, tap **ADB Enabled**, and enter your PIN if it asks. Plug in the USB cable and tap **Allow** when the Portal asks whether to trust the computer.
+On the Portal, open **Settings → Debug**, tap **ADB Enabled**, and enter your PIN if it asks. Plug in the USB cable (on the Portal Go, under the handle, as above) and tap **Allow** when the Portal asks whether to trust the computer.
 
 ## 2. Install Kiosk Satellite
 
