@@ -1,0 +1,72 @@
+# Meta Portal Go (and other Portals) with Kiosk Satellite
+
+Meta's Portal smart displays can run Kiosk Satellite and Echo Show View once ADB is turned on. No flashing or rooting is needed. These steps were worked out on a **Portal Go** (codename `terry`, Android 10). The other Portal models also have the Debug menu and should work the same way, but they haven't been tested here.
+
+Scripts for every step are in [`tools/portal`](../tools/portal). There's a `.cmd` for Windows (double-click it) and `portal.sh` for macOS/Linux. Each Windows script writes a `.log` file next to itself, so if something goes wrong there's a record to look at or paste into an issue.
+
+## What you need
+
+- A computer with Android **platform-tools** (`adb`) from <https://developer.android.com/tools/releases/platform-tools>. The Windows scripts find `adb.exe` on the PATH, next to the scripts, or in a `platform-tools` folder in Downloads.
+- A **USB-C data cable**. On the Portal Go, the USB-C port is under a rubber cover inside the **handle opening**. Pry the cover out with a flat tool, and push it back in when you're done.
+- The Portal set up on your Wi-Fi.
+
+## 1. Turn on ADB
+
+On the Portal, open **Settings → Debug**, tap **ADB Enabled**, and enter your PIN if it asks. Plug in the USB cable and tap **Allow** when the Portal asks whether to trust the computer.
+
+## 2. Install Kiosk Satellite
+
+Run **`1-install-kiosk-satellite.cmd`** (or `./portal.sh install`).
+
+It downloads the latest Kiosk Satellite build for the Portal's processor, installs it with its permissions granted, and opens it. It also prints the Portal's Wi-Fi address and turns on Wi-Fi ADB until the next reboot.
+
+## 3. Connect it to Home Assistant
+
+In Kiosk Satellite on the Portal (or its **Remote Admin** page in a browser):
+
+1. Enter your Home Assistant address and sign in.
+2. Turn on the **Home Assistant (ESPHome) connection** and give the device a name, for example "Kitchen Portal".
+3. In Home Assistant, add the new device under **Settings → Devices & services** (ESPHome). It shows up just like an Echo running Kiosk Satellite.
+
+## 4. Make Kiosk Satellite the home screen
+
+Out of the box, the Portal's home button and every reboot go to Meta's own launcher.
+
+1. In Kiosk Satellite, turn on **Settings → Home Launcher**.
+2. Run **`2-make-home-screen.cmd`** (or `./portal.sh home`).
+
+Android 10 shows its "use as home app" dialog only twice. If it was dismissed, the option seems to disappear, and Meta's device manager won't let `cmd package set-home-activity` change it. The script gives Kiosk Satellite Android's **Home role** directly instead, which works. It then presses Home to check.
+
+## 5. Turn off WhatsApp (optional)
+
+If the Portal was linked to your WhatsApp, unlink it on your phone first: **WhatsApp → Settings → Linked devices → the Portal → Log out**. The Portal's WhatsApp app will then keep asking you to reconnect. To stop that, run **`3-turn-off-whatsapp.cmd`** (or `./portal.sh whatsapp-off`). It switches the app off without deleting anything. To undo it, run `adb shell pm enable com.facebook.aloha.app.whatsapp`.
+
+## 6. Settings to change in Home Assistant
+
+Find these on the Portal's device page in Home Assistant:
+
+| Setting | Set to | Why |
+|---|---|---|
+| `switch.<portal>_ha_kiosk_mode` | on | Hides Home Assistant's header and sidebar |
+| `switch.<portal>_kiosk_mode` | on | Stops a left-to-right swipe from opening Kiosk Satellite's quick controls. Use Remote Admin (or Kiosk Satellite's exit gesture) to reach its settings afterwards |
+| `select.<portal>_default_dashboard` and `select.<portal>_dashboard_view` | your Echo Show View dashboard | So it starts on the dashboard |
+| `select.<portal>_assistant`, `select.<portal>_wake_word` | as you like | Voice assistant and wake word, the same as on the Echos |
+| `switch.<portal>_adaptive_brightness` | on | The Portal has a light sensor, so the room-dimming automation from the Echos works on it too |
+
+Then point an Echo Show View dashboard at it as usual, or let it share an Echo's dashboard. Version 1.4.7 and later allow more finger wobble on a tap, so the Portal's slightly jittery touchscreen doesn't swipe pages or cancel buttons.
+
+## Wi-Fi ADB and reboots
+
+The Portal turns Wi-Fi ADB off when it reboots. For later changes, plug the cable in for a moment and run **`4-wifi-adb.cmd`** (or `./portal.sh wifi <ip>`). You don't need ADB for everyday use: Kiosk Satellite updates itself, and Home Assistant controls the Portal over Wi-Fi.
+
+Home Assistant only offers **Restart app** for a Portal. To restart the whole device, run **`5-reboot.cmd`**, or hold the power button.
+
+## Undo
+
+**`9-undo.cmd`** (or `./portal.sh undo`) gives the home screen back to Meta's launcher and switches WhatsApp back on. Kiosk Satellite stays installed. Remove it with `adb uninstall me.jxl.kiosk_satellite`.
+
+## Going further (optional)
+
+The Kiosk Satellite author's [portal-root-kiosk-satellite](https://github.com/jxlarrea/portal-root-kiosk-satellite) provisioner adds deeper changes. It turns off the Portal's hardware echo cancellation, which helps wake-word pickup during music. It can also keep Wi-Fi ADB on through reboots, block Meta firmware updates and remove Meta accounts.
+
+It uses a temporary root exploit, needs a Linux computer, and only runs on firmware builds it has verified, so a newer Portal build may be refused. Some of its changes can't be undone automatically. Read its README before using it. Nothing in this guide needs it.
