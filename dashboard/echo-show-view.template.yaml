@@ -65,6 +65,9 @@ views:
           type: bullets
           clickable: true
         resistanceRatio: 0.6
+        # Ignore small finger movement: some touch screens (Portal Go) jitter on a tap, which swiped the page and cancelled buttons.
+        threshold: 30
+        touchAngle: 35
         initialSlide: 1
         noSwipingSelector: input, .no-swipe
       cards:
@@ -482,7 +485,7 @@ views:
         custom_fields:
           np: |-
             [[[
-            if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+            if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 30; }, true); }
 
             const P = '__MA_PLAYER__', VOL = 'number.__VACA___music_volume';
             window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
@@ -1777,7 +1780,7 @@ views:
       custom_fields:
         mini: |-
           [[[
-          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 30; }, true); }
 
           window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
           window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
@@ -1881,7 +1884,7 @@ views:
       custom_fields:
         np: |-
           [[[
-          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 30; }, true); }
 
           const P = '__MA_PLAYER__', VOL = 'number.__VACA___music_volume';
           window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
@@ -2111,7 +2114,7 @@ views:
       custom_fields:
         lib: |-
           [[[
-          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 30; }, true); }
 
           const P = '__MA_PLAYER__'; const SON = window.__echoSonosCo ? window.__echoSonosCo(hass.states) : '__SONOS_PLAYER__', GRP = '__SONOS_GROUP__'; const hasS = !!hass.states[SON], hasG = !!hass.states[GRP];
           const st = window.__echoLib = window.__echoLib || {tab: window.__echoSonosCo ? 'sonos' : 'radio', data:{}, loading:{}, toast:''}; if (!st.dest || (st.dest === 'group' && !hasG)) st.dest = 'echo'; if (st.tab === 'sonos' && !hasS) st.tab = 'radio'; if (!st.picked && window.__echoSonosCo && hasS) st.tab = 'sonos'; window.__echoSonosFavs = async (h, ent) => { const br = (id, ty) => h.callWS({type:'media_player/browse_media', entity_id: ent, media_content_id: id, media_content_type: ty}); const out = []; const walk = async (n, d) => { for (const c of (n.children || [])) { if (c.can_expand && d < 2 && c.media_content_type !== 'favorite_item_id') { try { await walk(await br(c.media_content_id, c.media_content_type), d + 1); } catch (e) {} } else if (c.can_play) out.push(c); } }; await walk(await br('', 'favorites'), 0); const nm = s => String(s || '').toLowerCase().replace(/^(spotify|amazon|pandora|apple music|iheart|tunein)\s*-\s*/, '').replace(/['\u2019]/g, '').replace(/\(my station\)|\bradio\b|\bstation\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); out.forEach(c => { if (c.thumbnail) return; const k = nm(c.title); if (!k) return; const m = out.find(x => x.thumbnail && nm(x.title) === k) || out.find(x => x.thumbnail && (' ' + nm(x.title)).endsWith(' ' + k)) || out.find(x => x.thumbnail && (' ' + nm(x.title) + ' ').includes(' ' + k + ' ')); if (m) c.thumbnail = m.thumbnail; }); return {children: out}; };
@@ -2171,7 +2174,7 @@ views:
       custom_fields:
         mini: |-
           [[[
-          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 30; }, true); }
 
           window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
           window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
@@ -2270,7 +2273,7 @@ views:
       custom_fields:
         r: |-
           [[[
-          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 30; }, true); }
 
           const self = this; window.__echoRecipeEl = self;
           const rer = () => { const el = window.__echoRecipeEl; if (el && el.requestUpdate) el.requestUpdate('_config'); };
@@ -2637,7 +2640,7 @@ views:
       custom_fields:
         mini: |-
           [[[
-          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18; }, true); }
+          if (window.__echoTapInit !== "__DASH__") { window.__echoTapInit = "__DASH__"; window.addEventListener('pointerdown', e => { window.__pdp = [e.clientX, e.clientY]; }, true); window.addEventListener('pointerup', e => { const p = window.__pdp || [e.clientX, e.clientY]; window.__echoMoved = Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 30; }, true); }
 
           window.__echoNp = (svc) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('media_player', svc, {entity_id: '__MA_PLAYER__'});
           window.__echoVol = (v) => window.__echoMoved ? null : document.querySelector('home-assistant').hass.callService('number', 'set_value', {entity_id: 'number.__VACA___music_volume', value: Number(v)});
