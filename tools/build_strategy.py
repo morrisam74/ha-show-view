@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configure as C  # noqa: E402
 
-VERSION = "1.4.7"
+VERSION = "1.4.8"
 DIST = ROOT / "dist"
 
 

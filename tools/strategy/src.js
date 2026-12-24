@@ -353,7 +353,10 @@ class EchoShowViewStrategy extends HTMLElement {
         ['click', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach((ev) => qb.addEventListener(ev, (e) => e.stopPropagation(), true));
         document.body.appendChild(qb);
       }
-      setInterval(() => { try {
+      // One watcher only: switching dashboards in the same page (e.g. a screen moved to its own dashboard) used to leave the
+      // old watcher running, and the two fought over the button so it blinked.
+      clearInterval(window.__esvQRBtnTimer);
+      window.__esvQRBtnTimer = setInterval(() => { try {
         const show = location.pathname === '/' + dashName + '/echo-show' && window.__saverOn !== dashName && !document.getElementById('esv-qr');
         qb.style.display = show ? 'flex' : 'none';
       } catch (e) { /* ignore */ } }, 500);
@@ -362,7 +365,8 @@ class EchoShowViewStrategy extends HTMLElement {
       window.__esvQRWatch = s.slug;
       const btn = 'input_button.' + esvPrefix(s.slug) + 'share_qr';
       let seen;
-      setInterval(() => { try {
+      clearInterval(window.__esvQRWatchTimer);
+      window.__esvQRWatchTimer = setInterval(() => { try {
         if (location.pathname.split('/')[1] !== (s.dash || esvDash())) return;
         const st = document.querySelector('home-assistant').hass.states;
         // A new recipe arrived: open the Recipe page here too, in case View Assist's link to the screen is down.
