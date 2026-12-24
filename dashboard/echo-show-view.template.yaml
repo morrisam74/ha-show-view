@@ -937,9 +937,10 @@ views:
             if (!customElements.get('esv-wx-fx')) customElements.define('esv-wx-fx', class extends HTMLElement {
               // Weather moving behind the page (rain, snow, clouds, sun rays, stars, lightning). Uses the animation that comes with
               // the Clock Weather Card (MIT, pkissling/clock-weather-card) when that card is installed; without it nothing is drawn.
-              // Runs only while the page is on screen, so it costs nothing on the other pages.
+              // Runs only while the page is on screen, so it costs nothing on the other pages. The effects are made about 3.5x
+              // stronger (boost) so faint ones, like clouds at night, show up on the glass panel.
               static get observedAttributes() { return ['cond', 'night', 'wind']; }
-              connectedCallback() { this.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1;display:block'; if (!this.firstChild) this.innerHTML = '<style>esv-wx-fx canvas{display:block;width:100%;height:100%}</style>'; this._io = this._io || new IntersectionObserver((es) => { this._vis = es.some((e) => e.isIntersecting); this._vis ? this._on() : this._off(); }); this._io.observe(this); }
+              connectedCallback() { this.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1;display:block'; if (!this.firstChild) this.innerHTML = '<style>esv-wx-fx canvas{display:block;width:100%;height:100%;filter:url(#esvfxb)}</style><svg width="0" height="0" style="position:absolute"><filter id="esvfxb" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="' + (+this.getAttribute('boost') || 3.5) + '"/></feComponentTransfer></filter></svg>'; this._io = this._io || new IntersectionObserver((es) => { this._vis = es.some((e) => e.isIntersecting); this._vis ? this._on() : this._off(); }); this._io.observe(this); }
               disconnectedCallback() { if (this._io) this._io.disconnect(); this._off(); }
               attributeChangedCallback(n, o, v) { if (o !== v && this._vis) { this._off(); this._on(); } }
               _eff() { const c = this.getAttribute('cond') || '', n = this.getAttribute('night') === '1';
