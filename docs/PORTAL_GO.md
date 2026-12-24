@@ -10,6 +10,10 @@ Scripts for every step are in [`tools/portal`](../tools/portal). There's a `.cmd
 - A **USB-C data cable**.
 
 > **Where's the USB-C port on a Portal Go?** It's hidden **under the handle**: look inside the handle opening on the back for a small rubber cover. Pry the cover out with a flathead screwdriver or another thin, rigid tool, and push it back in when you're done. Meta's [Portal setup page](https://developers.meta.com/vr/documentation/android-apps/portal-setup/) has a photo of it under **Specific instructions for Portal Go**. The Portal Go normally charges on its round base, so this port is easy to miss.
+>
+> ![Back of a Portal Go: a flathead screwdriver prying out the white rubber cover along the lower edge of the handle opening, where the USB-C port is](images/portal-go-usb-c.jpg)
+>
+> *The cover sits along the bottom lip of the handle opening. Slide a flat screwdriver under its edge and lift it out.*
 - The Portal set up on your Wi-Fi.
 
 ## 1. Turn on ADB
