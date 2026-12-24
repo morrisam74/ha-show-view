@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.4.7';
-const ESV_BUILD = '1.4.7+8768701.1798135271';
+const ESV_VERSION = '1.4.8';
+const ESV_BUILD = '1.4.8+3b6a611.1798147741';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2642,7 +2642,10 @@ class EchoShowViewStrategy extends HTMLElement {
         ['click', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach((ev) => qb.addEventListener(ev, (e) => e.stopPropagation(), true));
         document.body.appendChild(qb);
       }
-      setInterval(() => { try {
+      // One watcher only: switching dashboards in the same page (e.g. a screen moved to its own dashboard) used to leave the
+      // old watcher running, and the two fought over the button so it blinked.
+      clearInterval(window.__esvQRBtnTimer);
+      window.__esvQRBtnTimer = setInterval(() => { try {
         const show = location.pathname === '/' + dashName + '/echo-show' && window.__saverOn !== dashName && !document.getElementById('esv-qr');
         qb.style.display = show ? 'flex' : 'none';
       } catch (e) { /* ignore */ } }, 500);
@@ -2651,7 +2654,8 @@ class EchoShowViewStrategy extends HTMLElement {
       window.__esvQRWatch = s.slug;
       const btn = 'input_button.' + esvPrefix(s.slug) + 'share_qr';
       let seen;
-      setInterval(() => { try {
+      clearInterval(window.__esvQRWatchTimer);
+      window.__esvQRWatchTimer = setInterval(() => { try {
         if (location.pathname.split('/')[1] !== (s.dash || esvDash())) return;
         const st = document.querySelector('home-assistant').hass.states;
         // A new recipe arrived: open the Recipe page here too, in case View Assist's link to the screen is down.
