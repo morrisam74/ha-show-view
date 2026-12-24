@@ -11,7 +11,7 @@ case "$cmd" in
     url=$(curl -s https://api.github.com/repos/jxlarrea/kiosk-satellite/releases/latest | grep -o "https://[^\"]*\.$abi\.apk" | head -1)
     [ -z "$url" ] && { echo "No APK for $abi"; exit 1; }
     f=$(basename "$url"); [ -f "$f" ] || curl -L -o "$f" "$url"
-    adb install -r -g "$f" && adb shell am start -n $K/.MainActivity
+    adb install -r -g "$f" && adb shell appops set $K REQUEST_INSTALL_PACKAGES allow && adb shell am start -n $K/.MainActivity
     adb shell ip -f inet addr show wlan0 | grep -o 'inet [0-9.]*'; adb tcpip 5555 ;;
   home) connect
     adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME | grep -q $K || { echo "Turn on Kiosk Satellite > Settings > Home Launcher first."; exit 1; }

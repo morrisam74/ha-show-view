@@ -1,5 +1,5 @@
-# 1) Installs the latest Kiosk Satellite on a Meta Portal (tested on the Portal Go, Android 10) over USB,
-#    grants its permissions, opens it, and turns on Wi-Fi ADB until the next reboot.
+# 1) Installs (or updates) the latest Kiosk Satellite on a Meta Portal (tested on the Portal Go, Android 10) over USB,
+#    grants its permissions (including installing its own updates), opens it, and turns on Wi-Fi ADB until the next reboot.
 param([string]$Ip)
 . "$PSScriptRoot\portal-common.ps1"; Start-PortalScript '1-install-kiosk-satellite'
 if (-not (Connect-Portal $Ip)) { Finish; exit 1 }
@@ -18,6 +18,8 @@ if (-not $pick) { Log 'No Kiosk Satellite APK found in the latest release.'; Fin
 $apk = Join-Path $PSScriptRoot $pick.name
 if (-not (Test-Path $apk)) { Log ("Downloading " + $pick.browser_download_url); Invoke-WebRequest -Uri $pick.browser_download_url -OutFile $apk -UseBasicParsing }
 Run-Adb @('install','-r','-g',$apk) | Out-Null
+# Let Kiosk Satellite install its own updates later (the Portal has no settings screen for "Install unknown apps")
+Run-Adb @('shell','appops','set','me.jxl.kiosk_satellite','REQUEST_INSTALL_PACKAGES','allow') | Out-Null
 Run-Adb @('shell','am','start','-n','me.jxl.kiosk_satellite/.MainActivity') | Out-Null
 $ipLine = Run-Adb @('shell','ip','-f','inet','addr','show','wlan0')
 if ($ipLine -match 'inet (\d+\.\d+\.\d+\.\d+)') { Log "Portal Wi-Fi address: $($Matches[1])  (use it with -Ip for the other scripts)" }

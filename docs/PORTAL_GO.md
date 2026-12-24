@@ -61,6 +61,10 @@ Find these on the Portal's device page in Home Assistant:
 
 Then point an Echo Show View dashboard at it as usual, or let it share an Echo's dashboard. Version 1.4.7 and later allow more finger wobble on a tap, so the Portal's slightly jittery touchscreen doesn't swipe pages or cancel buttons.
 
+## Updating Kiosk Satellite
+
+The Portal has no settings screen for Android's **Install unknown apps**, so Kiosk Satellite's own update button fails until it has that permission. The install script grants it (`adb shell appops set me.jxl.kiosk_satellite REQUEST_INSTALL_PACKAGES allow`), and after that, updates install from the Portal itself, over Wi-Fi, with no cable. If one still fails, running **`1-install-kiosk-satellite.cmd`** again installs the latest release over the current one and keeps your settings.
+
 ## Wi-Fi ADB and reboots
 
 The Portal turns Wi-Fi ADB off when it reboots. For later changes, plug the cable in for a moment and run **`4-wifi-adb.cmd`** (or `./portal.sh wifi <ip>`). You don't need ADB for everyday use: Kiosk Satellite updates itself, and Home Assistant controls the Portal over Wi-Fi.
