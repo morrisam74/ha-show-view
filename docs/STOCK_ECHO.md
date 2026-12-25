@@ -26,12 +26,12 @@ Newer Echo Shows (Echo Show 10, 11, 15, 21 and others) can't run LineageOS. They
      type: custom:echo-show-view
    ```
    Save. The setup page opens.
-2. **Setup page, section 2:** set **Kind of Echo** to **Stock Echo Show**. Pick the Echo under **This Echo in Alexa Media Player** and choose after how many minutes the dashboard should come back. Leave **Alexa routine** empty to use "open Silk", or type the name of your own routine. Fill in the rest and press **Create everything**.
-3. **On the Echo:** set the web-page skill to open the address shown on the setup page. It ends in `/echo-show?esv_device=1`. The `esv_device=1` part tells the dashboard it is on the Echo's own screen (for the screensaver, home button and QR button). Open it once and sign in to Home Assistant in Silk.
+2. **Setup page, Your Echo:** choose the **Stock Echo Show** tile. Pick the Echo under **This Echo in Alexa Media Player**. Under **Bring the dashboard back with**, choose **Say "open Silk"** (nothing else to set up) or **Alexa routine** and type your routine's name. Choose after how many minutes the dashboard should come back, fill in the rest and press **Create everything**.
+3. **On the Echo:** open the **Dashboard address for Silk** shown on the setup page (it has a Copy button) once in Silk, or set your web-page skill to open it. It ends in `/echo-show?esv_device=1`. The `esv_device=1` part tells the dashboard it is on the Echo's own screen (for the screensaver, home button and QR button). Open it once and sign in to Home Assistant in Silk.
 4. **Only if you typed a routine name:** in the Alexa app, create a routine with **exactly** that name. Its action opens the skill (for MyPage: Add action → Skills → MyPage, or Custom → `open my page`). Run it once to check the dashboard opens.
 5. **Tap the screen once.** The dashboard hides Home Assistant's header and sidebar on the Echo by itself, but Silk only goes full screen (no address bar) after a touch. Any tap does it.
 
-Home Assistant now checks every minute that the dashboard is still on screen. If Alexa has replaced it (an answer, a video, a timer) for longer than your chosen minutes, it says "open Silk" (or runs your routine) and the dashboard comes back. Set the minutes to 0 on the setup page to turn this off.
+Home Assistant now checks every minute that the dashboard is still on screen. If Alexa has replaced it (an answer, a video, a timer) for longer than your chosen minutes, it refreshes the Alexa Media Player connection (it can go stale and drop commands), says "open Silk" (or runs your routine) and the dashboard comes back. Set the minutes to 0 on the setup page to turn this off.
 
 ### Room sensor and active hours (optional)
 
