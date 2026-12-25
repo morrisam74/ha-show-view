@@ -24,7 +24,7 @@ On the Portal, open **Settings → Debug**, tap **ADB Enabled**, and enter your 
 
 Run **`1-install-kiosk-satellite.cmd`** (or `./portal.sh install`).
 
-It downloads the latest Kiosk Satellite build for the Portal's processor, installs it with its permissions granted, and opens it. It also prints the Portal's Wi-Fi address and turns on Wi-Fi ADB until the next reboot.
+It downloads the latest Kiosk Satellite build for the Portal's processor, installs it with its permissions granted, lets it install its own updates, and opens it. It also prints the Portal's Wi-Fi address and turns on Wi-Fi ADB until the next reboot.
 
 ## 3. Connect it to Home Assistant
 
@@ -63,7 +63,14 @@ Then point an Echo Show View dashboard at it as usual, or let it share an Echo's
 
 ## Updating Kiosk Satellite
 
-The Portal has no settings screen for Android's **Install unknown apps**, so Kiosk Satellite's own update button fails until it has that permission. The install script grants it (`adb shell appops set me.jxl.kiosk_satellite REQUEST_INSTALL_PACKAGES allow`), and after that, updates install from the Portal itself, over Wi-Fi, with no cable. If one still fails, running **`1-install-kiosk-satellite.cmd`** again installs the latest release over the current one and keeps your settings.
+Out of the box, two things on the Portal stop Kiosk Satellite's own update button from working. The install script fixes both:
+
+- **Install unknown apps:** the Portal has no settings screen for it, so the script grants it (`adb shell appops set me.jxl.kiosk_satellite REQUEST_INSTALL_PACKAGES allow`).
+- **Meta's package verifier:** it rejects any app update not signed by Meta, so an update starts and stops a second later. In Home Assistant the update looks like it stopped, and Kiosk Satellite's log shows `INSTALL_FAILED_VERIFICATION_FAILURE`. The script turns the verifier off (`adb shell settings put global package_verifier_enable 0`); this survives reboots. Turn it back on with `... package_verifier_enable 1`.
+
+It also starts Kiosk Satellite's **update helper**, so updates install without tapping **Install** on the Portal's screen. The helper stops when the Portal reboots; after that, updates still work but need that one tap. To start it again: `adb shell "content read --uri content://me.jxl.kiosk_satellite.update-helper/start | sh"`.
+
+After that, updates install from the Portal itself, over Wi-Fi, with no cable, including from Home Assistant's update entity. A Portal set up before these steps were in the script: run **`1-install-kiosk-satellite.cmd`** again. It installs the latest release over the current one, keeps your settings and applies both fixes.
 
 ## Wi-Fi ADB and reboots
 
