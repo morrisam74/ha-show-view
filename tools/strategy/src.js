@@ -88,7 +88,9 @@ window.__esvVaNav = window.__esvVaNav || ((h, d) => {
 });
 const esvBrowser = (s) => (s && s.device) === 'browser';
 const esvKiosk = (s) => (s && s.device) === 'kiosk';
-/* Kiosk Satellite entities share one prefix, e.g. assist_satellite.morris_echo_assist_satellite -> morris_echo. */
+/* Stock Echo: the Alexa routine that opens the dashboard, or '' to say "open Silk" instead. */
+const esvRoutine = (s) => (s && s.reopen_method !== 'silk' && String(s.alexa_routine || '').trim()) || '';
+/* Kiosk Satellite entities share one prefix, e.g. assist_satellite.kitchen_echo_assist_satellite -> kitchen_echo. */
 const esvKioskBase = (sat) => String(sat || '').replace(/^assist_satellite\./, '').replace(/_assist_satellite$/, '');
 
 /* Stock Echo (Silk): on the Echo's own screen, hide Home Assistant's header bar and sidebar on this
@@ -565,7 +567,11 @@ class EchoShowViewSetup extends HTMLElement {
         + row('Short id', txt('slug', s.slug || '', 'kitchen', s.installed ? ' disabled' : ''), 'Entities become <code>…echo_show_view_' + esvEsc(s.slug || 'id') + '_…</code>' + (s.installed ? ' · fixed after the first save' : ''))
         + row('Sidebar icon', '<div class="esv-inline"><span class="esv-iconprev"><ha-icon id="esv-icon-prev" icon="' + esvEsc(s.icon || 'mdi:tablet-dashboard') + '"></ha-icon></span>' + txt('icon', s.icon || 'mdi:tablet-dashboard', 'mdi:tablet-dashboard') + '</div>', 'Any icon from <b>pictogrammers.com/library/mdi</b>, such as mdi:tablet, mdi:monitor-speaker or mdi:chef-hat.');
       const stock = br ? group('Keeping the dashboard on screen',
-        row('Alexa routine that opens the dashboard', txt('alexa_routine', s.alexa_routine || '', 'Leave empty to use "open Silk"'), 'Leave empty and Home Assistant says <b>open Silk</b>, which reopens the last page Silk showed. Or the exact name of an Alexa routine that opens <code>' + esvEsc(esvBaseUrl(h) + '/' + esvDash() + '/echo-show?esv_device=1') + '</code>.')
+        row('Bring the dashboard back with', '<div class="esv-seg">' + [['silk', 'mdi:web', 'Say "open Silk"'], ['routine', 'mdi:play-box-multiple-outline', 'Alexa routine']].map(([v, ic, t]) => '<button type="button" data-seg="reopen_method" data-v="' + v + '" class="' + ((s.reopen_method || (s.alexa_routine ? 'routine' : 'silk')) === v ? 'on' : '') + '"><ha-icon icon="' + ic + '"></ha-icon>' + t + '</button>').join('') + '</div>',
+          '<b>Open Silk</b>: Home Assistant says "open Silk" to the Echo, which reopens the last page Silk showed, so open the address below in Silk once. <b>Alexa routine</b>: runs a routine you made that opens the address (with a skill such as MyPage).')
+        + ((s.reopen_method || (s.alexa_routine ? 'routine' : 'silk')) === 'routine' ? row('Alexa routine name', txt('alexa_routine', s.alexa_routine || '', 'Exact name from the Alexa app'), 'The routine\'s name as it appears in the Alexa app, not the phrase you say.') : '')
+        + row('Dashboard address for Silk', '<div class="esv-inline"><input type="text" readonly id="esv-silkurl" value="' + esvEsc(esvBaseUrl(h) + '/' + esvDash() + '/echo-show?esv_device=1') + '"><button id="esv-copy-silk" type="button" class="esv-btn tonal">Copy</button></div>',
+          'Open this once in Silk on the Echo (or in your routine). The <code>?esv_device=1</code> ending tells the dashboard it is on the Echo\'s own screen.', true)
         + row('Bring it back after', '<div class="esv-inline">' + txt('reopen_minutes', String(s.reopen_minutes || 3), '3') + '<span class="unit">minutes</span></div>', 'How long the Echo may show something else before the dashboard reopens. 0 = never.')
         + row('Room sensor', sel('presence_sensor', this._ids('binary_sensor').filter((id) => ['occupancy', 'motion', 'presence'].includes((h.states[id].attributes || {}).device_class)).map((id) => [id, this._fname(id) + '  (' + id + ')']), s.presence_sensor, 'None'), 'When someone walks in, and every hour while the room stays occupied, the Echo is told to open the dashboard. Skipped while a recipe, timer or music is playing.')
         + row('Active hours', '<div class="esv-trio"><label>Weekdays from<input type="time" data-k="active_weekday" value="' + esvEsc(s.active_weekday || '') + '"></label><label>Weekends from<input type="time" data-k="active_weekend" value="' + esvEsc(s.active_weekend || '') + '"></label><label>Until<input type="time" data-k="active_until" value="' + esvEsc(s.active_until || '') + '"></label></div>', 'Outside these hours Home Assistant leaves the Echo alone. Leave empty to run at any time.', true), 'mdi:refresh-auto') : '';
@@ -840,7 +846,7 @@ class EchoShowViewSetup extends HTMLElement {
     this.querySelectorAll('[data-seg]').forEach((el) => el.addEventListener('click', () => {
       const k = el.dataset.seg;
       this._s[k] = el.dataset.v;
-      if (k === 'music_mode') { this._render(); return; }
+      if (k === 'music_mode' || k === 'reopen_method') { this._render(); return; }
       el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
     }));
     const nq = this.querySelector('#esv-navq');
@@ -852,6 +858,8 @@ class EchoShowViewSetup extends HTMLElement {
     this.querySelectorAll('.esv-save').forEach((b) => b.addEventListener('click', () => this._save()));
     const cp = this.querySelector('#esv-copy');
     if (cp) cp.addEventListener('click', () => { const i = this.querySelector('#esv-hook'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } cp.textContent = 'Copied'; });
+    const cps = this.querySelector('#esv-copy-silk');
+    if (cps) cps.addEventListener('click', () => { const i = this.querySelector('#esv-silkurl'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } cps.textContent = 'Copied'; });
     const pr = this.querySelector('#esv-print');
     if (pr) pr.addEventListener('click', () => {
       const w = window.open('', '_blank');
@@ -1209,7 +1217,7 @@ async function esvInstall(hass, s, prev, log) {
     return;
   }
   if (esvBrowser(s)) {
-    log('Stock Echo: open ' + esvBaseUrl(hass) + '/' + s.dash + '/echo-show?esv_device=1 once in Silk on the Echo' + (s.alexa_routine ? ', and make the Alexa routine "' + s.alexa_routine + '" open it' : '') + ' (see docs/STOCK_ECHO.md).', 'ok');
+    log('Stock Echo: open ' + esvBaseUrl(hass) + '/' + s.dash + '/echo-show?esv_device=1 once in Silk on the Echo' + (esvRoutine(s) ? ', and make the Alexa routine "' + esvRoutine(s) + '" open it' : ' (Home Assistant says "open Silk" to bring it back)') + ' (see docs/STOCK_ECHO.md).', 'ok');
     return;
   }
 
@@ -1375,18 +1383,21 @@ function esvReopenAutomation(s, P, label) {
   if (!mins || !s.alexa_player) return null;
   // With a routine name, run that routine; without one, say "open Silk" to the Echo, which reopens
   // Silk on the last page it showed (the dashboard).
-  const open = s.alexa_routine ? { media_content_type: 'routine', media_content_id: s.alexa_routine } : { media_content_type: 'custom', media_content_id: 'open silk' };
+  const open = esvRoutine(s) ? { media_content_type: 'routine', media_content_id: esvRoutine(s) } : { media_content_type: 'custom', media_content_id: 'open silk' };
   const vp = 'input_text.' + P + 'viewport';
   return {
     id: P + 'reopen_dashboard',
     alias: 'Echo Show View (' + label + ') - Reopen the dashboard',
-    description: 'Stock Echo: when the dashboard has not answered for ' + mins + ' minutes (Alexa took over the screen), ' + (s.alexa_routine ? 'run the Alexa routine "' + s.alexa_routine + '"' : 'tell the Echo "open Silk"') + ' so the dashboard comes back.',
+    description: 'Stock Echo: when the dashboard has not answered for ' + mins + ' minutes (Alexa took over the screen), ' + (esvRoutine(s) ? 'run the Alexa routine "' + esvRoutine(s) + '"' : 'tell the Echo "open Silk"') + ' so the dashboard comes back.',
     mode: 'single',
     triggers: [{ trigger: 'time_pattern', minutes: '/1' }, { trigger: 'homeassistant', event: 'start' }],
     conditions: esvActiveHours(s),
     actions: [{
       if: [{ condition: 'template', value_template: "{{ is_state('" + vp + "', '?') and (now() - states." + vp + ".last_changed).total_seconds() > " + (mins * 60 - 20) + ' }}' }],
       then: [
+        { alias: 'Refresh the Alexa connection (it can go stale)', action: 'homeassistant.reload_config_entry', target: { entity_id: s.alexa_player }, continue_on_error: true },
+        { wait_template: "{{ states('" + s.alexa_player + "') not in ['unavailable', 'unknown'] }}", timeout: '00:01:00', continue_on_timeout: true },
+        { delay: '00:00:05' },
         { action: 'media_player.play_media', target: { entity_id: s.alexa_player }, data: open },
         { action: 'input_text.set_value', target: { entity_id: vp }, data: { value: 'reopened' } },
       ],
@@ -1416,7 +1427,7 @@ function esvActiveText(s) {
    photo screensaver. Refreshes the Alexa Media connection first, since it can go stale and drop commands. */
 function esvPresenceAutomation(s, P, label) {
   if (!s.presence_sensor || !s.alexa_player) return null;
-  const open = s.alexa_routine ? { media_content_type: 'routine', media_content_id: s.alexa_routine } : { media_content_type: 'custom', media_content_id: 'open silk' };
+  const open = esvRoutine(s) ? { media_content_type: 'routine', media_content_id: esvRoutine(s) } : { media_content_type: 'custom', media_content_id: 'open silk' };
   const music = s.music_mode === 'sonos' ? s.sonos_player : s.music_player;
   const notPlaying = (id, alias) => ({ alias, condition: 'not', conditions: [{ condition: 'state', entity_id: id, state: 'playing' }] });
   const conditions = esvActiveHours(s).concat([
@@ -1429,7 +1440,7 @@ function esvPresenceAutomation(s, P, label) {
   return {
     id: P + 'reopen_on_presence',
     alias: 'Echo Show View (' + label + ') - Reopen the dashboard when the room is occupied',
-    description: 'Stock Echo: when someone walks into the room, and at the top of every hour while it stays occupied, ' + (s.alexa_routine ? 'run the Alexa routine "' + s.alexa_routine + '"' : 'tell the Echo "open Silk"') + ' so the dashboard comes back from Amazon\'s screensaver. Skipped while a recipe is open, a timer is ringing, or something is playing.' + esvActiveText(s),
+    description: 'Stock Echo: when someone walks into the room, and at the top of every hour while it stays occupied, ' + (esvRoutine(s) ? 'run the Alexa routine "' + esvRoutine(s) + '"' : 'tell the Echo "open Silk"') + ' so the dashboard comes back from Amazon\'s screensaver. Skipped while a recipe is open, a timer is ringing, or something is playing.' + esvActiveText(s),
     mode: 'single',
     triggers: [
       { trigger: 'state', entity_id: s.presence_sensor, from: 'off', to: 'on', id: 'enter' },
