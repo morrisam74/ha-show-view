@@ -227,12 +227,27 @@
 
   // Recent sends: kept only on this phone, for one-tap resends.
   var RK = 'esv-share-recent-' + key;
-  var recent = function () { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch (e) { return []; } };
+  var recent = function () { try { return JSON.parse(localStorage.getItem(RK) || '[]').map(function (x) { if (x.auto !== false && x.title === nice0(x.url)) x.title = nice(x.url); return x; }); } catch (e) { return []; } };
+  var nice0 = function (url) { try { var p = new URL(url).pathname.split('/').filter(Boolean).pop() || ''; p = decodeURIComponent(p).replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').replace(/\b\d{3,}\b/g, '').trim(); return p ? p.charAt(0).toUpperCase() + p.slice(1) : host(url); } catch (e) { return ''; } };
   var host = function (url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  // Short links (share.google, bit.ly, pin.it…) end in a random code, not the recipe's name.
+  var SHORT = /^(share\.google|g\.co|goo\.gl|bit\.ly|tinyurl\.com|t\.co|pin\.it|a\.co|amzn\.to|fb\.me|l\.facebook\.com|lnkd\.in|ow\.ly|buff\.ly|rebrand\.ly|cutt\.ly|is\.gd|youtu\.be|vm\.tiktok\.com|on\.\w+\.\w+)$/i;
   var nice = function (url) {
-    try { var p = new URL(url).pathname.split('/').filter(Boolean).pop() || ''; p = decodeURIComponent(p).replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').replace(/\b\d{3,}\b/g, '').trim(); return p ? p.charAt(0).toUpperCase() + p.slice(1) : host(url); }
-    catch (e) { return url; }
+    try {
+      var h = host(url);
+      if (SHORT.test(h)) return 'Recipe link from ' + h;
+      // The last part of the address that reads like words, e.g. /recipe/10813/best-chocolate-chip-cookies/
+      var segs = new URL(url).pathname.split('/').filter(Boolean).reverse();
+      for (var k = 0; k < segs.length; k++) {
+        var p = decodeURIComponent(segs[k]).replace(/\.\w+$/, '');
+        if (!/[a-z]{2,}[-_+][a-z]{2,}/i.test(p)) continue;
+        var w = p.replace(/[-_+]+/g, ' ').replace(/\b\d{3,}\b/g, '').replace(/\s+/g, ' ').trim();
+        if (w) return w.charAt(0).toUpperCase() + w.slice(1);
+      }
+      return 'Recipe link from ' + h;
+    } catch (e) { return url; }
   };
+
   var remember = function (url, title) {
     try { var r = recent().filter(function (x) { return x.url !== url; }); r.unshift({ url: url, title: title || nice(url), at: Date.now() }); localStorage.setItem(RK, JSON.stringify(r.slice(0, 5))); } catch (e) {}
     drawRecent();

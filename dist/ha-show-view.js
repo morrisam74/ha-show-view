@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.5.4';
-const ESV_BUILD = '1.5.4+ecb53f8.1798329062';
+const ESV_VERSION = '1.5.5';
+const ESV_BUILD = '1.5.5+22aa3f2.1798329599';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
