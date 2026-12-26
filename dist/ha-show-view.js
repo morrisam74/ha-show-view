@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.5.0';
-const ESV_BUILD = '1.5.0+cba1720.1798229452';
+const ESV_VERSION = '1.5.1';
+const ESV_BUILD = '1.5.1+c1cf24e.1798253698';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2530,6 +2530,7 @@ function esvValues(s, hass) {
     ['__MA_PLAYER__', ma],
     ['__WEATHER_CITY__', esvEsc(s.weather_city || 'My Location')],
     ['__WEATHER__', s.weather],
+    ['__NIGHT_DIM__', ['0', '0.4', '0.6', '0.75', '0.85'].includes(String(s.night_dim == null ? '0.6' : s.night_dim)) ? String(s.night_dim == null ? '0.6' : s.night_dim) : '0.6'],
     ['__TEMP_SENSOR__', /^sensor\.[a-z0-9_]+$/.test(s.temp_sensor || '') ? s.temp_sensor : 'sensor.none'],
     ['__WEATHER_BACKUP__', (s.weather_backup && s.weather_backup !== s.weather) ? s.weather_backup : 'weather.none'],
     ['__CRIT3D_BASE__', ESV_BASE + 'critters3d/'],
@@ -2891,6 +2892,8 @@ class EchoShowViewSetup extends HTMLElement {
     P.clock = () => group('Clock', row('Font', sel('clock_font', fonts, s.clock_font)) + row('Weight', '<div class="esv-seg">' + ['Thin', 'Regular', 'Bold'].map((v) => '<button type="button" data-seg="clock_weight" data-v="' + v + '" class="' + (s.clock_weight === v ? 'on' : '') + '">' + v + '</button>').join('') + '</div>')
       + row('24-hour clock', sw('clock_24h', !!s.clock_24h)) + row('Characters', sel('characters', T.charOptions, s.characters), 'The seasonal characters on the clock page.')
       + row('Start page', sel('start_page', [['1', 'Clock'], ['0', 'Wallpapers'], ['2', 'Timers'], ['3', 'Cameras'], ['4', 'Now playing'], ['5', 'Weather and calendar'], ['6', 'Home (thermostat and buttons)']], String(s.start_page == null ? 1 : s.start_page)), 'Where the Echo opens and goes back to: the home button, waking up, and after a while on another page.'), 'mdi:clock-outline')
+      + group('Dark room', row('Extra dimming when the room is dark', sel('night_dim', [['0', 'Off'], ['0.4', 'A little'], ['0.6', 'Medium'], ['0.75', 'Strong'], ['0.85', 'Darkest']], String(s.night_dim == null ? '0.6' : s.night_dim)),
+        'Once the screen is at its lowest backlight, the dashboard darkens itself further when the Echo\'s light sensor reads 2 lux or less, and lifts as soon as the room brightens (5 lux), Hey Jarvis is said or a timer rings. Taps still work.'), 'mdi:weather-night')
       + group('Screensaver', row('Screensaver after 5 minutes', sw('screensaver', s.screensaver !== false))
         + row('Lights that wake it', txt('wake_lights', esvList(s.wake_lights).join(', '), 'e.g. light.kitchen, light.island'), 'Entity ids, comma separated.')
         + row('Buttons that wake it', txt('wake_events', esvList(s.wake_events).join(', '), 'e.g. event.doorbell'), 'Event entities.')
