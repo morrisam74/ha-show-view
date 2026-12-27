@@ -69,35 +69,32 @@ def _expand(p):
 
 
 @pyscript_compile
-def _easter(y):
-    from datetime import datetime
-    a, b, c = y % 19, y // 100, y % 100
-    d, e = b // 4, b % 4
-    g = (8 * b + 13) // 25
-    h = (19 * a + b - d - g + 15) % 30
-    i, k = c // 4, c % 4
-    l = (32 + 2 * e + 2 * i - h - k) % 7
-    m = (a + 11 * h + 19 * l) // 433
-    mo = (h + l - 7 * m + 90) // 25
-    return datetime(y, mo, (h + l - 7 * m + 33 * mo + 19) % 32)
-
-
-@pyscript_compile
-def _nth(y, m, wd, n):
-    """n-th weekday (0=Mon) of month m; n=-1 for the last one."""
-    from datetime import datetime, timedelta
-    if n > 0:
-        d = datetime(y, m, 1)
-        d += timedelta(days=(wd - d.weekday()) % 7 + 7 * (n - 1))
-        return d
-    d = datetime(y, m + 1, 1) - timedelta(days=1) if m < 12 else datetime(y, 12, 31)
-    return d - timedelta(days=(d.weekday() - wd) % 7)
-
-
-@pyscript_compile
 def _occasions(now=None):
     """Folder names (normalised) for the season, any holiday coming up, and Anytime."""
     from datetime import datetime, timedelta
+    def _easter(y):
+        from datetime import datetime
+        a, b, c = y % 19, y // 100, y % 100
+        d, e = b // 4, b % 4
+        g = (8 * b + 13) // 25
+        h = (19 * a + b - d - g + 15) % 30
+        i, k = c // 4, c % 4
+        l = (32 + 2 * e + 2 * i - h - k) % 7
+        m = (a + 11 * h + 19 * l) // 433
+        mo = (h + l - 7 * m + 90) // 25
+        return datetime(y, mo, (h + l - 7 * m + 33 * mo + 19) % 32)
+
+
+    def _nth(y, m, wd, n):
+        """n-th weekday (0=Mon) of month m; n=-1 for the last one."""
+        from datetime import datetime, timedelta
+        if n > 0:
+            d = datetime(y, m, 1)
+            d += timedelta(days=(wd - d.weekday()) % 7 + 7 * (n - 1))
+            return d
+        d = datetime(y, m + 1, 1) - timedelta(days=1) if m < 12 else datetime(y, 12, 31)
+        return d - timedelta(days=(d.weekday() - wd) % 7)
+
     n = now or datetime.now()
     t = datetime(n.year, n.month, n.day)
     y = t.year
