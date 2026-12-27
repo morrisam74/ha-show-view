@@ -8,6 +8,15 @@ The folder can follow the calendar: {month} (December), {month_lower} (december)
 {mon} (Dec), {month_num} (12) and {year} (2026) are filled in at each scan, so
 /config/www/{month} switches to next month's pictures on the 1st.
 
+When the folder ends in a month ({month}, {mon}, {month_num}...), folders next to it
+named after the season and the holiday coming up are shown too, so
+/media/{month} also shows /media/Winter in winter and /media/Christmas in December:
+  Seasons: Winter (Dec-Feb), Spring (Mar-May), Summer (Jun-Aug), Fall or Autumn (Sep-Nov)
+  Holidays: New-Year, Valentines, St-Patricks, Easter, Mothers-Day, Memorial-Day,
+  Fathers-Day, Fourth-of-July, Labor-Day, Halloween, Thanksgiving, Christmas,
+  plus an Anytime (or All-Year) folder shown all year.
+Folder names can use spaces, dashes or no separator, in any case.
+
 * echo_show_view_scan_wallpapers(source, cache, sensor)
   Reads the pictures in `source`, saves screen-sized copies (<name>.jpg) and
   thumbnails (thumbs/<name>.jpg) into `cache` (a folder under /config/www so the
@@ -57,6 +66,83 @@ def _expand(p):
                  ("{month}", n.strftime("%B")), ("{mon}", n.strftime("%b")), ("{year}", n.strftime("%Y"))):
         s = s.replace(k, v)
     return s
+
+
+def _easter(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 19 * l) // 433
+    mo = (h + l - 7 * m + 90) // 25
+    return datetime(y, mo, (h + l - 7 * m + 33 * mo + 19) % 32)
+
+
+def _nth(y, m, wd, n):
+    """n-th weekday (0=Mon) of month m; n=-1 for the last one."""
+    from datetime import timedelta
+    if n > 0:
+        d = datetime(y, m, 1)
+        d += timedelta(days=(wd - d.weekday()) % 7 + 7 * (n - 1))
+        return d
+    d = datetime(y, m + 1, 1) - timedelta(days=1) if m < 12 else datetime(y, 12, 31)
+    return d - timedelta(days=(d.weekday() - wd) % 7)
+
+
+def _occasions(now=None):
+    """Folder names (normalised) for the season, any holiday coming up, and Anytime."""
+    from datetime import timedelta
+    n = now or datetime.now()
+    t = datetime(n.year, n.month, n.day)
+    y = t.year
+    m = t.month
+    names = ["anytime", "allyear", "always"]
+    names += [{12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring",
+               6: "summer", 7: "summer", 8: "summer", 9: "fall", 10: "fall", 11: "fall"}[m]]
+    if m in (9, 10, 11):
+        names.append("autumn")
+
+    def win(day, before, after=0):
+        return day - timedelta(days=before) <= t <= day + timedelta(days=after)
+    hol = [
+        (("newyear", "newyears", "newyearseve"), win(datetime(y + 1, 1, 1), 6) or win(datetime(y, 1, 1), 0, 6)),
+        (("valentines", "valentinesday", "valentine"), datetime(y, 2, 1) <= t <= datetime(y, 2, 14)),
+        (("stpatricks", "stpatricksday", "saintpatricks"), datetime(y, 3, 10) <= t <= datetime(y, 3, 17)),
+        (("easter",), win(_easter(y), 14, 1)),
+        (("mothersday",), win(_nth(y, 5, 6, 2), 7)),
+        (("memorialday",), win(_nth(y, 5, 0, -1), 5)),
+        (("fathersday",), win(_nth(y, 6, 6, 3), 7)),
+        (("fourthofjuly", "july4th", "july4", "independenceday", "4thofjuly"), datetime(y, 6, 27) <= t <= datetime(y, 7, 5)),
+        (("laborday",), win(_nth(y, 9, 0, 1), 5)),
+        (("halloween",), m == 10),
+        (("thanksgiving",), datetime(y, 11, 1) <= t <= _nth(y, 11, 3, 4) + timedelta(days=1)),
+        (("christmas", "xmas"), datetime(y, 11, 27) <= t <= datetime(y, 12, 26)),
+    ]
+    for keys, on in hol:
+        if on:
+            names += list(keys)
+    return names
+
+
+MONTH_TOKENS = ("{month}", "{mon}", "{month_num}", "{month_lower}")
+
+
+@pyscript_compile
+def _occasion_dirs(src, names):
+    """Folders next to `src` whose names match the season, a holiday or Anytime."""
+    import os, re
+    parent = os.path.dirname(src.rstrip("/"))
+    if not parent or not os.path.isdir(parent):
+        return []
+    want = set(names)
+    out = []
+    for d in sorted(os.listdir(parent)):
+        full = os.path.join(parent, d)
+        if os.path.isdir(full) and full.rstrip("/") != src.rstrip("/") and re.sub(r"[^a-z0-9]", "", d.lower()) in want:
+            out.append(full)
+    return out
 
 
 def _ok_path(p, default, need_www=False):
@@ -305,8 +391,13 @@ def echo_show_view_scan_wallpapers(source=None, cache=None, sensor=None, count_o
                     attrs["album_synced"] = datetime.now().timestamp()
                     attrs["album_count"] = acount
                 attrs["album_message"] = amsg
-    files, made = task.executor(_scan, src, cache, bool(count_only), [adir] if album else [])
-    attrs.update({"files": files or [], "source": src, "source_pattern": pattern, "cache": cache, "icon": "mdi:image-multiple",
+    extra = [adir] if album else []
+    occ = []
+    if any(tok in pattern.rstrip("/").split("/")[-1] for tok in MONTH_TOKENS):
+        occ = task.executor(_occasion_dirs, src, _occasions())
+        extra += occ
+    files, made = task.executor(_scan, src, cache, bool(count_only), extra)
+    attrs.update({"files": files or [], "source": src, "source_pattern": pattern, "also_from": occ, "cache": cache, "icon": "mdi:image-multiple",
                   "message": "" if files is not None else "Folder not found: " + src})
     if count_only:
         attrs["album_count"] = acount

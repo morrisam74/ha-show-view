@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.5.5';
-const ESV_BUILD = '1.5.5+22aa3f2.1798329599';
+const ESV_VERSION = '1.6.0';
+const ESV_BUILD = '1.6.0+56d028d.1798399823';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2899,7 +2899,7 @@ class EchoShowViewSetup extends HTMLElement {
         + row('Buttons that wake it', txt('wake_events', esvList(s.wake_events).join(', '), 'e.g. event.doorbell'), 'Event entities.')
         + row('Motion sensors that wake it', txt('wake_motion', esvList(s.wake_motion).join(', '), 'e.g. binary_sensor.kitchen_motion')), 'mdi:sleep');
     P.bg = () => group('Pictures', row('Background folder', '<div class="esv-inline">' + txt('bg_source', s.bg_source) + '<button id="esv-check" type="button" class="esv-btn tonal"' + (extras ? '' : ' disabled') + '>Check</button></div><div id="esv-check-out" class="esv-out"></div>',
-      'Any folder Home Assistant can read: <code>/config/www/…</code> or <code>/media/…</code>. Use <code>{month}</code>, <code>{mon}</code>, <code>{month_num}</code> or <code>{year}</code> to change with the calendar, e.g. <code>/config/www/{month}</code>.', true)
+      'Any folder Home Assistant can read: <code>/config/www/…</code> or <code>/media/…</code>. Use <code>{month}</code>, <code>{mon}</code>, <code>{month_num}</code> or <code>{year}</code> to change with the calendar, e.g. <code>/media/{month}</code>. With a month folder, folders beside it named for the season (<b>Winter</b>, <b>Spring</b>, <b>Summer</b>, <b>Fall</b>), a coming holiday (<b>Christmas</b>, <b>Halloween</b>, <b>Thanksgiving</b>, <b>Fourth-of-July</b>, <b>Valentines</b>, <b>New-Year</b>, <b>Easter</b>…) or <b>Anytime</b> are shown too.', true)
       + row('Online album', '<div class="esv-inline">' + txt('bg_album', s.bg_album || '', 'https://photos.app.goo.gl/… or https://www.dropbox.com/scl/fo/…') + '<button id="esv-check-album" type="button" class="esv-btn tonal"' + (extras ? '' : ' disabled') + '>Check</button></div><div id="esv-check-album-out" class="esv-out"></div>',
         'Optional. A <b>Google Photos</b> shared album or <b>Dropbox</b> shared folder link. Downloaded about once an hour and kept for when the internet drops. Up to 300 pictures.', true)
       + (extras ? '' : note('warn', 'mdi:puzzle-outline', 'Folders, albums and the daily picture need the Pyscript extras (docs/EXTRAS.md).')), 'mdi:folder-image')
