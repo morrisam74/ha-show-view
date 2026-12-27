@@ -47,6 +47,25 @@ Put these in the folder path and they're filled in each time the folder is read:
 
 For example `/config/www/{month}` reads `/config/www/December` now and `/config/www/January` from the 1st. `/media/photos/{year}/{month}` works the same way. Use **Check folder** on the setup page to see how many pictures it finds.
 
+**Seasons and holidays.** When the folder ends in a month, folders next to it named for the season or a holiday coming up are mixed in automatically. With `/media/{month}`, on December 20 the Echo shows `/media/December`, `/media/Winter` and `/media/Christmas` together.
+
+| Folder | Shown |
+|---|---|
+| `Winter`, `Spring`, `Summer`, `Fall` (or `Autumn`) | Dec–Feb, Mar–May, Jun–Aug, Sep–Nov |
+| `New-Year` | Dec 26 – Jan 7 |
+| `Valentines` | Feb 1–14 |
+| `St-Patricks` | Mar 10–17 |
+| `Easter` | the two weeks before Easter |
+| `Mothers-Day`, `Fathers-Day` | the week before |
+| `Memorial-Day`, `Labor-Day` | the 5 days before |
+| `Fourth-of-July` | Jun 27 – Jul 5 |
+| `Halloween` | all of October |
+| `Thanksgiving` | Nov 1 to the day after Thanksgiving |
+| `Christmas` | Nov 27 – Dec 26 |
+| `Anytime` (or `All-Year`) | all year |
+
+Names can use spaces, dashes or no separator, in any case (`Fourth of July`, `fourth-of-july`, `FourthOfJuly`). Folders you don't have are simply skipped.
+
 ### Hiding pictures
 
 To keep a picture out of the gallery without deleting it, move it into a folder called `Hidden` inside the background folder. The `pyscript.echo_show_view_hide_wallpapers` action does this for you (`unhide: true` moves them back).
