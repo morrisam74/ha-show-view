@@ -68,6 +68,7 @@ def _expand(p):
     return s
 
 
+@pyscript_compile
 def _easter(y):
     a, b, c = y % 19, y // 100, y % 100
     d, e = b // 4, b % 4
@@ -80,6 +81,7 @@ def _easter(y):
     return datetime(y, mo, (h + l - 7 * m + 33 * mo + 19) % 32)
 
 
+@pyscript_compile
 def _nth(y, m, wd, n):
     """n-th weekday (0=Mon) of month m; n=-1 for the last one."""
     from datetime import timedelta
@@ -91,6 +93,7 @@ def _nth(y, m, wd, n):
     return d - timedelta(days=(d.weekday() - wd) % 7)
 
 
+@pyscript_compile
 def _occasions(now=None):
     """Folder names (normalised) for the season, any holiday coming up, and Anytime."""
     from datetime import timedelta
