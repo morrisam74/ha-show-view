@@ -60,21 +60,21 @@ Press `button.<portal>_go_to_dashboard` to open the new dashboard straight away.
 
 With **adaptive brightness** on, the Portal+ follows its own light sensor. If it's too dim for your room, raise the **brightness curve** in Kiosk Satellite (on the Portal or its remote page) under **Screen & Audio → Adaptive brightness**: tap a point and type a new light level or percentage.
 
-The sensor reads low (often 30 to 60 lux in a normally lit room), and the standard curve is steep there, so the screen keeps dipping as the light shifts. These settings keep it steady:
+The sensor reads low: often 30 to 60 lux in a normally lit room, and only 2 or 3 with its back to a bright window and the lamps off. The standard curve is steep there, so the screen dips as the light shifts or goes too dark by day. These settings keep it steady:
 
 | Setting | Value |
 |---|---|
-| Point 1 | 5 lux, 15% |
-| Point 2 | 15 lux, 100% |
+| Point 1 | 1 lux, 70% |
+| Point 2 | 2 lux, 100% |
 | Point 3 | 77 lux, 100% |
 | Point 4 | 300 lux, 100% |
 | Response delay | 15 seconds |
 
-The screen then stays at full brightness in any lit room and only dims once the room is nearly dark. Lower the 100% values if that's too bright for you.
+The screen then stays at full brightness while you can see in the room. Lower the 100% values if that's too bright for you. The automation below does the real dimming at night.
 
 To keep a fixed level instead, turn adaptive brightness off and set `light.<portal>_screen`.
 
-To dim the screen further in a dark room, add this automation and change the entity names to yours:
+To dim the screen in a dark room after sunset, add this automation and change the entity names to yours:
 
 ```yaml
 alias: Portal+ - Dim the screen when the room is dark
@@ -82,11 +82,14 @@ triggers:
   - trigger: numeric_state
     entity_id: sensor.my_portal_ambient_light
     below: 2.5
-    for: "00:00:20"
+    for: "00:01:00"
   - trigger: numeric_state
     entity_id: sensor.my_portal_ambient_light
     above: 4.5
     for: "00:00:05"
+  - trigger: state
+    entity_id: sun.sun
+    to: above_horizon
   - trigger: homeassistant
     event: start
   - trigger: time_pattern
@@ -94,6 +97,9 @@ triggers:
 actions:
   - choose:
       - conditions:
+          - condition: state
+            entity_id: sun.sun
+            state: below_horizon
           - condition: numeric_state
             entity_id: sensor.my_portal_ambient_light
             below: 2.5
@@ -110,9 +116,14 @@ actions:
             data:
               brightness: 1
       - conditions:
-          - condition: numeric_state
-            entity_id: sensor.my_portal_ambient_light
-            above: 4.5
+          - condition: or
+            conditions:
+              - condition: numeric_state
+                entity_id: sensor.my_portal_ambient_light
+                above: 4.5
+              - condition: state
+                entity_id: sun.sun
+                state: above_horizon
           - condition: state
             entity_id: switch.my_portal_adaptive_brightness
             state: "off"
@@ -123,7 +134,7 @@ actions:
 mode: restart
 ```
 
-This turns adaptive brightness back on when the room is lit, so leave it out if you want a fixed level.
+This turns adaptive brightness back on when the room is lit or the sun comes up, so leave it out if you want a fixed level.
 
 An Echo Show View dashboard can also darken its own picture in a dark room: see **Dark room → Extra dimming when the room is dark** in its setup. Other dashboards only get the lower backlight.
 
