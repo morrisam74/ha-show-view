@@ -58,7 +58,9 @@ Press `button.<portal>_go_to_dashboard` to open the new dashboard straight away.
 
 ### Brightness
 
-With **adaptive brightness** on, the Portal+ follows its own light sensor, and a level you set by hand gets overridden. To keep a fixed level, turn it off and set `light.<portal>_screen`.
+With **adaptive brightness** on, the Portal+ follows its own light sensor. If it's too dim for your room, raise the **brightness curve** in Kiosk Satellite (on the Portal or its remote page) under **Screen & Audio → Adaptive brightness**: tap a point and type a new percentage. For example, 70% at 20 lux and 100% at 77 lux suits a room lit by lamps.
+
+To keep a fixed level instead, turn adaptive brightness off and set `light.<portal>_screen`.
 
 To dim the screen further in a dark room, add this automation and change the entity names to yours:
 
