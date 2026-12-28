@@ -14,7 +14,7 @@ The order is:
 
 You can add another of your dashboards as an extra page on the far left, before the wallpapers: setup → Clock & screensaver → **Dashboard page**. The button at the bottom right of that page makes it the main page (the one the screen opens on and goes back to); tap it again to go back to the clock.
 
-After 1 minute untouched, the Echo returns to the Clock. It stays put on the Camera face, on the Timers face while a timer runs, and on a recipe.
+After 1 minute untouched, the Echo returns to the Clock. It stays put on the Camera face, on the Dashboard page (it has its own home button), on the Timers face while a timer runs, and on a recipe.
 
 ## Voice
 
