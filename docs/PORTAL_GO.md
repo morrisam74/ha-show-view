@@ -1,6 +1,8 @@
 # Meta Portal Go (and other Portals) with Kiosk Satellite
 
-Meta's Portal smart displays can run Kiosk Satellite and Echo Show View once ADB is turned on. No flashing or rooting is needed. These steps were worked out on a **Portal Go** (codename `terry`, Android 10). The other Portal models also have the Debug menu and should work the same way, but they haven't been tested here.
+> **Have a Portal+?** It has its own page: **[PORTAL_PLUS.md](PORTAL_PLUS.md)**.
+
+Meta's Portal smart displays can run Kiosk Satellite and Echo Show View once ADB is turned on. No flashing or rooting is needed. These steps were worked out on a **Portal Go** (codename `terry`, Android 10). The other Portal models also have the Debug menu and should work the same way. The scripts check the Android version and use the right commands for it.
 
 Scripts for every step are in [`tools/portal`](../tools/portal). There's a `.cmd` for Windows (double-click it) and `portal.sh` for macOS/Linux. Each Windows script writes a `.log` file next to itself, so if something goes wrong there's a record to look at or paste into an issue.
 
@@ -77,6 +79,10 @@ After that, updates install from the Portal itself, over Wi-Fi, with no cable, i
 The Portal turns Wi-Fi ADB off when it reboots. For later changes, plug the cable in for a moment and run **`4-wifi-adb.cmd`** (or `./portal.sh wifi <ip>`). You don't need ADB for everyday use: Kiosk Satellite updates itself, and Home Assistant controls the Portal over Wi-Fi.
 
 Home Assistant only offers **Restart app** for a Portal. To restart the whole device, run **`5-reboot.cmd`**, or hold the power button.
+
+## More than one Portal
+
+The scripts always use the Portal plugged in by USB, so others on Wi-Fi ADB are left alone. With no cable, pass the address of the one you want, for example `4-wifi-adb.cmd -Ip 192.168.x.x`. Give each Portal its own name in Kiosk Satellite so their entities don't clash in Home Assistant.
 
 ## Undo
 

@@ -2,8 +2,7 @@
 #    The Portal turns Wi-Fi ADB off again when it reboots; plug the cable in and run this to turn it back on.
 param([string]$Ip)
 . "$PSScriptRoot\portal-common.ps1"; Start-PortalScript '4-wifi-adb'
-$d = Run-Adb @('devices','-l')
-if ($d -match '\sdevice\s' -and $d -notmatch ':5555') {
+if ((Connect-Portal $Ip) -and $env:ANDROID_SERIAL -notmatch ':\d+$') {
   $ipLine = Run-Adb @('shell','ip','-f','inet','addr','show','wlan0'); if ($ipLine -match 'inet (\d+\.\d+\.\d+\.\d+)') { $Ip = $Matches[1] }
   Run-Adb @('tcpip','5555') | Out-Null; Start-Sleep 3
 }

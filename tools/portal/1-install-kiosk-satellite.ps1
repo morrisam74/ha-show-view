@@ -1,4 +1,5 @@
-# 1) Installs (or updates) the latest Kiosk Satellite on a Meta Portal (tested on the Portal Go, Android 10) over USB,
+# 1) Installs (or updates) the latest Kiosk Satellite on a Meta Portal (tested on the Portal Go, Android 10,
+#    and the first-generation Portal+, Android 9) over USB,
 #    grants its permissions (including installing its own updates), opens it, and turns on Wi-Fi ADB until the next reboot.
 param([string]$Ip)
 . "$PSScriptRoot\portal-common.ps1"; Start-PortalScript '1-install-kiosk-satellite'
@@ -16,8 +17,17 @@ foreach ($abi in ($abis -split ',')) { $pick = $apks | Where-Object { $_.name -l
 if (-not $pick) { $pick = $apks | Where-Object { $_.name -notmatch 'arm|x86' } | Select-Object -First 1 }
 if (-not $pick) { Log 'No Kiosk Satellite APK found in the latest release.'; Finish; exit 1 }
 $apk = Join-Path $PSScriptRoot $pick.name
-if (-not (Test-Path $apk)) { Log ("Downloading " + $pick.browser_download_url); Invoke-WebRequest -Uri $pick.browser_download_url -OutFile $apk -UseBasicParsing }
-Run-Adb @('install','-r','-g',$apk) | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar makes the download many times slower
+if (-not (Test-Path $apk) -or (Get-Item $apk).Length -ne $pick.size) {
+  Log ("Downloading " + $pick.browser_download_url + " (about 115 MB)")
+  try { Invoke-WebRequest -Uri $pick.browser_download_url -OutFile $apk -UseBasicParsing } catch { Log "Download failed: $_"; Finish; exit 1 }
+}
+if ((Get-Item $apk).Length -ne $pick.size) { Log 'The download is incomplete. Run this again.'; Finish; exit 1 }
+$inst = Run-Adb @('install','-r','-g',$apk)
+if ($inst -notmatch 'Success') { Log 'The install failed. Copy this log into an issue.'; Finish; exit 1 }
+# Permissions the setup wizard would otherwise ask for on the Portal's screen
+foreach ($op in 'SYSTEM_ALERT_WINDOW','WRITE_SETTINGS','GET_USAGE_STATS') { Run-Adb @('shell','appops','set','me.jxl.kiosk_satellite',$op,'allow') | Out-Null }
+Run-Adb @('shell','dumpsys','deviceidle','whitelist','+me.jxl.kiosk_satellite') | Out-Null
 # Let Kiosk Satellite install its own updates later (the Portal has no settings screen for "Install unknown apps")
 Run-Adb @('shell','appops','set','me.jxl.kiosk_satellite','REQUEST_INSTALL_PACKAGES','allow') | Out-Null
 # Meta's package verifier rejects app updates not signed by Meta (INSTALL_FAILED_VERIFICATION_FAILURE); turn it off
