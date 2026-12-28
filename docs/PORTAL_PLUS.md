@@ -58,7 +58,19 @@ Press `button.<portal>_go_to_dashboard` to open the new dashboard straight away.
 
 ### Brightness
 
-With **adaptive brightness** on, the Portal+ follows its own light sensor. If it's too dim for your room, raise the **brightness curve** in Kiosk Satellite (on the Portal or its remote page) under **Screen & Audio → Adaptive brightness**: tap a point and type a new percentage. For example, 70% at 20 lux and 100% at 77 lux suits a room lit by lamps.
+With **adaptive brightness** on, the Portal+ follows its own light sensor. If it's too dim for your room, raise the **brightness curve** in Kiosk Satellite (on the Portal or its remote page) under **Screen & Audio → Adaptive brightness**: tap a point and type a new light level or percentage.
+
+The sensor reads low (often 30 to 60 lux in a normally lit room), and the standard curve is steep there, so the screen keeps dipping as the light shifts. These settings keep it steady:
+
+| Setting | Value |
+|---|---|
+| Point 1 | 5 lux, 15% |
+| Point 2 | 15 lux, 100% |
+| Point 3 | 77 lux, 100% |
+| Point 4 | 300 lux, 100% |
+| Response delay | 15 seconds |
+
+The screen then stays at full brightness in any lit room and only dims once the room is nearly dark. Lower the 100% values if that's too bright for you.
 
 To keep a fixed level instead, turn adaptive brightness off and set `light.<portal>_screen`.
 
@@ -112,6 +124,8 @@ mode: restart
 ```
 
 This turns adaptive brightness back on when the room is lit, so leave it out if you want a fixed level.
+
+An Echo Show View dashboard can also darken its own picture in a dark room: see **Dark room → Extra dimming when the room is dark** in its setup. Other dashboards only get the lower backlight.
 
 ## After a restart
 
