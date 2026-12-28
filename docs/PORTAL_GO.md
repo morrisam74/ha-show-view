@@ -1,6 +1,13 @@
-# Meta Portal Go (and other Portals) with Kiosk Satellite
+# Meta Portal Go and Portal+ (and other Portals) with Kiosk Satellite
 
-Meta's Portal smart displays can run Kiosk Satellite and Echo Show View once ADB is turned on. No flashing or rooting is needed. These steps were worked out on a **Portal Go** (codename `terry`, Android 10). The other Portal models also have the Debug menu and should work the same way, but they haven't been tested here.
+Meta's Portal smart displays can run Kiosk Satellite and Echo Show View once ADB is turned on. No flashing or rooting is needed. These steps have been used on:
+
+| Portal | Codename | Android | Screen | USB-C port |
+|---|---|---|---|---|
+| **Portal Go** | `terry` | 10 | 1280 x 800 | Under the handle, behind a rubber cover |
+| **Portal+ (first generation)** | `aloha` | 9 | 1920 x 1080 | On the back, no cover |
+
+The other Portal models, including the second-generation Portal+, also have the Debug menu and should work the same way, but they haven't been tested here. The scripts check the Android version and use the right commands for it.
 
 Scripts for every step are in [`tools/portal`](../tools/portal). There's a `.cmd` for Windows (double-click it) and `portal.sh` for macOS/Linux. Each Windows script writes a `.log` file next to itself, so if something goes wrong there's a record to look at or paste into an issue.
 
@@ -43,6 +50,8 @@ Out of the box, the Portal's home button and every reboot go to Meta's own launc
 
 Android 10 shows its "use as home app" dialog only twice. If it was dismissed, the option seems to disappear, and Meta's device manager won't let `cmd package set-home-activity` change it. The script gives Kiosk Satellite Android's **Home role** directly instead, which works. It then presses Home to check.
 
+Android 9, on the first-generation Portal+, has no Home role. There, `cmd package set-home-activity` does work, and the script uses it instead.
+
 ## 5. Turn off WhatsApp (optional)
 
 If the Portal was linked to your WhatsApp, unlink it on your phone first: **WhatsApp → Settings → Linked devices → the Portal → Log out**. The Portal's WhatsApp app will then keep asking you to reconnect. To stop that, run **`3-turn-off-whatsapp.cmd`** (or `./portal.sh whatsapp-off`). It switches the app off without deleting anything. To undo it, run `adb shell pm enable com.facebook.aloha.app.whatsapp`.
@@ -77,6 +86,10 @@ After that, updates install from the Portal itself, over Wi-Fi, with no cable, i
 The Portal turns Wi-Fi ADB off when it reboots. For later changes, plug the cable in for a moment and run **`4-wifi-adb.cmd`** (or `./portal.sh wifi <ip>`). You don't need ADB for everyday use: Kiosk Satellite updates itself, and Home Assistant controls the Portal over Wi-Fi.
 
 Home Assistant only offers **Restart app** for a Portal. To restart the whole device, run **`5-reboot.cmd`**, or hold the power button.
+
+## More than one Portal
+
+The scripts always use the Portal plugged in by USB, so others on Wi-Fi ADB are left alone. With no cable, pass the address of the one you want, for example `4-wifi-adb.cmd -Ip 192.168.x.x`. Give each Portal its own name in Kiosk Satellite so their entities don't clash in Home Assistant.
 
 ## Undo
 

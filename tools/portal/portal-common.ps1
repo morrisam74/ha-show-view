@@ -24,11 +24,20 @@ function Start-PortalScript([string]$name) {
   Log "Using adb: $script:Adb"
 }
 function Connect-Portal([string]$Ip) {
-  # USB first; otherwise Wi-Fi ADB on <ip>:5555
+  # USB first; otherwise Wi-Fi ADB on <ip>:5555. Picks one device, so other Portals on Wi-Fi ADB are left alone.
+  $env:ANDROID_SERIAL = $null
   $d = Run-Adb @('devices','-l')
-  if ($d -match '\sdevice\s') { return $true }
-  if ($Ip) { Run-Adb @('connect', "$($Ip):5555") | Out-Null; Start-Sleep 2; $d = Run-Adb @('devices','-l'); if ($d -match '\sdevice\s') { return $true } }
+  if ($d -match '\sunauthorized') { Log 'The Portal is asking to allow this computer: tick "Always allow", tap Allow on its screen, then run this again.'; return $false }
+  $ready = @([regex]::Matches($d, '(?m)^(\S+)\s+device\s') | ForEach-Object { $_.Groups[1].Value })
+  $usb = @($ready | Where-Object { $_ -notmatch ':\d+$' })
+  if ($usb.Count -gt 1) { Log 'More than one Android device is plugged in by USB. Leave only the Portal plugged in and run this again.'; return $false }
+  if ($usb.Count -eq 1) { $env:ANDROID_SERIAL = $usb[0]; return $true }
+  if ($Ip) {
+    Run-Adb @('connect', "$($Ip):5555") | Out-Null; Start-Sleep 2; $d = Run-Adb @('devices','-l')
+    if ($d -match ('(?m)^' + [regex]::Escape("$($Ip):5555") + '\s+device\s')) { $env:ANDROID_SERIAL = "$($Ip):5555"; return $true }
+  }
   Log 'NO PORTAL FOUND: plug in the USB-C cable (on the Portal Go it is under the handle, behind a rubber cover; photo: https://developers.meta.com/vr/documentation/android-apps/portal-setup/), turn on Settings > Debug > ADB Enabled, and tap Allow on the Portal. For Wi-Fi, pass -Ip <portal address> after running 1-install once over USB.'
   return $false
 }
+function Get-PortalSdk { $n = 0; [void][int]::TryParse((Run-Adb @('shell','getprop','ro.build.version.sdk')).Trim(), [ref]$n); return $n }
 function Finish { Log 'DONE'; Write-Host ''; Write-Host 'Finished. You can close this window.'; if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Press Enter to close' | Out-Null } }
