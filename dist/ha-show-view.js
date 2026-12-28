@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.6.0';
-const ESV_BUILD = '1.6.0+56d028d.1798399823';
+const ESV_VERSION = '1.7.0';
+const ESV_BUILD = '1.7.0+246726c.1798472466';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2688,16 +2688,21 @@ class EchoShowViewStrategy extends HTMLElement {
     esvHomeFace(dash, sh);
     // Start page: the page the Echo opens on and goes back to (home button, after the screensaver, when idle).
     const hasHome = !!(sh.home_climate || sh.home_camera || esvList(sh.home_buttons).length);
-    let sf = parseInt(s.start_page == null ? 1 : s.start_page, 10); if (!(sf >= 0 && sf <= 6) || (sf === 6 && !hasHome)) sf = 1;
+    // Dashboard page: another dashboard as the first page, left of the wallpapers. The pages after it keep
+    // their usual numbers (0 = wallpapers, 1 = clock ...); this one is -1, and __esvLead is the shift.
+    const extra = await esvDashFace(dash, s, hass);
+    window.__esvLead = extra ? 1 : 0;
+    window.__echoLogical = window.__echoLogical || ((sw) => sw.activeIndex - (window.__esvLead || 0));
+    let sf = parseInt(s.start_page == null ? 1 : s.start_page, 10); if (!(sf >= (extra ? -1 : 0) && sf <= 6) || (sf === 6 && !hasHome)) sf = 1;
     window.__esvStartFace = sf;
-    window.__esvFaces = 6 + (hasHome ? 1 : 0);
-    window.__esvStart = (sw) => { try { const removed = !!(sw && sw.slides && sw.slides.length < window.__esvFaces); const L = (window.__esvStartFace == null ? 1 : window.__esvStartFace); const i = (removed && L >= 2) ? L - 1 : L; return Math.max(0, Math.min(i, ((sw && sw.slides) ? sw.slides.length : 7) - 1)); } catch (e) { return 1; } };
+    window.__esvFaces = 6 + (hasHome ? 1 : 0) + (extra ? 1 : 0);
+    window.__esvStart = (sw) => { try { const removed = !!(sw && sw.slides && sw.slides.length < window.__esvFaces); const L = (window.__esvStartFace == null ? 1 : window.__esvStartFace); const i = ((removed && L >= 2) ? L - 1 : L) + (window.__esvLead || 0); return Math.max(0, Math.min(i, ((sw && sw.slides) ? sw.slides.length : 7) - 1)); } catch (e) { return 1 + (window.__esvLead || 0); } };
     const views = dash.views || [];
     // Administrators get a Setup tab (gear) so they can always find their way back; the Echos sign in as a
     // non-admin user and hide the top bar, so for them it stays a hidden subview.
     const admin = !!(hass && hass.user && hass.user.is_admin);
     views.push(Object.assign(esvSetupView(), admin ? { icon: 'mdi:cog' } : { subview: true }));
-    return { title: s.label ? 'Echo Show - ' + s.label : 'Echo Show View', views };
+    return Object.assign({ title: s.label ? 'Echo Show - ' + s.label : 'Echo Show View', views }, extra && extra.templates ? { button_card_templates: extra.templates } : {});
   }
 }
 customElements.get('ll-strategy-dashboard-echo-show-view') || customElements.define('ll-strategy-dashboard-echo-show-view', EchoShowViewStrategy);
@@ -2723,6 +2728,7 @@ class EchoShowViewSetup extends HTMLElement {
       characters: 'Auto (by month)', screensaver: true, music_mode: 'echo', daily_picture: true, bing_market: 'en-US',
       bg_source: '/config/www/echo-show-view/wallpapers' }, this._saved);
     if (!this._s.installed && !this._s.device) this._s.device = 'kiosk';
+    try { this._dashes = (await this._hass.callWS({ type: 'lovelace/dashboards/list' })).filter((d) => d.mode === 'storage' && !d.require_admin && d.url_path !== esvDash()).map((d) => [d.url_path, d.title]); } catch (e) { this._dashes = []; }
     await Promise.race([Promise.all(CARDS.map(([el]) => customElements.whenDefined(el))), new Promise((r) => setTimeout(r, 2500))]);
     this._render();
   }
@@ -2891,7 +2897,8 @@ class EchoShowViewSetup extends HTMLElement {
       + group('Calendars', row('Calendars', checks('calendars', entItems(this._ids('calendar')), calIds), 'Shown with the weather.', true), 'mdi:calendar-month-outline');
     P.clock = () => group('Clock', row('Font', sel('clock_font', fonts, s.clock_font)) + row('Weight', '<div class="esv-seg">' + ['Thin', 'Regular', 'Bold'].map((v) => '<button type="button" data-seg="clock_weight" data-v="' + v + '" class="' + (s.clock_weight === v ? 'on' : '') + '">' + v + '</button>').join('') + '</div>')
       + row('24-hour clock', sw('clock_24h', !!s.clock_24h)) + row('Characters', sel('characters', T.charOptions, s.characters), 'The seasonal characters on the clock page.')
-      + row('Start page', sel('start_page', [['1', 'Clock'], ['0', 'Wallpapers'], ['2', 'Timers'], ['3', 'Cameras'], ['4', 'Now playing'], ['5', 'Weather and calendar'], ['6', 'Home (thermostat and buttons)']], String(s.start_page == null ? 1 : s.start_page)), 'Where the Echo opens and goes back to: the home button, waking up, and after a while on another page.'), 'mdi:clock-outline')
+      + row('Dashboard page', sel('page_dash', this._dashes || [], s.page_dash || '', 'None'), 'Shows another of your dashboards as the first page, left of the wallpapers. It uses that dashboard\'s first view and works best with one that fills the screen. Its button can also make it the main page.')
+      + row('Start page', sel('start_page', [['1', 'Clock']].concat(s.page_dash ? [['-1', 'Dashboard page']] : [], [['0', 'Wallpapers'], ['2', 'Timers'], ['3', 'Cameras'], ['4', 'Now playing'], ['5', 'Weather and calendar'], ['6', 'Home (thermostat and buttons)']]), String(s.start_page == null ? 1 : s.start_page)), 'Where the Echo opens and goes back to: the home button, waking up, and after a while on another page.'), 'mdi:clock-outline')
       + group('Dark room', row('Extra dimming when the room is dark', sel('night_dim', [['0', 'Off'], ['0.4', 'A little'], ['0.6', 'Medium'], ['0.75', 'Strong'], ['0.85', 'Darkest']], String(s.night_dim == null ? '0.6' : s.night_dim)),
         'Once the screen is at its lowest backlight, the dashboard darkens itself further when the Echo\'s light sensor reads 2 lux or less, and lifts as soon as the room brightens (5 lux), Hey Jarvis is said or a timer rings. Taps still work.'), 'mdi:weather-night')
       + group('Screensaver', row('Screensaver after 5 minutes', sw('screensaver', s.screensaver !== false))
@@ -3224,6 +3231,7 @@ class EchoShowViewSetup extends HTMLElement {
       this._render();
       return;
     }
+    if (k === 'page_dash') { this._s.page_dash = v; if (!v && String(this._s.start_page) === '-1') this._s.start_page = '1'; this._render(); return; }
     if (k === 'reopen_minutes') { this._s.reopen_minutes = Math.max(0, Math.min(120, parseInt(v, 10) || 0)); return; }
     if (k === 'kiosk') {
       const e = this._kiosks().find((x) => x.kiosk === v);
@@ -3750,6 +3758,87 @@ function esvPresenceAutomation(s, P, label) {
 
 /* The Home page (thermostat, buttons, camera): left out when nothing is chosen; otherwise it redraws when
    any of its entities change. */
+/* Dashboard page: puts the first view of another dashboard in front of the wallpaper page. */
+async function esvDashFace(dash, s, hass) {
+  const path = String(s.page_dash || '').trim().replace(/^\/+/, '').split('/')[0];
+  if (!path || path === (s.dash || esvDash())) return null;
+  let templates = null;
+  try { templates = (await hass.callWS({ type: 'lovelace/config', url_path: path })).button_card_templates || null; } catch (e) { console.warn('Echo Show View: cannot read dashboard ' + path, e); return null; }
+  let found = false;
+  const walk = (o) => {
+    if (!o || typeof o !== 'object' || found) return;
+    if (o.type === 'custom:swipe-card' && Array.isArray(o.cards)) {
+      o.cards.unshift({ type: 'custom:esv-dashboard-page', dashboard: path });
+      o.parameters = Object.assign({}, o.parameters, { initialSlide: String(s.start_page) === '-1' ? 0 : 2 });
+      found = true; return;
+    }
+    if (Array.isArray(o.cards)) o.cards.forEach(walk);
+    if (Array.isArray(o.views)) o.views.forEach(walk);
+  };
+  walk(dash);
+  return found ? { templates } : null;
+}
+
+/* The page itself. The other dashboard is only built while this page is on screen, and is taken down a
+   while after you leave it, so a small screen does not carry it all day. */
+class EsvDashboardPage extends HTMLElement {
+  setConfig(c) { if (!c || !c.dashboard) throw new Error('dashboard is required'); this._c = c; }
+  set hass(h) { this._h = h; if (this._card) this._card.hass = h; this._pinState(); }
+  getCardSize() { return 12; }
+  connectedCallback() {
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: 'open' }).innerHTML = '<style>:host{display:block}#pg{position:relative;width:100%;height:100vh;overflow:hidden;background:#0b0e13}#c{position:absolute;inset:0}#w{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa6b2;font:500 2.6vh Roboto,sans-serif}'
+        + '#p{position:absolute;right:calc(2.4vw + 11vh);bottom:3.4vh;display:none;align-items:center;gap:1vh;min-height:6vh;padding:0 2.2vh;border-radius:3vh;border:1px solid rgba(255,255,255,.22);background:rgba(18,22,28,.78);color:#f3f5f7;font:600 2.1vh Roboto,sans-serif;cursor:pointer;z-index:5}#p.on{background:rgba(255,190,115,.24)}#p ha-icon{--mdc-icon-size:2.8vh}</style>'
+        + '<div id="pg"><div id="c"></div><div id="w">Loading…</div><button id="p" type="button"><ha-icon></ha-icon><span></span></button></div>';
+      this.shadowRoot.getElementById('p').addEventListener('click', () => this._pin());
+    }
+    this._io = new IntersectionObserver((es) => { this._seen = es[es.length - 1].isIntersecting; this._tick(); });
+    this._io.observe(this.shadowRoot.getElementById('pg'));
+    this._t = setInterval(() => this._tick(), 5000);
+    this._pinState();
+  }
+  disconnectedCallback() { if (this._io) this._io.disconnect(); clearInterval(this._t); this._drop(); }
+  _tick() {
+    const show = this._seen && !document.hidden && !window.__saverOn;
+    if (show) { this._left = 0; if (!this._card && !this._busy) this._build(); return; }
+    if (!this._card) return;
+    this._left = this._left || Date.now();
+    if (Date.now() - this._left > (window.__saverOn || document.hidden ? 5000 : 90000)) this._drop();
+  }
+  async _build() {
+    this._busy = true; const w = this.shadowRoot.getElementById('w'); w.style.display = 'flex'; w.textContent = 'Loading…';
+    try {
+      const cfg = await this._h.callWS({ type: 'lovelace/config', url_path: this._c.dashboard });
+      const v = (cfg.views || [])[0] || {}; const cards = v.cards || (v.sections || []).flatMap((x) => x.cards || []);
+      if (!cards.length) throw new Error('that dashboard has no cards');
+      const el = (await window.loadCardHelpers()).createCardElement(cards.length === 1 ? cards[0] : { type: 'vertical-stack', cards });
+      el.hass = this._h;
+      if (this.isConnected) { this.shadowRoot.getElementById('c').replaceChildren(el); this._card = el; w.style.display = 'none'; }
+    } catch (e) { w.textContent = 'Could not load this page: ' + ((e && e.message) || e); }
+    this._busy = false;
+  }
+  _drop() { this._card = null; this._left = 0; const c = this.shadowRoot && this.shadowRoot.getElementById('c'); if (c) c.replaceChildren(); }
+  /* "Main page" button. Saving a dashboard needs an administrator, so other users don't get the button. */
+  _pinState() {
+    const b = this.shadowRoot && this.shadowRoot.getElementById('p'); if (!b || !this._h) return;
+    const admin = !!(this._h.user && this._h.user.is_admin), on = window.__esvStartFace === -1; const k = admin + '|' + on; if (this._pk === k) return; this._pk = k;
+    b.style.display = admin ? 'flex' : 'none'; b.classList.toggle('on', on);
+    b.querySelector('ha-icon').setAttribute('icon', on ? 'mdi:pin' : 'mdi:pin-outline'); b.querySelector('span').textContent = on ? 'Main page' : 'Make this the main page';
+  }
+  async _pin() {
+    if (this._saving || window.__echoMoved) return; this._saving = true; const b = this.shadowRoot.getElementById('p'), t = b.querySelector('span');
+    try {
+      const url = esvDash(), cfg = await this._h.callWS({ type: 'lovelace/config', url_path: url });
+      if (!cfg.strategy) throw new Error('no settings');
+      t.textContent = 'Saving…';
+      await this._h.callWS({ type: 'lovelace/config/save', url_path: url, config: Object.assign({}, cfg, { strategy: Object.assign({}, cfg.strategy, { start_page: window.__esvStartFace === -1 ? '1' : '-1' }) }) });
+      setTimeout(() => location.reload(), 400);
+    } catch (e) { t.textContent = 'Could not save'; this._pk = ''; setTimeout(() => this._pinState(), 3000); }
+    this._saving = false;
+  }
+}
+customElements.get('esv-dashboard-page') || customElements.define('esv-dashboard-page', EsvDashboardPage);
+
 function esvHomeFace(dash, s) {
   const btns = esvList(s.home_buttons).slice(0, 10);
   const on = !!(s.home_climate || s.home_camera || btns.length);
