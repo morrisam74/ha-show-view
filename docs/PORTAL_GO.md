@@ -1,13 +1,8 @@
-# Meta Portal Go and Portal+ (and other Portals) with Kiosk Satellite
+# Meta Portal Go (and other Portals) with Kiosk Satellite
 
-Meta's Portal smart displays can run Kiosk Satellite and Echo Show View once ADB is turned on. No flashing or rooting is needed. These steps have been used on:
+> **Have a Portal+?** It has its own page: **[PORTAL_PLUS.md](PORTAL_PLUS.md)**.
 
-| Portal | Codename | Android | Screen | USB-C port |
-|---|---|---|---|---|
-| **Portal Go** | `terry` | 10 | 1280 x 800 | Under the handle, behind a rubber cover |
-| **Portal+ (first generation)** | `aloha` | 9 | 1920 x 1080 | On the back, no cover |
-
-The other Portal models, including the second-generation Portal+, also have the Debug menu and should work the same way, but they haven't been tested here. The scripts check the Android version and use the right commands for it.
+Meta's Portal smart displays can run Kiosk Satellite and Echo Show View once ADB is turned on. No flashing or rooting is needed. These steps were worked out on a **Portal Go** (codename `terry`, Android 10). The other Portal models also have the Debug menu and should work the same way. The scripts check the Android version and use the right commands for it.
 
 Scripts for every step are in [`tools/portal`](../tools/portal). There's a `.cmd` for Windows (double-click it) and `portal.sh` for macOS/Linux. Each Windows script writes a `.log` file next to itself, so if something goes wrong there's a record to look at or paste into an issue.
 
@@ -49,8 +44,6 @@ Out of the box, the Portal's home button and every reboot go to Meta's own launc
 2. Run **`2-make-home-screen.cmd`** (or `./portal.sh home`).
 
 Android 10 shows its "use as home app" dialog only twice. If it was dismissed, the option seems to disappear, and Meta's device manager won't let `cmd package set-home-activity` change it. The script gives Kiosk Satellite Android's **Home role** directly instead, which works. It then presses Home to check.
-
-Android 9, on the first-generation Portal+, has no Home role. There, `cmd package set-home-activity` does work, and the script uses it instead.
 
 ## 5. Turn off WhatsApp (optional)
 

@@ -69,7 +69,7 @@ The step-by-step guide is in **[docs/INSTALL.md](docs/INSTALL.md)**. Optional ex
 
 **Echo Show without a jailbreak?** Newer Echo Shows (Echo Show 10, 11, 15, 21) can run the dashboard in Amazon's Silk browser, with Alexa as the voice assistant. Choose **Stock Echo Show** on the setup page and follow **[docs/STOCK_ECHO.md](docs/STOCK_ECHO.md)**.
 
-**Meta Portal (Portal Go or Portal+)?** Portals can run Kiosk Satellite once ADB is turned on, with no flashing or rooting. **[docs/PORTAL_GO.md](docs/PORTAL_GO.md)** covers the whole setup, and [`tools/portal`](tools/portal) has one-click scripts for each step: install Kiosk Satellite, make it the home screen, turn off WhatsApp, Wi-Fi ADB, reboot and undo.
+**Meta Portal?** Portals can run Kiosk Satellite once ADB is turned on, with no flashing or rooting. Follow **[docs/PORTAL_GO.md](docs/PORTAL_GO.md)** for the Portal Go or **[docs/PORTAL_PLUS.md](docs/PORTAL_PLUS.md)** for the Portal+. [`tools/portal`](tools/portal) has one-click scripts for each step: install Kiosk Satellite, make it the home screen, turn off WhatsApp, Wi-Fi ADB, reboot and undo.
 
 **Want an AI assistant to walk you through it?** Paste **[INSTALL-WITH-AI.md](INSTALL-WITH-AI.md)** into Claude, ChatGPT or another assistant that can read GitHub. It reads the current docs, checks your setup, keeps your secrets out of the chat and guides you a few steps at a time. It also covers an experimental private Alexa skill that opens the dashboard on a stock Echo.
 
@@ -89,7 +89,7 @@ tools/       build_strategy.py               builds dist/ from the templates (ru
              find_my_entities.jinja          suggests your settings (manual install)
              configure.py                    fills the templates and writes build/
              portal/                         Meta Portal setup scripts (Windows .cmd and portal.sh)
-docs/        INSTALL, EXTRAS, MANUAL_INSTALL, PHONE_SHARING, PORTAL_GO, USING, TROUBLESHOOTING
+docs/        INSTALL, EXTRAS, MANUAL_INSTALL, PHONE_SHARING, PORTAL_GO, PORTAL_PLUS, USING, TROUBLESHOOTING
 ```
 
 ## Licence
