@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.7.1';
-const ESV_BUILD = '1.7.1+41195bc.1798498856';
+const ESV_VERSION = '1.7.2';
+const ESV_BUILD = '1.7.2+8a3e76c.1798557735';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2666,14 +2666,17 @@ class EchoShowViewStrategy extends HTMLElement {
           const ru = st['input_text.' + esvPrefix(s.slug) + 'recipe_url'] || {};
           const ro = (st['input_boolean.' + esvPrefix(s.slug) + 'recipe_open'] || {}).state;
           const sig = ru.last_changed || '';
+          const target = '/' + (s.dash || esvDash()) + '/recipe';
+          const openIt = (ms) => setTimeout(() => { if (location.pathname !== target) { history.pushState(null, '', target); window.dispatchEvent(new CustomEvent('location-changed')); } }, ms);
           if (window.__esvRecipeSeen === undefined) window.__esvRecipeSeen = sig;
           else if (sig !== window.__esvRecipeSeen) {
             window.__esvRecipeSeen = sig;
-            const target = '/' + (s.dash || esvDash()) + '/recipe';
-            if (ro === 'on' && location.pathname !== target) {
-              setTimeout(() => { if (location.pathname !== target) { history.pushState(null, '', target); window.dispatchEvent(new CustomEvent('location-changed')); } }, 2500);
-            }
+            if (ro === 'on' && location.pathname !== target) openIt(2500);
           }
+          // "Show my last recipe" (voice, NFC tag or the Last recipe button) turns the recipe switch on
+          // without a new link: open the Recipe page when the switch goes from off to on.
+          if (window.__esvRecipeOpenWas === 'off' && ro === 'on' && location.pathname !== target) openIt(300);
+          if (ro) window.__esvRecipeOpenWas = ro;
         }
         const qr = document.getElementById('esv-qr');
         if (qr && qr.__esvRecipeSig && qr.__esvRecipeSig(st) !== qr.__esvRecipe) qr.remove();
