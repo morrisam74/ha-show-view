@@ -583,8 +583,21 @@ def _hist_add(sensor, url, attrs):
     _hist_publish(hsensor, items)
 
 
+@pyscript_compile
+def _hist_files():
+    import os
+    try:
+        return [f for f in os.listdir(HIST_DIR) if f.endswith("_recipe_history.json")]
+    except Exception:
+        return []
+
+
 @time_trigger("startup")
 def echo_show_view_recipe_history_startup():
+    # Every saved list comes back at startup, even if that Echo's recipe sensor is not there yet.
+    for f in task.executor(_hist_files):
+        obj = f[: -len("_history.json")]
+        _hist_publish("sensor." + obj + "_history", task.executor(_hist_read, HIST_DIR + "/" + f))
     for name in state.names("sensor"):
         if re.match(r"^sensor\.echo_show_view_[a-z0-9_]*recipe$", name):
             path, hsensor = _hist_names(name)
