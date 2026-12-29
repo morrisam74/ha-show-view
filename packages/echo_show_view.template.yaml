@@ -133,6 +133,9 @@ input_button:
   echo_show_view_wake_screen:
     name: Echo Show View wake screen
     icon: mdi:gesture-tap
+  echo_show_view_last_recipe:
+    name: Last recipe
+    icon: mdi:chef-hat
 timer:
   echo_show_view_timer_1:
     name: Echo Show View timer 1
@@ -546,6 +549,10 @@ automation:
   - trigger: tag
     tag_id: echo-recipe-last
     id: last
+  - trigger: state
+    entity_id: input_button.echo_show_view_last_recipe
+    not_to: [unavailable, unknown]
+    id: last
   - trigger: conversation
     command:
     - (close|hide|exit|dismiss) [the|my] recipe
@@ -610,6 +617,11 @@ automation:
         - condition: template
           value_template: '{{ true }}'
         then:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.echo_show_view_recipe_open
+        - delay:
+            milliseconds: 800
         - action: input_boolean.turn_on
           target:
             entity_id: input_boolean.echo_show_view_recipe_open
@@ -639,6 +651,11 @@ automation:
         - condition: template
           value_template: '{{ lu | regex_search(''^https?://'') }}'
         then:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.echo_show_view_recipe_open
+        - delay:
+            milliseconds: 800
         - action: input_boolean.turn_on
           target:
             entity_id: input_boolean.echo_show_view_recipe_open
