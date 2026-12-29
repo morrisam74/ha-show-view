@@ -80,6 +80,10 @@ The Portal turns Wi-Fi ADB off when it reboots. For later changes, plug the cabl
 
 Home Assistant only offers **Restart app** for a Portal. To restart the whole device, run **`5-reboot.cmd`**, or hold the power button.
 
+### Hands-free with a Raspberry Pi (optional)
+
+A small Raspberry Pi left plugged into the Portal can restart the update helper after every reboot, so updates never need a tap or a visit. See **[PORTAL_PI_HELPER.md](PORTAL_PI_HELPER.md)**.
+
 ## More than one Portal
 
 The scripts always use the Portal plugged in by USB, so others on Wi-Fi ADB are left alone. With no cable, pass the address of the one you want, for example `4-wifi-adb.cmd -Ip 192.168.x.x`. Give each Portal its own name in Kiosk Satellite so their entities don't clash in Home Assistant.
