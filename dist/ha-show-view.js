@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.7.2';
-const ESV_BUILD = '1.7.2+8a3e76c.1798557735';
+const ESV_VERSION = '1.7.3';
+const ESV_BUILD = '1.7.3+75a9b3e.1798560707';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2474,13 +2474,39 @@ function esvShowQR(s, hass, mode) {
   if (d) d.remove();
   d = document.createElement('div');
   d.id = 'esv-qr';
-  d.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(10,8,6,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:5vw;color:#fff;font-family:-apple-system,Roboto,sans-serif';
-  d.innerHTML = '<div style="width:62vh;height:62vh;padding:1.4vh;background:#fff;border-radius:2.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5)">' + esvQRSvg(url) + '</div>'
-    + '<div style="max-width:40vw"><div style="font-size:5.2vh;font-weight:700;line-height:1.15">' + (setup ? 'Set up your phone' : 'Send a recipe<br>to this Echo') + '</div>'
-    + '<div style="font-size:3vh;line-height:1.5;margin-top:2.4vh;opacity:.85">' + (setup ? '1. Scan with your phone\u2019s camera<br>2. Follow the iPhone or Android steps<br>3. On any recipe, tap <b>Send to Echo</b>' : '1. Scan with your phone\u2019s camera<br>2. Paste the recipe\u2019s link<br>3. Tap Send') + '</div>'
-    + '<div style="font-size:2.2vh;margin-top:3vh;opacity:.55">Works on this home\u2019s Wi-Fi. Tap anywhere to close.</div></div>';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483200;background:rgba(10,8,6,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:4vw;padding:0 4vw;box-sizing:border-box;color:#fff;font-family:-apple-system,Roboto,sans-serif';
+  // Recent recipes (newest first): tap one to bring it back; scan the code to send a new one.
+  const P = esvPrefix(s.slug);
+  const recent = setup ? [] : ((((hass && hass.states && hass.states['sensor.' + P + 'recipe_history']) || {}).attributes || {}).recent || []).filter((r) => r && /^https?:\/\//.test(r.url || '') && String(r.url).length <= 255).slice(0, 5);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nice = (r) => { if (r.title) return r.title; try { return 'Recipe from ' + new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) { return 'Recipe'; } };
+  const list = recent.length ? '<div style="font-size:2.6vh;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:3.4vh 0 1.4vh">Recent recipes</div>'
+    + recent.map((r, i) => '<div data-esvrecent="' + i + '" style="display:flex;align-items:center;gap:2vh;padding:1.2vh 1.6vh;margin-bottom:1.2vh;border-radius:2vh;cursor:pointer;background:' + (i === 0 ? 'rgba(255,183,77,.22);border:1px solid rgba(255,183,77,.55)' : 'rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)') + '">'
+      + (r.image ? '<div style="flex:none;width:9vh;height:9vh;border-radius:1.4vh;background:center/cover no-repeat url(&quot;' + esc(r.image) + '&quot;)"></div>' : '<div style="flex:none;width:9vh;height:9vh;border-radius:1.4vh;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><ha-icon icon="mdi:chef-hat" style="--mdc-icon-size:4.4vh"></ha-icon></div>')
+      + '<div style="min-width:0;flex:1;pointer-events:none"><div style="font-size:2.8vh;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(nice(r)) + '</div><div style="font-size:2.2vh;opacity:.65;margin-top:.4vh">' + (i === 0 ? 'Last recipe' : esc(r.source || '')) + '</div></div>'
+      + '<ha-icon icon="mdi:chevron-right" style="--mdc-icon-size:4vh;opacity:.7;pointer-events:none"></ha-icon></div>').join('') : '';
+  d.innerHTML = '<div style="flex:none;width:' + (recent.length ? '50vh' : '62vh') + ';height:' + (recent.length ? '50vh' : '62vh') + ';padding:1.4vh;background:#fff;border-radius:2.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5)">' + esvQRSvg(url) + '</div>'
+    + '<div style="' + (recent.length ? 'flex:1;max-width:58vw;' : 'max-width:40vw;') + 'min-width:0;max-height:92vh;overflow:hidden"><div style="font-size:' + (recent.length ? '4.4vh' : '5.2vh') + ';font-weight:700;line-height:1.15">' + (setup ? 'Set up your phone' : (recent.length ? 'Scan to send a recipe' : 'Send a recipe<br>to this Echo')) + '</div>'
+    + '<div style="font-size:' + (recent.length ? '2.6vh' : '3vh') + ';line-height:1.5;margin-top:' + (recent.length ? '1.4vh' : '2.4vh') + ';opacity:.85">' + (setup ? '1. Scan with your phone\u2019s camera<br>2. Follow the iPhone or Android steps<br>3. On any recipe, tap <b>Send to Echo</b>' : (recent.length ? 'Scan with your phone\u2019s camera, paste the link and tap Send. Or bring back one of these:' : '1. Scan with your phone\u2019s camera<br>2. Paste the recipe\u2019s link<br>3. Tap Send')) + '</div>'
+    + list
+    + '<div style="font-size:2.2vh;margin-top:' + (recent.length ? '1.6vh' : '3vh') + ';opacity:.55">Works on this home\u2019s Wi-Fi. Tap anywhere else to close.</div></div>';
   ['touchstart', 'touchmove'].forEach((ev) => d.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
-  d.addEventListener('pointerup', (e) => { e.stopPropagation(); d.remove(); }, true);
+  d.addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    const row = e.target.closest && e.target.closest('[data-esvrecent]');
+    if (row) {
+      const r = recent[+row.dataset.esvrecent]; const h = document.querySelector('home-assistant').hass;
+      row.style.background = 'rgba(255,183,77,.45)';
+      if (r && h) {
+        const ob = 'input_boolean.' + P + 'recipe_open';
+        h.callService('input_boolean', 'turn_off', { entity_id: ob })
+          .then(() => h.callService('input_text', 'set_value', { entity_id: 'input_text.' + P + 'recipe_url', value: r.url }))
+          .then(() => { h.callService('pyscript', 'echo_show_view_fetch_recipe', { url: r.url, sensor: 'sensor.' + P + 'recipe' }).catch(() => {}); return h.callService('input_boolean', 'turn_on', { entity_id: ob }); })
+          .catch(() => {});
+      }
+    }
+    d.remove();
+  }, true);
   document.body.appendChild(d);
   const ru = 'input_text.' + esvPrefix(s.slug) + 'recipe_url';
   const rs = 'sensor.' + esvPrefix(s.slug) + 'recipe';
