@@ -526,6 +526,80 @@ def _from_phone(payload, url):
     return recipe, image
 
 
+# Recent recipes: each Echo keeps its last few recipes (newest first) in a small file under
+# /config/echo_show_view, shown in sensor.<echo>_recipe_history (attribute "recent") for the
+# recipe list on the QR screen. The file survives restarts; the sensor is rebuilt at startup.
+HIST_DIR = "/config/echo_show_view"
+HIST_MAX = 8
+
+
+@pyscript_compile
+def _hist_read(path):
+    import json, os
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+@pyscript_compile
+def _hist_write(path, items):
+    import json, os
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(items, f)
+    os.replace(tmp, path)
+
+
+def _hist_names(sensor):
+    obj = str(sensor).split(".", 1)[1]
+    return HIST_DIR + "/" + obj + "_history.json", "sensor." + obj + "_history"
+
+
+def _hist_publish(hsensor, items):
+    state.set(hsensor, len(items), new_attributes={"recent": items, "friendly_name": "Recent recipes", "icon": "mdi:chef-hat"})
+
+
+def _hist_add(sensor, url, attrs):
+    if not url or not str(url).startswith("http"):
+        return
+    path, hsensor = _hist_names(sensor)
+    items = task.executor(_hist_read, path)
+    key = str(url).split("#")[0].rstrip("/")
+    items = [x for x in items if str(x.get("url", "")).split("#")[0].rstrip("/") != key]
+    title = str((attrs or {}).get("title") or "").strip()[:120]
+    image = str((attrs or {}).get("image") or "")
+    if not image.startswith("http"):
+        image = ""
+    items.insert(0, {"url": str(url), "title": title, "image": image[:400], "source": str((attrs or {}).get("source") or "")[:60]})
+    items = items[:HIST_MAX]
+    try:
+        task.executor(_hist_write, path, items)
+    except Exception as err:
+        log.warning(f"echo_show_view: cannot save recent recipes: {err}")
+    _hist_publish(hsensor, items)
+
+
+@time_trigger("startup")
+def echo_show_view_recipe_history_startup():
+    for name in state.names("sensor"):
+        if re.match(r"^sensor\.echo_show_view_[a-z0-9_]*recipe$", name):
+            path, hsensor = _hist_names(name)
+            items = task.executor(_hist_read, path)
+            try:
+                st = state.get(name)
+                at = state.getattr(name) or {}
+            except Exception:
+                st, at = None, {}
+            if st == "ok" and at.get("url") and not any(str(x.get("url", "")).split("#")[0].rstrip("/") == str(at.get("url")).split("#")[0].rstrip("/") for x in items):
+                _hist_add(name, at.get("url"), at)
+            else:
+                _hist_publish(hsensor, items)
+
+
 @service
 def echo_show_view_fetch_recipe(url=None, payload=None, sensor=None):
     """yaml
@@ -571,6 +645,7 @@ def echo_show_view_fetch_recipe(url=None, payload=None, sensor=None):
                 attrs["image"] = phone_image
             attrs["message"] = ""
             state.set(SENSOR, "ok", new_attributes=attrs)
+            _hist_add(SENSOR, url, attrs)
             return
     try:
         page = task.executor(_download, url)
@@ -614,3 +689,4 @@ def echo_show_view_fetch_recipe(url=None, payload=None, sensor=None):
             pass
     attrs["message"] = ""
     state.set(SENSOR, "ok", new_attributes=attrs)
+    _hist_add(SENSOR, url, attrs)

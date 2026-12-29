@@ -106,6 +106,10 @@ The Echo's physical mic button cuts power to the microphones. The View Assist Co
 
 Use the **top-right hold** instead. It mutes through the app, and voice comes back the moment you unmute.
 
+## Timers while cooking
+
+On a recipe, tap any orange cook time (for example "bake 30 minutes") to start a timer named after that step. Running timers show as pills at the top of the Recipe page: tap one to pause, resume, add a minute or cancel it. When a timer goes off, a red **Stop** button appears there too, so you never have to leave the recipe.
+
 ## Sharing a recipe from a guest's phone
 
 Tap the small **QR** button in the bottom-right corner (or the QR button at the top of the Recipe page), or say **"show the recipe code"**. Guests scan it with their camera, paste a recipe link and tap Send. See [PHONE_SHARING.md](PHONE_SHARING.md#guests-scan-a-qr-code-no-app-no-setup).

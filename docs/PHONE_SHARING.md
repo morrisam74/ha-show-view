@@ -83,7 +83,7 @@ Its **Share → Home Assistant** works too, but it doesn't say which Echo. On ea
 | Ingredients | Tap an item to tick it off. **Start Cooking** at the bottom. |
 | Cooking | **Next ›** and **‹**, or swipe left or right. **Ingredients** opens the list mid-recipe, and your ticks are kept. |
 
-You can also say "show my last recipe" or "close the recipe". To bring the last recipe back by touch, add the **Last recipe** button to the Home page: setup → Home → Buttons.
+You can also say "show my last recipe" or "close the recipe". To bring a recipe back by touch, tap the **QR** button: next to the code is a list of the last few recipes sent to that Echo (newest first); tap one to open it again. You can also add a **Last recipe** button to the Home page: setup → Home → Buttons.
 
 ## NFC tags (optional)
 
