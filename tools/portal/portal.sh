@@ -16,6 +16,9 @@ connect() {
   fi
   echo "No Portal found: USB cable in, Settings > Debug > ADB Enabled, tap Allow."; exit 1
 }
+# Wi-Fi ADB first, helper second: turning on Wi-Fi ADB restarts ADB, which can stop the helper
+wifi_on() { case "$ANDROID_SERIAL" in *:*) ;; *) adb tcpip 5555; sleep 4; adb wait-for-device ;; esac; }
+helper() { adb shell "content read --uri content://me.jxl.kiosk_satellite.update-helper/start | sh"; }
 sdk() { adb shell getprop ro.build.version.sdk | tr -d '\r'; }
 case "$cmd" in
   install) connect
@@ -26,15 +29,14 @@ case "$cmd" in
     adb install -r -g "$f" && adb shell appops set $K REQUEST_INSTALL_PACKAGES allow && adb shell settings put global package_verifier_enable 0 && adb shell am start -n $K/.MainActivity
     for op in SYSTEM_ALERT_WINDOW WRITE_SETTINGS GET_USAGE_STATS; do adb shell appops set $K $op allow; done
     adb shell dumpsys deviceidle whitelist +$K
-    adb shell "content read --uri content://me.jxl.kiosk_satellite.update-helper/start | sh"
-    adb shell ip -f inet addr show wlan0 | grep -o 'inet [0-9.]*'; adb tcpip 5555 ;;
+    adb shell ip -f inet addr show wlan0 | grep -o 'inet [0-9.]*'; wifi_on; helper ;;
   home) connect
     adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME | grep -q $K || { echo "Turn on Kiosk Satellite > Settings > Home Launcher first."; exit 1; }
     # Android 9 (first-generation Portal+) has no roles
     if [ "$(sdk)" -ge 29 ]; then adb shell cmd role add-role-holder android.app.role.HOME $K; else adb shell cmd package set-home-activity $K/.HomeAlias; fi
     adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME; adb shell input keyevent 3 ;;
   whatsapp-off) connect; adb shell am force-stop $W; adb shell pm disable-user --user 0 $W; echo "Undo: adb shell pm enable $W" ;;
-  wifi) connect; case "$ANDROID_SERIAL" in *:*) ;; *) adb tcpip 5555; sleep 3 ;; esac; [ -n "$ip" ] && adb connect "$ip:5555"; adb devices -l ;;
+  wifi) connect; case "$ANDROID_SERIAL" in *:*) ;; *) wifi_on; helper ;; esac; [ -n "$ip" ] && adb connect "$ip:5555"; adb devices -l ;;
   reboot) connect; adb reboot ;;
   undo) connect; adb shell pm enable $META
     if [ "$(sdk)" -ge 29 ]; then adb shell cmd role remove-role-holder android.app.role.HOME $K; else adb shell cmd package set-home-activity $META/com.facebook.aloha.app.home.touch.HomeActivity; fi

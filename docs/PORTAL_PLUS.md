@@ -140,7 +140,11 @@ An Echo Show View dashboard can also darken its own picture in a dark room: see 
 
 ## After a restart
 
-Restarting the Portal turns off Wi-Fi ADB and the update helper. Kiosk Satellite still opens by itself and still updates over Wi-Fi, but an update needs one tap on **Install**. To bring both back, turn **ADB Enabled** on again if needed, plug in the cable, and run **`1-install-kiosk-satellite.cmd`** again. It keeps your settings.
+Restarting the Portal turns off Wi-Fi ADB and the update helper. Kiosk Satellite still opens by itself. But without the helper, **don't start an update from Home Assistant on the first-generation Portal+**: Android's install screen came up blank on ours, with nothing to tap. If that happens, press **Restart app** on its device page.
+
+To avoid all of this, let a Raspberry Pi restart the helper for you: see **[PORTAL_PI_HELPER.md](PORTAL_PI_HELPER.md)**.
+
+Without a Pi, to bring both back: turn **ADB Enabled** on again if needed, plug in the cable, and run **`1-install-kiosk-satellite.cmd`** again. It keeps your settings.
 
 ## More help
 

@@ -33,10 +33,11 @@ Run-Adb @('shell','appops','set','me.jxl.kiosk_satellite','REQUEST_INSTALL_PACKA
 # Meta's package verifier rejects app updates not signed by Meta (INSTALL_FAILED_VERIFICATION_FAILURE); turn it off
 Run-Adb @('shell','settings','put','global','package_verifier_enable','0') | Out-Null
 Run-Adb @('shell','am','start','-n','me.jxl.kiosk_satellite/.MainActivity') | Out-Null
-# Update helper: later updates install without a tap on the screen (until the next reboot)
-Run-Adb @('shell','content read --uri content://me.jxl.kiosk_satellite.update-helper/start | sh') | Out-Null
 $ipLine = Run-Adb @('shell','ip','-f','inet','addr','show','wlan0')
 if ($ipLine -match 'inet (\d+\.\d+\.\d+\.\d+)') { Log "Portal Wi-Fi address: $($Matches[1])  (use it with -Ip for the other scripts)" }
-Run-Adb @('tcpip','5555') | Out-Null
+# Wi-Fi ADB first: turning it on restarts ADB, which can stop the update helper
+if ($env:ANDROID_SERIAL -notmatch ':\d+$') { Run-Adb @('tcpip','5555') | Out-Null; Start-Sleep 4; Run-Adb @('wait-for-device') | Out-Null }
+# Update helper: later updates install without a tap on the screen (until the next reboot)
+Run-Adb @('shell','content read --uri content://me.jxl.kiosk_satellite.update-helper/start | sh') | Out-Null
 Log "Installed Kiosk Satellite $($rel.tag_name) on $model. Next: in Kiosk Satellite, connect to Home Assistant and turn on Settings > Home Launcher, then run 2-make-home-screen."
 Finish
