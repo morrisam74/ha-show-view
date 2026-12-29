@@ -9,8 +9,8 @@
  * Built by tools/build_strategy.py - edit tools/strategy/src.js and the templates,
  * not dist/ha-show-view.js.
  */
-const ESV_VERSION = '1.7.3';
-const ESV_BUILD = '1.7.3+75a9b3e.1798560707';
+const ESV_VERSION = '1.7.4';
+const ESV_BUILD = '1.7.4+49f8108.1798562847';
 // The dashboard and automation templates live in a separate file next to this one, so this
 // file stays small: a slow device (an Echo Show) defines the strategy element within Home
 // Assistant's few-second limit, and the big data loads while generate() runs.
@@ -2478,6 +2478,8 @@ function esvShowQR(s, hass, mode) {
   // Recent recipes (newest first): tap one to bring it back; scan the code to send a new one.
   const P = esvPrefix(s.slug);
   const recent = setup ? [] : ((((hass && hass.states && hass.states['sensor.' + P + 'recipe_history']) || {}).attributes || {}).recent || []).filter((r) => r && /^https?:\/\//.test(r.url || '') && String(r.url).length <= 255).slice(0, 5);
+  // No list yet (new install, or the list is still loading): offer at least the last recipe.
+  if (!setup && !recent.length) { const lu = ((hass && hass.states && hass.states['input_text.' + P + 'recipe_url']) || {}).state || ''; const ra = ((hass && hass.states && hass.states['sensor.' + P + 'recipe']) || {}).attributes || {}; if (/^https?:\/\//.test(lu)) recent.push({ url: lu, title: (ra.url && String(ra.url).split('#')[0] === lu.split('#')[0] && ra.title) || '', image: (ra.url && String(ra.url).split('#')[0] === lu.split('#')[0] && ra.image) || '', source: '' }); }
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nice = (r) => { if (r.title) return r.title; try { return 'Recipe from ' + new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) { return 'Recipe'; } };
   const list = recent.length ? '<div style="font-size:2.6vh;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:3.4vh 0 1.4vh">Recent recipes</div>'
