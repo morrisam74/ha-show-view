@@ -15,7 +15,7 @@ Newer Echo Shows (Echo Show 10, 11, 15, 21 and others) can't run LineageOS. They
 ## You need
 
 - **Alexa Media Player** (Settings → Marketplace → Integrations), signed in to the Amazon account the Echo uses.
-- Optional: an Alexa routine that opens the dashboard address with a web-page skill such as **MyPage** (some skills need an `https://` address). Without one, Home Assistant says **open Silk** to the Echo, which reopens the last page Silk showed.
+- Recommended: an Alexa routine that opens Silk, so the dashboard comes back **without Alexa speaking** (step 4). Without one, Home Assistant says **open Silk** to the Echo, which works the same but Alexa answers "Here is Silk" out loud each time.
 - The dashboard cards from [INSTALL.md](INSTALL.md) (button-card, layout-card, swipe-card, card-mod).
 
 ## Steps
@@ -26,9 +26,14 @@ Newer Echo Shows (Echo Show 10, 11, 15, 21 and others) can't run LineageOS. They
      type: custom:echo-show-view
    ```
    Save. The setup page opens.
-2. **Setup page, Your Echo:** choose the **Stock Echo Show** tile. Pick the Echo under **This Echo in Alexa Media Player**. Under **Bring the dashboard back with**, choose **Say "open Silk"** (nothing else to set up) or **Alexa routine** and type your routine's name. Choose after how many minutes the dashboard should come back, fill in the rest and press **Create everything**.
+2. **Setup page, Your Echo:** choose the **Stock Echo Show** tile. Pick the Echo under **This Echo in Alexa Media Player**. Under **Bring the dashboard back with**, choose **Alexa routine** and type your routine's name (quiet), or **Say "open Silk"** (nothing else to set up, but Alexa answers out loud). Choose after how many minutes the dashboard should come back, fill in the rest and press **Create everything**.
 3. **On the Echo:** open the **Dashboard address for Silk** shown on the setup page (it has a Copy button) once in Silk, or set your web-page skill to open it. It ends in `/echo-show?esv_device=1`. The `esv_device=1` part tells the dashboard it is on the Echo's own screen (for the screensaver, home button and QR button). Open it once and sign in to Home Assistant in Silk.
-4. **Only if you typed a routine name:** in the Alexa app, create a routine with **exactly** that name. Its action opens the skill (for MyPage: Add action → Skills → MyPage, or Custom → `open my page`). Run it once to check the dashboard opens.
+4. **Only if you typed a routine name:** in the Alexa app, create a routine with **exactly** that name, for example `Silk`:
+   - **Action:** Custom → `Open Silk Browser`. (A web-page skill such as MyPage also works: Custom → `open my page`.)
+   - **Trigger phrase:** anything **except** "open Silk" or "open Silk browser". A routine triggered by its own action catches itself and nothing opens.
+   - **From:** this Echo.
+
+   Press ▶ next to the routine to check that the dashboard opens and the Echo stays quiet.
 5. **Tap the screen once.** The dashboard hides Home Assistant's header and sidebar on the Echo by itself, but Silk only goes full screen (no address bar) after a touch. Any tap does it.
 
 Home Assistant now checks every minute that the dashboard is still on screen. If Alexa has replaced it (an answer, a video, a timer) for longer than your chosen minutes, it refreshes the Alexa Media Player connection (it can go stale and drop commands), says "open Silk" (or runs your routine) and the dashboard comes back. Set the minutes to 0 on the setup page to turn this off.
@@ -44,6 +49,6 @@ Amazon's photo screensaver can still take over an Echo that nobody is using. Two
 
 - **The dashboard never comes back:** run the routine by voice. If that works, check the automation *Echo Show View (name) - Reopen the dashboard* is on, and that the routine name on the setup page matches the Alexa app exactly.
 - **The dashboard keeps coming back while I watch something:** raise the minutes on the setup page.
-- **The Echo says "Here's Silk" at night:** set **Active until** and the **Active from** times on the setup page.
+- **The Echo says "Here is Silk":** switch **Bring the dashboard back with** to **Alexa routine** (step 4), then press **Save changes**. To leave the Echo alone at night, set **Active until** and the **Active from** times as well.
 - **No QR button or screensaver:** the dashboard was opened without `?esv_device=1`. Open the address from step 3 once. To make a browser stop counting as the Echo, open the dashboard with `?esv_device=0`.
 - **Timer announcements are silent:** Alexa Media Player's announce needs the Echo's "Do Not Disturb" off.
