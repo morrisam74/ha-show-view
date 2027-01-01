@@ -354,6 +354,10 @@ class EchoShowViewStrategy extends HTMLElement {
         setInterval(() => { try {
           const h = document.querySelector('home-assistant').hass;
           if (!h || (h.states[vpId] || {}).state !== '?' || !window.__esvIsDev()) return;
+          // Only answer while the dashboard is actually on screen. A stock Echo keeps the Silk page running behind
+          // Amazon's own screensaver/home screen; answering then would hide that Alexa took over, so the reopen
+          // automation would never bring the dashboard back.
+          if (document.visibilityState === 'hidden') return;
           const f = (k) => (window[k] ? 1 : 0);
           const fd = (r, sel, d = 0) => { if (!r || d > 16) return null; const x = r.querySelector && r.querySelector(sel); if (x) return x; for (const e of (r.querySelectorAll ? r.querySelectorAll('*') : [])) { if (e.shadowRoot) { const y = fd(e.shadowRoot, sel, d + 1); if (y) return y; } } return null; };
           const sc = window.__esvSC(); const sw = sc && sc.swiper;
